@@ -243,6 +243,10 @@ export const Constants = {
   PASSIVE_STATE_DROPDOWN_KEY: 'lcr_passive_state_dropdown',
   /** Prefix for local storage keys governing passive action toggle states. */
   PASSIVE_ACTIONS_PREFIX: 'lcr_passive_',
+  /** Runtime message type asking the background script for a unit's Church Directory contacts. */
+  DIRECTORY_CONTACTS_MESSAGE_TYPE: 'lcr-tools:directory-contacts',
+  /** HTTP status codes meaning the Church Account session is missing or not allowed. */
+  HTTP_SIGNED_OUT_STATUSES: [401, 403] as readonly number[],
   /** Toast message shown when a passive tool is toggled on. */
   PASSIVE_TOOL_ENABLED_TOAST: 'Passive tool enabled.',
   /** Toast message shown when a passive tool is toggled off. */

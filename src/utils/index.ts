@@ -14,6 +14,7 @@ export * from './security/storageUtils';
 export * from './security/pinSetupUtils';
 export * from './passiveActionUtils';
 
+export * from './church/directoryContactsUtils';
 export * from './church/directoryPageUtils';
 export * from './church/lcrApiUtils';
 export * from './church/memberPhotoScanUtils';

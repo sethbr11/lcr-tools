@@ -292,6 +292,28 @@ export function getNestedValue(obj: Record<string, unknown>, path: string): unkn
 }
 
 /**
+ * Returns true when a value is a non-null, non-array object.
+ *
+ * @param value - Value to check.
+ * @returns Whether the value can be read as a record.
+ */
+export function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Reads a string or finite number field from unverified JSON as a trimmed string.
+ *
+ * @param value - Raw field value.
+ * @returns The value as a string, or an empty string for anything else.
+ */
+export function readText(value: unknown): string {
+  if (typeof value === 'string') return value.trim();
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return '';
+}
+
+/**
  * Checks whether user has triggered an abort signal via ESC or cancellation button.
  *
  * @returns True if current processing pipeline has been cancelled.

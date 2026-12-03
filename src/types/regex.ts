@@ -11,6 +11,10 @@ export const Regex = {
   HEADING_IGNORE_TEXT: /^(?:Organizations|Print Options|Filter Table Data)$/i,
   /** Context: Root base URL pattern for church LCR dashboard. */
   BASE_PAGE_URL: /^https:\/\/(lcr|lcrf|lcrffe)\.churchofjesuschrist\.org(\/(home|#\/?)?)?(\?.*)?$/,
+  /** Context: Response content-type header declaring a JSON body. */
+  JSON_CONTENT_TYPE: /\bjson\b/i,
+  /** Context: Characters to strip from a displayed phone number to leave a dialable number. */
+  PHONE_DIAL_STRIP: /[^\d+]/g,
   /** Context: Any path on Church LCR, LCRF, or LCRFFE hosts. */
   LCR_HOST_URL: /^https:\/\/(lcr|lcrf|lcrffe)\.churchofjesuschrist\.org(?:[/?#]|$)/i,
   /** Context: Confidential path segment in LCR URLs. */

@@ -103,6 +103,59 @@ export namespace Types {
     /** Members belonging to this household. */
     members?: DirectoryHouseholdMember[];
   }
+  /** Minimal Church Directory contact passed from the background proxy to content scripts. */
+  export interface DirectoryContact {
+    /** Directory member UUID. */
+    uuid: string;
+    /** UUID of the Directory household the member belongs to. */
+    householdUuid: string;
+    /** Whether the Directory marks the member as a head of household. */
+    head: boolean;
+    /** Surname-first full name (e.g. "Smith, John Michael"). */
+    name: string;
+    /** Given name shown in the Directory, which may be a preferred name. */
+    givenName: string;
+    /** Surname shown in the Directory. */
+    surname: string;
+    /** Number to text: E.164 when the Directory provides it, otherwise digits only; null if none. */
+    phoneDial: string | null;
+    /** Phone number formatted for display, or null when no phone is shared. */
+    phoneDisplay: string | null;
+  }
+  /** Runtime message asking the background script for a unit's Directory contacts. */
+  export interface DirectoryContactsRequest {
+    /** Message type discriminator matching Constants.DIRECTORY_CONTACTS_MESSAGE_TYPE. */
+    type: string;
+    /** Church unit number whose Directory households are requested. */
+    unitNumber: string;
+  }
+  /** Reason a Directory contacts request could not return contacts. */
+  export type DirectoryContactsFailure = 'signedOut' | 'network' | 'invalid' | 'rejected';
+  /** Successful Directory contacts response. */
+  export interface DirectoryContactsSuccess {
+    /** Discriminator marking a successful response. */
+    ok: true;
+    /** Minimized contacts for every member in the unit's Directory. */
+    contacts: DirectoryContact[];
+  }
+  /** Failed Directory contacts response. */
+  export interface DirectoryContactsError {
+    /** Discriminator marking a failed response. */
+    ok: false;
+    /** Category of failure used to choose the user-facing message. */
+    reason: DirectoryContactsFailure;
+  }
+  /** Response to a Directory contacts request. */
+  export type DirectoryContactsResponse = DirectoryContactsSuccess | DirectoryContactsError;
+  /** Callback the background script uses to answer a runtime message. */
+  export type DirectoryContactsResponder = (response: DirectoryContactsResponse) => void;
+  /** Sender details the background script uses to validate a runtime message. */
+  export interface RuntimeMessageSender {
+    /** Extension ID of the sending context. */
+    id?: string;
+    /** URL of the sending frame, when sent from a content script. */
+    url?: string;
+  }
   /** Member photo availability record produced by a directory photo scan. */
   export type MemberPhotoStatus = Base.Types.MemberPhotoStatus;
   /** Classified photo-scan result for a unit directory. */
