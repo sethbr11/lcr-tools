@@ -115,7 +115,7 @@ export async function initPopup(): Promise<void> {
 
   // Populate active extension version from runtime manifest
   const manifest = browser.runtime?.getManifest?.();
-  const versionText = manifest?.version ? `v${manifest.version}` : 'v2.0.2';
+  const versionText = manifest?.version ? `v${manifest.version}` : 'v2.0.3';
   const versionEl = document.getElementById(Dom.EXTENSION_VERSION_ID);
   if (versionEl) {
     versionEl.textContent = versionText;

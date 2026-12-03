@@ -1,4 +1,7 @@
 {
+  "2.0.3": [
+    "Tithing Declaration Texts (new, LCR Finance): An optional Text column on the tithing declaration page. Households that haven't declared get a button that copies your message and opens a text to the phone number they share in the Church Directory, with a copy-number-and-message mode for Windows, Brother/Sister or first-name greetings, an optional scheduling link, and \"Texted ✓\" marks that reset each January 15 (or clear one with its ×). Set it up under More → Tithing Declaration Texts."
+  ],
   "2.0.2": [
     "Latest LCR Attendance Layout: Process Attendance works with LCR's November 2026 attendance page, selecting the correct Sunday and the attendance button for the chosen class.",
     "Safer Name Matching: Only exact name matches are marked automatically (middle names ignored); close matches appear as one-click suggestions to confirm, and members who share a name are never auto-marked.",

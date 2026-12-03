@@ -2,8 +2,8 @@
 
 > **Extension ID:** `camjilfjkjmgcpmnheoeoomfndedpmbn`  
 > **Store URL:** [Chrome Web Store Listing](https://chromewebstore.google.com/detail/lcr-tools/camjilfjkjmgcpmnheoeoomfndedpmbn)  
-> **Current Version:** 2.0.2  
-> **Last Updated:** November 2026
+> **Current Version:** 2.0.3  
+> **Last Updated:** December 2026
 
 ---
 
@@ -40,6 +40,9 @@ Data Privacy & Security:
 Please report issues, suggestions, or feedback to seth@brockefni.com.
 
 Recent Updates:
+(2.0.3)
+- Tithing Declaration Texts (new, LCR Finance): An optional Text column on the tithing declaration page. Households that haven't declared get a button that copies your message and opens a text to the phone number they share in the Church Directory, with a copy-number-and-message mode for Windows, Brother/Sister or first-name greetings, an optional scheduling link, and "Texted ✓" marks that reset each January 15 (or clear one with its ×). Set it up under More → Tithing Declaration Texts.
+
 (2.0.2)
 - Latest LCR Attendance Layout: Process Attendance works with LCR's November 2026 attendance page, selecting the correct Sunday and the attendance button for the chosen class.
 - Safer Name Matching: Only exact name matches are marked automatically (middle names ignored); close matches appear as one-click suggestions to confirm, and members who share a name are never auto-marked.
@@ -59,15 +62,6 @@ Recent Updates:
 - Universal Unit Number Support: Fixed Church Directory & Map integration to recognize unit numbers across all historical and standard lengths (2 to 7 digits) in URLs, route parameters, and page state, ensuring Member Flashcards, No-Photo List, and Ward Boundary Audit work for every unit.
 - Adult Sunday School Multi-Category Visitor Fix: Fixed an issue where entering visitor counts for classes with multiple attendee types (such as Men and Women in Adult Sunday School) only saved the last row by adding explicit input focus, blur, and state settlement intervals.
 
-(2.0.0)
-- Cross-Browser Engine Modernization: Complete rebuild on WXT (Manifest V3 for Chrome, Manifest V2 for Firefox and Safari) with strict TypeScript architecture and zero-any safety.
-- Integrated Action Directory: Built-in searchable and categorized tools browser within the popup with direct one-click execution and passive tool status badges.
-- Passive Actions Framework: Background execution engine for automated page workflows, including Auto-Sync State Dropdown for reliable LCR address persistence.
-- Advanced Calling Management: Interactive Calling Groups editor, custom rules configuration, and ignore list management for auditing multiple callings.
-- Modernized Boundary Audit: Direct GeoJSON boundary fetching and Turf.js point-in-polygon spatial calculations with tri-state status reporting and formula-injection protected CSV exports.
-- Enhanced Trip Planner: International address parsing, Turf spatial clustering, click-to-pin coordinate targeting, and automated Church Directory coordinate lookup.
-- Encrypted Storage & Security: Client-side AES-GCM and SHA-256 salted PIN protection for secure API key storage and diagnostic logs.
-- Privacy & PII Anonymizer: Automated in-memory DOM anonymizer for safe development without transmitting member records.
 
 ---
 Note: This tool is an independent open-source project and is not an official application of The Church of Jesus Christ of Latter-day Saints.
