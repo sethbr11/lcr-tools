@@ -7,7 +7,8 @@
    ========================================================================== */
 
 /** Named popup screen shown in the extension action popup. */
-export type PopupView = 'main' | 'directory' | 'settings' | 'aliases' | 'apiKeys' | 'pinPrompt';
+export type PopupView =
+  'main' | 'directory' | 'settings' | 'aliases' | 'apiKeys' | 'pinPrompt' | 'tithingText';
 
 /** Direction of animation when navigating between popup screens. */
 export type ViewTransitionDirection = 'forward' | 'backward';

@@ -115,6 +115,16 @@
               </button>
             </div>
 
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <span class="settings-label">Tithing Declaration Texts</span>
+                <span class="settings-description">Message template and texting options.</span>
+              </div>
+              <button id="tithing-text-button" class="settings-action-button" type="button">
+                Edit Text Settings
+              </button>
+            </div>
+
             <div class="settings-card" id="lock-session-container" style="display: none">
               <div class="settings-card-header">
                 <span class="settings-label">Session Security</span>
@@ -335,6 +345,9 @@
           <div id="directory-list" class="directory-list"></div>
         </div>
       </div>
+
+      <!-- Tithing Declaration Texts View (markup from popupTithingTextTemplates.ts) -->
+      <div id="tithing-text-view" class="popup-view" style="display: none"></div>
     </div>
     <script type="module" src="./main.ts"></script>
   </body>

@@ -263,4 +263,36 @@ export const Dom = {
   PASSIVE_BADGE_CLASS: 'passive-badge',
   /** Selector for the body rows of a table. */
   TABLE_BODY_ROWS: 'tbody tr',
+  /** Popup view container for Tithing Declaration Texts settings. */
+  TITHING_TEXT_VIEW_ID: 'tithing-text-view',
+  /** More-page button that opens the Tithing Declaration Texts settings. */
+  TITHING_TEXT_BUTTON_ID: 'tithing-text-button',
+  /** Back button in the Tithing Declaration Texts settings view. */
+  TITHING_TEXT_BACK_BUTTON_ID: 'tithing-text-back-button',
+  /** Status banner in the Tithing Declaration Texts settings view. */
+  TITHING_TEXT_STATUS_ID: 'tithing-text-status-message',
+  /** Message template text area. */
+  TITHING_TEXT_TEMPLATE_ID: 'tithing-text-template',
+  /** Optional scheduling link input. */
+  TITHING_TEXT_URL_ID: 'tithing-text-scheduling-url',
+  /** Greeting style select. */
+  TITHING_TEXT_GREETING_ID: 'tithing-text-greeting',
+  /** Texting method select. */
+  TITHING_TEXT_METHOD_ID: 'tithing-text-method',
+  /** Texted-mark reset mode select. */
+  TITHING_TEXT_RESET_MODE_ID: 'tithing-text-reset-mode',
+  /** Row holding the yearly reset month and day inputs. */
+  TITHING_TEXT_RESET_DATE_ROW_ID: 'tithing-text-reset-date',
+  /** Yearly reset month select. */
+  TITHING_TEXT_RESET_MONTH_ID: 'tithing-text-reset-month',
+  /** Yearly reset day input. */
+  TITHING_TEXT_RESET_DAY_ID: 'tithing-text-reset-day',
+  /** Optional unit number input. */
+  TITHING_TEXT_UNIT_ID: 'tithing-text-unit',
+  /** Live message preview. */
+  TITHING_TEXT_PREVIEW_ID: 'tithing-text-preview',
+  /** Save settings button. */
+  TITHING_TEXT_SAVE_ID: 'tithing-text-save',
+  /** Clear texted marks button. */
+  TITHING_TEXT_CLEAR_ID: 'tithing-text-clear',
 } as const;

@@ -89,6 +89,7 @@ export function showStatusMessage(message: string, isError: boolean = false): vo
     document.getElementById('settings-status-message'),
     document.getElementById(Dom.ALIASES_STATUS_ID),
     document.getElementById(Dom.API_KEYS_STATUS_ID),
+    document.getElementById(Dom.TITHING_TEXT_STATUS_ID),
   ].filter((el): el is HTMLElement => el !== null);
 
   if (elements.length === 0) return;

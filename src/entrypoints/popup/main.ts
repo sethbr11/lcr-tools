@@ -8,6 +8,7 @@ import { renderApiKeysList, setupApiKeysManager } from './popupApiKeysHelper';
 import { setupPinManager, updateLockSessionCard } from './popupPinHelper';
 import { filterAndRenderDirectory } from './popupDirectoryHelper';
 import { renderPassiveActions } from './popupPassiveHelper';
+import { renderTithingTextSettings, setupTithingTextManager } from './popupTithingTextHelper';
 
 /**
  * Initializes the popup interface, discovers current tab URL, and binds navigation & action handlers.
@@ -19,6 +20,7 @@ export async function initPopup(): Promise<void> {
   const aliasesView = document.getElementById('aliases-view');
   const apiKeysView = document.getElementById(Dom.API_KEYS_VIEW_ID);
   const pinView = document.getElementById(Dom.PIN_VIEW_ID);
+  const tithingTextView = document.getElementById(Dom.TITHING_TEXT_VIEW_ID);
   const menuContainer = document.getElementById('menu-items');
   const dirBtn = document.getElementById('directory-button');
   const backBtn = document.getElementById('back-button');
@@ -139,6 +141,7 @@ export async function initPopup(): Promise<void> {
     aliases: aliasesView,
     apiKeys: apiKeysView,
     pinPrompt: pinView,
+    tithingText: tithingTextView,
   };
 
   const viewDepths: Record<Types.PopupView, number> = {
@@ -148,6 +151,7 @@ export async function initPopup(): Promise<void> {
     aliases: 2,
     apiKeys: 2,
     pinPrompt: 2,
+    tithingText: 2,
   };
 
   let currentView: Types.PopupView = 'main';
@@ -169,6 +173,7 @@ export async function initPopup(): Promise<void> {
     if (aliasesView) aliasesView.style.display = 'none';
     if (apiKeysView) apiKeysView.style.display = 'none';
     if (pinView) pinView.style.display = 'none';
+    if (tithingTextView) tithingTextView.style.display = 'none';
 
     targetEl.style.display = 'flex';
     targetEl.classList.remove(Dom.SLIDE_IN_RIGHT_CLASS, Dom.SLIDE_IN_LEFT_CLASS);
@@ -186,6 +191,8 @@ export async function initPopup(): Promise<void> {
       void renderAliasesList(currentTabUrl);
     } else if (target === 'apiKeys') {
       void renderApiKeysList(currentTabUrl);
+    } else if (target === 'tithingText') {
+      void renderTithingTextSettings();
     } else if (target === 'settings') {
       void updateLockSessionCard();
     } else if (target === 'main') {
@@ -201,6 +208,7 @@ export async function initPopup(): Promise<void> {
   setupAliasesManager(currentTabUrl, switchView);
   setupApiKeysManager(currentTabUrl, switchView);
   setupPinManager(switchView);
+  setupTithingTextManager(switchView);
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
@@ -213,6 +221,10 @@ export async function initPopup(): Promise<void> {
       return;
     }
     if (apiKeysView && apiKeysView.style.display !== 'none') {
+      switchView('settings');
+      return;
+    }
+    if (tithingTextView && tithingTextView.style.display !== 'none') {
       switchView('settings');
       return;
     }

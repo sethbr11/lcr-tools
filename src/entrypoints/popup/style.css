@@ -4,6 +4,7 @@
 @import './aliases.css';
 @import './apiKeys.css';
 @import './pin.css';
+@import './tithingText.css';
 
 /* Reset and base styles */
 * {
