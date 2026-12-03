@@ -13,7 +13,12 @@ import type * as LogTypes from './logTypes';
 export namespace Types {
   /** Represents category classification for extension actions. */
   export type ActionCategory =
-    'Data Export' | 'Data Management' | 'Calling Management' | 'Member Management' | 'Tools';
+    | 'Data Export'
+    | 'Data Management'
+    | 'Calling Management'
+    | 'Member Management'
+    | 'Finance'
+    | 'Tools';
 
   /** URL matching configuration for dynamic action availability. */
   export interface UrlPatternConfig {

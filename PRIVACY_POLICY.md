@@ -1,6 +1,6 @@
 # Privacy Policy for LCR Tools
 
-**Last Updated:** November 9, 2026
+**Last Updated:** December 2, 2026
 
 This privacy policy explains how the **LCR Tools** browser extension ("the extension") handles user data. Our core architectural principle is that **your data belongs exclusively to you and your local browser session**.
 
@@ -21,11 +21,18 @@ This privacy policy explains how the **LCR Tools** browser extension ("the exten
 
 The extension reads information directly from the active DOM elements of Church webpages to perform user-initiated actions. This includes table rows, member rosters, attendance statuses, calling assignments, and boundary polygons. This information is processed exclusively in transient browser memory to render UI features.
 
+When **Tithing Declaration Texts** is turned on, the LCR Finance tithing declaration page also reads, for the user's unit:
+
+- **LCR Finance declaration data** from the page's own service (same origin, signed-in session): names, declaration status, gender, participant IDs, and member UUIDs. Donation amounts are never kept: if LCR returns them, they are discarded unread.
+- **Church Directory phone numbers.** The extension's background script requests the unit's households list from `directory.churchofjesuschrist.org` with the signed-in Church Account session and keeps only names, member and household IDs, head-of-household flags, and phone numbers. Addresses, coordinates, emails, photos, and privacy settings are dropped before the data reaches the page.
+
+Both stay in the tab's memory and are discarded when the page closes or the tool is turned off.
+
 ### B. Local Device Storage (`browser.storage.local`)
 
 The extension utilizes your browser's isolated local storage (`browser.storage.local`) for:
 
-1. **User Preferences:** Functional settings such as preferred geocoding providers, sort directions, modal preferences, and passive tool toggles (`lcr_passive_state_dropdown`).
+1. **User Preferences:** Functional settings such as preferred geocoding providers, sort directions, modal preferences, and passive tool toggles (`lcr_passive_state_dropdown`, `lcr_passive_tithing_text`).
 2. **Member Photo Cache:** To support **Member Flashcards** and **Download List of Members with No Photo** without repeatedly requesting images over the network, photo endpoints, has-photo flags, and timestamps may be stored in local extension storage.
    - **Strict Isolation:** Data stored in `browser.storage.local` is partitioned by the browser and cannot be accessed by other websites or extensions. It is never synced to your Google Account (no `storage.sync`).
    - **Photo Privacy Opt-Outs:** The extension strictly checks and respects member privacy flags (e.g. `privacy.photo === 'PRIVATE'`). Members who set their photos to private are never cached or displayed.
@@ -48,6 +55,9 @@ The extension utilizes your browser's isolated local storage (`browser.storage.l
 7. **Security PIN Sentinel & Session Key:**
    - **Verification Sentinel (`lcr_security_pin_sentinel`):** Stored in `browser.storage.local` as an encrypted payload containing a fixed sentinel string. It validates correct PIN entry without storing the PIN itself in plaintext or as an unkeyed hash.
    - **Volatile Session Cache (`lcr_session_unlocked_pin`):** Kept in transient memory and `browser.storage.session` solely for the duration of the browser session so users do not need to re-enter their PIN on every action. It is immediately cleared upon browser restart, manual "Lock Session", or PIN reset.
+8. **Tithing Declaration Texts:**
+   - **Settings (`lcr_tithing_text_settings`):** Message template, optional scheduling link, greeting style, texting method, when texted marks reset, and an optional unit number. No member data.
+   - **Texted Marks (`lcr_tithing_text_log`):** One-way SHA-256 hashes of the unit number and member ID, each with the time of the text, so the page can show who was already texted. No names, phone numbers, or readable IDs. Marks from before the yearly reset date (January 15 by default) are ignored and deleted. In "until the page reloads" mode nothing is stored. Remove one with the × beside it on the page, or clear them all anytime with More → Tithing Declaration Texts → Clear Texted Marks.
 
 ### C. File Downloads & CSV Export
 
@@ -65,19 +75,23 @@ When utilizing the **Trip Planning** route organizer:
 - **Tiles:** The map loads raster tiles from the USGS National Map (`basemap.nationalmap.gov`, for US locations) or Esri (`server.arcgisonline.com`, elsewhere) as `z/x/y` image requests that do not include member data. If a Mapbox key is saved, Mapbox Streets tiles are used instead. The same tile requests are made when drawing the maps in a PDF export.
 - **Road routing:** Optional Mapbox Matrix requests (travel times between stops) and one Mapbox Directions request per group (the road path drawn on the map) contain coordinates only.
 
+### E. Tithing Declaration Texts
+
+Clicking **Text** copies the message to the clipboard and hands an `sms:` link with the member's Church Directory phone number to the device's messaging app, or shows the number and message to copy. The extension never sends messages itself and sends nothing to any non-Church service.
+
 ---
 
 ## 3. Extension Permissions Justification
 
-| Permission                                                                                                                        | Type | Justification                                                                                                                                                                                                              |
-| :-------------------------------------------------------------------------------------------------------------------------------- | :--- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripting`                                                                                                                       | API  | Enables injection of UI modals, flashcard overlays, and table filters into active tabs upon user invocation.                                                                                                               |
-| `storage`                                                                                                                         | API  | Persists user preferences, calling-group and ignored-calling definitions, attendance nicknames, catalog API keys, trip planner working data, and short-lived photo cache locally within the browser.                       |
-| `https://lcr.churchofjesuschrist.org/*`<br>`https://lcrf.churchofjesuschrist.org/*`<br>`https://lcrffe.churchofjesuschrist.org/*` | Host | Target web application where the extension provides table filtering, export, and attendance assistance.                                                                                                                    |
-| `https://directory.churchofjesuschrist.org/*`                                                                                     | Host | Target directory page where the extension provides boundary audits, member flashcard study tools, and Trip Planner household coordinates.                                                                                  |
-| `https://mltp-api.churchofjesuschrist.org/*`<br>`https://ws.churchofjesuschrist.org/*`                                            | Host | Official Church API and media endpoints used to fetch portrait metadata and load authenticated profile photos for Member Flashcards and No Photo reports.                                                                  |
-| `https://nominatim.openstreetmap.org/*`<br>`https://us1.locationiq.com/*`<br>`https://api.mapbox.com/*`                           | Host | Optional Trip Planning fallback geocoding and Mapbox road routing. Address strings only for geocode; coordinates only for routing.                                                                                         |
-| `https://*.basemaps.cartocdn.com/*`                                                                                               | Host | No longer requested by the current version (Carto now requires an API key; maps use USGS or Esri tiles, or Mapbox with a saved key). Kept in the manifest for now and scheduled for removal in a future permission update. |
+| Permission                                                                                                                        | Type | Justification                                                                                                                                                                                                                                       |
+| :-------------------------------------------------------------------------------------------------------------------------------- | :--- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripting`                                                                                                                       | API  | Enables injection of UI modals, flashcard overlays, and table filters into active tabs upon user invocation.                                                                                                                                        |
+| `storage`                                                                                                                         | API  | Persists user preferences, calling-group and ignored-calling definitions, attendance nicknames, catalog API keys, trip planner working data, tithing text settings and hashed texted marks, and short-lived photo cache locally within the browser. |
+| `https://lcr.churchofjesuschrist.org/*`<br>`https://lcrf.churchofjesuschrist.org/*`<br>`https://lcrffe.churchofjesuschrist.org/*` | Host | Target web application where the extension provides table filtering, export, attendance assistance, and the optional Tithing Declaration Texts column.                                                                                              |
+| `https://directory.churchofjesuschrist.org/*`                                                                                     | Host | Target directory page where the extension provides boundary audits, member flashcard study tools, and Trip Planner household coordinates. The background script also reads shared phone numbers for Tithing Declaration Texts.                      |
+| `https://mltp-api.churchofjesuschrist.org/*`<br>`https://ws.churchofjesuschrist.org/*`                                            | Host | Official Church API and media endpoints used to fetch portrait metadata and load authenticated profile photos for Member Flashcards and No Photo reports.                                                                                           |
+| `https://nominatim.openstreetmap.org/*`<br>`https://us1.locationiq.com/*`<br>`https://api.mapbox.com/*`                           | Host | Optional Trip Planning fallback geocoding and Mapbox road routing. Address strings only for geocode; coordinates only for routing.                                                                                                                  |
+| `https://*.basemaps.cartocdn.com/*`                                                                                               | Host | No longer requested by the current version (Carto now requires an API key; maps use USGS or Esri tiles, or Mapbox with a saved key). Kept in the manifest for now and scheduled for removal in a future permission update.                          |
 
 ---
 

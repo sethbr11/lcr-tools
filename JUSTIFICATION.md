@@ -8,7 +8,7 @@ This document provides the definitive architectural justification and privacy pr
 
 1. **Zero External Server Infrastructure:** The extension does not operate a remote server, external database, telemetry service, or analytics pipeline. All data processing occurs exclusively within the local browser process.
 2. **Session Gating & Role-Based Access:** The extension functions strictly within authenticated browser tabs where the user already holds a valid Church Account and an authorized calling (e.g. Bishopric, Clerk, Presidency).
-3. **Transient Memory Processing:** With the exception of the short-lived photo cache, user-approved attendance nicknames (encrypted at rest when a Security PIN is configured), catalog API keys (always encrypted at rest with a Security PIN), and the Trip Planner working set described in 2.8, data is processed in transient JavaScript heap memory and discarded when the tab or modal closes.
+3. **Transient Memory Processing:** With the exception of the short-lived photo cache, user-approved attendance nicknames (encrypted at rest when a Security PIN is configured), catalog API keys (always encrypted at rest with a Security PIN), the Trip Planner working set described in 2.8, and the Tithing Declaration Texts settings and hashed texted marks described in 2.10, data is processed in transient JavaScript heap memory and discarded when the tab or modal closes.
 4. **Zero AI Ingestion of Live PII:** Development and test suites utilize 100% synthetic mock names and dummy data. Real member records are never fed into external AI models.
 5. **Client-Side PIN Encryption-at-Rest:** Third-party routing API keys are always encrypted in `browser.storage.local`, and attendance nicknames are encrypted once a Security PIN is configured, using standard Web Crypto AES-256-GCM with PBKDF2 key derivation (200,000 iterations). Access is protected by a user-configured 4–8 digit PIN, ensuring data cannot be retrieved in plaintext from the device disk or by unauthorized local computer users. Unlocked keys reside exclusively in volatile session memory and are flushed upon browser exit or manual session lock.
 
@@ -139,6 +139,31 @@ This document provides the definitive architectural justification and privacy pr
   - **Non-Destructive:** Cycles the dropdown value to an alternate state and immediately restores the original pre-selected value using native prototype setters, firing synthetic change events without altering user-intended input.
   - **Single Execution:** Marks synchronized elements (`data-lcr-state-synced="true"`) to prevent duplicate cycles.
 - **Handbook Alignment:** Ensures membership records are accurately processed and promptly assigned to the correct ecclesiastical unit boundaries without clerical data entry errors (Handbook 33.8).
+
+---
+
+### 2.10 `tithingDeclarationText`
+
+- **Ecclesiastical Purpose:** Bishops and clerks invite every household that has not yet completed tithing declaration to meet with the bishop before year end. LCR Finance lists declaration status but no contact details, so leaders otherwise look up each phone number by hand.
+- **Data Accessed:**
+  - The visible declaration table on `lcrffe.churchofjesuschrist.org/tithing-declaration`: each row's name, Full/Part/Non selection, and the participant ID in its donation link.
+  - The page's own LCR Finance declaration data (same-origin `POST /api/graphql`, signed-in session): name, declaration status, gender (for "Brother"/"Sister"), participant ID, member UUID, and head-of-household UUID. The extension asks for only these fields; if LCR refuses that request it sends the page's own query, and donation amounts in the reply are discarded as soon as it arrives, unread and never kept.
+  - The unit's Church Directory households list (`GET /api/v4/households?unit=`), fetched by the extension's background script with the signed-in Church Account session because the Directory does not answer requests from LCR pages. Before anything leaves the background script, each member is reduced to name, member and household UUIDs, head-of-household flag, and phone number; addresses, coordinates, emails, photos, and privacy settings are dropped.
+  - To find the org and unit, the page's own unit data (Next.js page data, then the page's own unit endpoints) or a unit number the user types into settings.
+- **Storage & Network:**
+  - Declaration records and Directory contacts live only in the tab's memory and are discarded when the page closes or the tool is turned off.
+  - `lcr_passive_tithing_text`: on/off toggle (off by default).
+  - `lcr_tithing_text_settings`: message template, optional scheduling link, greeting style, texting method, texted-mark reset preference, and optional unit number. No member data.
+  - `lcr_tithing_text_log`: one-way SHA-256 hashes of unit number plus member UUID, each with the time of the text. No names, phone numbers, or readable IDs. Marks older than the yearly reset date (Jan 15 by default) are ignored and pruned; in "until the page reloads" mode nothing is written. A single mark can be removed with the × beside it, which deletes only that entry.
+  - No new hosts or permissions. Nothing is sent outside Church sites. The extension never sends a text itself: it copies the message and hands an `sms:` link to the device's messaging app, or shows the number and message to copy.
+- **Precautions Taken:**
+  - **Passive & Optional:** Off by default; turned on from the popup.
+  - **Read-Only:** Never clicks, types into, or changes anything on the LCR page; it only appends its own tagged column (narrowing the name column's display width when needed to make room) and puts everything back when turned off.
+  - **Fail-Safe:** If the table's headers or rows no longer match the expected layout, the tool removes its column and shows a warning instead of guessing. A button appears only when a row matches exactly one person (by member UUID, or by a unique name when LCR data is unavailable); otherwise the row shows "No number" with the reason.
+  - **No Phone Guessing:** Uses only phone numbers members share in the Church Directory. A household without one gets no button.
+  - **Hardened Background Proxy:** The background script answers only this extension's own content scripts running on LCR pages, and only for a digits-only unit number.
+  - **Template Limits:** Template placeholders cover greeting, names, year, and scheduling link only; none expose donation or status data.
+- **Handbook Alignment:** Uses contact information members chose to share with their ward, only to invite them to a meeting with the bishop, and keeps no copy of it (Handbook 33.8 and 38.8.31).
 
 ---
 

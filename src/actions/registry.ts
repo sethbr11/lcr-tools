@@ -214,6 +214,27 @@ export const ACTION_REGISTRY: Types.ActionDefinition[] = [
       },
     ],
   },
+  {
+    id: 'tithingDeclarationText',
+    title: 'Tithing Declaration Texts',
+    category: 'Finance',
+    description:
+      'Adds a Text button for households that have not declared, copying your message and opening a text to their Church Directory phone number.',
+    type: 'script',
+    executionMode: 'passive',
+    defaultEnabled: false,
+    storageKey: Constants.PASSIVE_TITHING_TEXT_KEY,
+    urlPatterns: {
+      include: ['lcrffe.churchofjesuschrist.org/tithing-declaration?tab=tithing-declaration'],
+      exclude: [],
+    },
+    directoryPages: [
+      {
+        name: 'Tithing Declaration (LCR Finance)',
+        url: 'https://lcrffe.churchofjesuschrist.org/tithing-declaration',
+      },
+    ],
+  },
 ];
 
 /**

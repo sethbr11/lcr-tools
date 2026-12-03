@@ -19,6 +19,7 @@ A modern, cross-browser extension for Chrome (Manifest V3), Firefox (Manifest V2
 - **Missing Photo Report**: Quickly audits member directory cards to identify and export records of members without uploaded directory photographs.
 - **Member Flashcards**: Interactive 3D flip-card memory quiz leveraging cached directory portrait photos to help leaders learn member names and faces.
 - **Dynamic Table Filters**: In-page column-level filtering allowing instant searching and toggling of rows without page reloads.
+- **Tithing Declaration Texts**: Optional Text column on the LCR Finance tithing declaration page. Households that have not declared get a button that copies a message from your template and opens a text to the phone number they share in the Church Directory.
 
 ---
 

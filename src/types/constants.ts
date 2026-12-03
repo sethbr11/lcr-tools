@@ -243,6 +243,8 @@ export const Constants = {
   PASSIVE_STATE_DROPDOWN_KEY: 'lcr_passive_state_dropdown',
   /** Prefix for local storage keys governing passive action toggle states. */
   PASSIVE_ACTIONS_PREFIX: 'lcr_passive_',
+  /** Local storage key used to persist the tithing declaration texting passive preference. */
+  PASSIVE_TITHING_TEXT_KEY: 'lcr_passive_tithing_text',
   /** Runtime message type asking the background script for a unit's Church Directory contacts. */
   DIRECTORY_CONTACTS_MESSAGE_TYPE: 'lcr-tools:directory-contacts',
   /** HTTP status codes meaning the Church Account session is missing or not allowed. */

@@ -21,6 +21,19 @@ vi.mock('@/actions/processAttendance/constants', async (importOriginal) => {
   };
 });
 
+// Tithing Declaration Texts waits out LCR's staged table loading; shrink those timings for tests.
+vi.mock('@/actions/tithingDeclarationText/constants', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/actions/tithingDeclarationText/constants')>();
+  return {
+    ...mod,
+    Constants: {
+      ...mod.Constants,
+      TITHING_LAYOUT_GRACE_MS: 400,
+      TITHING_STATE_POLL_MS: 100,
+    },
+  };
+});
+
 // Provide Chrome / WebExtension mock environment for Node jsdom testing
 interface MockChrome {
   runtime: {

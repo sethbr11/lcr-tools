@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { ACTION_REGISTRY, getActionsForUrl, getPassiveActionsForUrl } from '@/actions/registry';
 
 describe('ACTION_REGISTRY & getActionsForUrl', () => {
-  it('should define all 9 core actions with required metadata', () => {
-    expect(ACTION_REGISTRY.length).toBe(9);
+  it('should define all 10 core actions with required metadata', () => {
+    expect(ACTION_REGISTRY.length).toBe(10);
     const ids = ACTION_REGISTRY.map((a) => a.id);
     expect(ids).toContain('downloadReportData');
     expect(ids).toContain('tableFilters');
@@ -14,6 +14,7 @@ describe('ACTION_REGISTRY & getActionsForUrl', () => {
     expect(ids).toContain('processAttendance');
     expect(ids).toContain('tripPlanning');
     expect(ids).toContain('autoSyncStateDropdown');
+    expect(ids).toContain('tithingDeclarationText');
 
     const passive = ACTION_REGISTRY.find((a) => a.id === 'autoSyncStateDropdown');
     expect(passive?.executionMode).toBe('passive');
@@ -147,5 +148,22 @@ describe('ACTION_REGISTRY & getActionsForUrl', () => {
 
     const nonLcrPassive = getPassiveActionsForUrl('https://directory.churchofjesuschrist.org');
     expect(nonLcrPassive).toEqual([]);
+  });
+
+  it('should offer Tithing Declaration Texts only on the LCR Finance declaration page', () => {
+    const tithing = getPassiveActionsForUrl(
+      'https://lcrffe.churchofjesuschrist.org/tithing-declaration?tab=tithing-declaration&declarationYear=2026'
+    );
+    expect(tithing.map((a) => a.id)).toEqual(['tithingDeclarationText']);
+    expect(tithing[0].category).toBe('Finance');
+    expect(tithing[0].defaultEnabled).toBe(false);
+
+    const otherFinance = getPassiveActionsForUrl(
+      'https://lcrffe.churchofjesuschrist.org/participants/participant-info?id=1000001'
+    );
+    expect(otherFinance).toEqual([]);
+
+    const lcrPage = getPassiveActionsForUrl('https://lcr.churchofjesuschrist.org/records/move-in');
+    expect(lcrPage.map((a) => a.id)).not.toContain('tithingDeclarationText');
   });
 });
