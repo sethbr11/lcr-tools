@@ -162,6 +162,17 @@ export namespace Types {
   export type MemberPhotoScanResult = Base.Types.MemberPhotoScanResult;
   /** Dictionary mapping passive action IDs or storage keys to enabled boolean flags. */
   export type PassiveActionStateMap = Base.Types.PassiveActionStateMap;
+  /** Teardown function that stops a passive action and removes what it added. */
+  export type CleanupFn = Base.Types.CleanupFn;
+  /** Action catalog entry with URL patterns and passive storage settings. */
+  export type ActionDefinition = Base.Types.ActionDefinition;
+  /** Passive action entry that has a storage key for its enabled flag. */
+  export type PassiveActionDefinition = ActionDefinition &
+    Required<Pick<ActionDefinition, 'storageKey'>>;
+  /** Starts a passive action on the current page and returns its teardown. */
+  export type PassiveRunner = () => CleanupFn;
+  /** Passive action runners keyed by action ID. */
+  export type PassiveRunnerMap = Record<string, PassiveRunner>;
 }
 
 export const Constants = {

@@ -1,44 +1,19 @@
 import { defineContentScript } from 'wxt/utils/define-content-script';
-import { browser } from 'wxt/browser';
-import { Constants, Types } from '@/types';
-import { getPassiveActionEnabled } from '@/utils';
+import { ACTION_REGISTRY } from '@/actions/registry';
 import { runAutoSyncStateDropdown } from '@/actions/autoSyncStateDropdown';
+import { runTithingDeclarationText } from '@/actions/tithingDeclarationText';
+import { startPassiveActionRunners } from '@/utils/passiveActionUtils';
 
 export default defineContentScript({
-  matches: ['https://lcr.churchofjesuschrist.org/*'],
+  matches: ['https://lcr.churchofjesuschrist.org/*', 'https://lcrffe.churchofjesuschrist.org/*'],
   runAt: 'document_idle',
-  async main() {
-    let cleanupStateObserver: Types.CleanupFn | null = null;
-
-    const updateStateSyncObserver = async (): Promise<void> => {
-      const enabled = await getPassiveActionEnabled(Constants.PASSIVE_STATE_DROPDOWN_KEY, false);
-
-      if (enabled && !cleanupStateObserver) {
-        cleanupStateObserver = runAutoSyncStateDropdown();
-      } else if (!enabled && cleanupStateObserver) {
-        cleanupStateObserver();
-        cleanupStateObserver = null;
-      }
-    };
-
-    if (browser?.storage?.onChanged) {
-      browser.storage.onChanged.addListener((changes, areaName) => {
-        if (areaName === 'local' && changes[Constants.PASSIVE_STATE_DROPDOWN_KEY]) {
-          void updateStateSyncObserver();
-        }
-      });
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener(
-        'DOMContentLoaded',
-        () => {
-          void updateStateSyncObserver();
-        },
-        { once: true }
-      );
-    } else {
-      await updateStateSyncObserver();
-    }
+  main() {
+    startPassiveActionRunners(
+      {
+        autoSyncStateDropdown: runAutoSyncStateDropdown,
+        tithingDeclarationText: runTithingDeclarationText,
+      },
+      ACTION_REGISTRY
+    );
   },
 });
