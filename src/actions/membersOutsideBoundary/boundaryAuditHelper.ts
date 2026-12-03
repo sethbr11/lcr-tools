@@ -1,4 +1,5 @@
 import {
+  buildHouseholdsPath,
   confirmDataStewardshipDownload,
   createStandardModal,
   downloadCsv,
@@ -28,7 +29,7 @@ export async function extractDirectoryHouseholds(): Promise<Types.AuditedHouseho
     try {
       const [boundaryRes, householdsRes] = await Promise.all([
         fetch(`/api/maps-proxy/v2/locations/${unitNumber}/boundary`),
-        fetch(`/api/v4/households?unit=${unitNumber}`),
+        fetch(buildHouseholdsPath(unitNumber)),
       ]);
 
       if (boundaryRes.ok && householdsRes.ok) {

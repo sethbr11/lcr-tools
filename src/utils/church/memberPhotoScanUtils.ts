@@ -5,6 +5,7 @@ import {
   processInBatches,
   resolveCurrentUnitNumber,
 } from './lcrApiUtils';
+import { buildHouseholdsPath } from './directoryContactsUtils';
 import { getPhotoCache, updatePhotoCache } from '../security/storageUtils';
 import { showLoadingIndicator } from '../ui/uiUtils';
 import { Constants, Dom, Regex, Types } from '../types';
@@ -100,8 +101,9 @@ async function collectDirectoryHouseholdCandidates(): Promise<Types.MemberPhotoS
   const unitNumber = resolveCurrentUnitNumber();
   if (!unitNumber) return [];
 
-  const endpoint = `${Constants.DIRECTORY_HOUSEHOLDS_ENDPOINT}?unit=${encodeURIComponent(unitNumber)}`;
-  const households = await fetchSessionJson<Types.DirectoryHousehold[]>(endpoint);
+  const households = await fetchSessionJson<Types.DirectoryHousehold[]>(
+    buildHouseholdsPath(unitNumber)
+  );
   return Array.isArray(households) ? parseHouseholdsToCandidates(households) : [];
 }
 

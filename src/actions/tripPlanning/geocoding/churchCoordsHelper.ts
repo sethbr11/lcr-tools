@@ -1,4 +1,9 @@
-import { fetchSessionJson, fuzzyNameMatch, resolveCurrentUnitNumber } from '@/utils';
+import {
+  buildHouseholdsPath,
+  fetchSessionJson,
+  fuzzyNameMatch,
+  resolveCurrentUnitNumber,
+} from '@/utils';
 import { Constants, Regex, Types } from '../types';
 
 /* ==========================================================================
@@ -56,7 +61,7 @@ async function fetchDirectoryHouseholds(
   unitNumber: string,
   fetchImpl: typeof fetch
 ): Promise<Types.DirectoryHouseholdGeo[]> {
-  const endpoint = `${Constants.CHURCH_DIRECTORY_URL}${Constants.DIRECTORY_HOUSEHOLDS_ENDPOINT}?unit=${encodeURIComponent(unitNumber)}`;
+  const endpoint = `${Constants.CHURCH_DIRECTORY_URL}${buildHouseholdsPath(unitNumber)}`;
   // Run from an LCR page, Chrome applies the page's CORS rules to this cross-site request and
   // blocks it; that is expected, so fail quietly and let address geocoding take over.
   const payload = await fetchSessionJson<unknown>(endpoint, fetchImpl, false);
