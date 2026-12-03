@@ -97,7 +97,7 @@ Clicking **Text** copies the message to the clipboard and hands an `sms:` link w
 
 ## 4. Changes to This Privacy Policy
 
-If our data handling practices or extension features change, this Privacy Policy will be updated in the extension repository and in the Chrome Web Store listing.
+If our data handling practices or extension features change, this Privacy Policy will be updated in the extension repository and in the Chrome Web Store and Firefox Add-ons listings.
 
 ---
 
