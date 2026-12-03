@@ -169,7 +169,8 @@ export function mockPageData(
   records: Types.DeclarationRecord[],
   contacts: Types.DirectoryContact[]
 ): void {
-  vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+  // A fresh Response per call: a body can only be read once
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
     jsonResponse({ data: { tithingDeclarationStatus: { details: records } } })
   );
   vi.spyOn(browser.runtime, 'sendMessage').mockResolvedValue({ ok: true, contacts } as never);

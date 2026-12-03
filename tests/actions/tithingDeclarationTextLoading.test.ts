@@ -12,7 +12,7 @@ import {
   mockExtensionStorage,
   mockPageData,
 } from '../helpers/tithingFixtures';
-import { waitForAssertion } from '../helpers/waitFor';
+import { settle, waitForAssertion } from '../helpers/waitFor';
 
 const ROWS = [
   { name: 'Smith, John Michael', participantId: '1000001' },
@@ -30,11 +30,6 @@ const PLACEHOLDER_ROW = `<tr>${'<td><div class="skeleton"></div></td>'.repeat(10
 function mountShell(): HTMLElement {
   document.body.innerHTML = `${NEXT_DATA}<main><h1>Tithing Declaration</h1><div id="table-slot"></div></main>`;
   return document.getElementById('table-slot') as HTMLElement;
-}
-
-/** Waits long enough for any debounced refresh to have run. */
-function settle(ms = 250): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /** Returns the number of Text buttons on the page. */

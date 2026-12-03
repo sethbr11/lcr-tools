@@ -35,3 +35,12 @@ export async function waitForElement<T extends Element = HTMLElement>(
 export async function waitForAssertion(assertion: () => unknown): Promise<void> {
   await vi.waitFor(assertion, { timeout: WAIT_TIMEOUT_MS });
 }
+
+/**
+ * Waits a fixed time, for checking that something did NOT happen once debounced work ran.
+ *
+ * @param ms - Milliseconds to wait.
+ */
+export function settle(ms = 250): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
