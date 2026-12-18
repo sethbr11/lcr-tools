@@ -58,8 +58,13 @@ describe('findMemberTable', () => {
     expect(findMemberTable('report')).toEqual({ status: 'missingPhone', contract: null });
   });
 
-  it('flags a Member Directory table that lost its phone column as a layout change', () => {
+  it('reports a hidden Phone Number column on the Member Directory, not a layout change', () => {
     mountMemberTable(DIRECTORY_PATH, SAMPLE_MEMBERS, ['Name', 'Gender', 'Age']);
+    expect(findMemberTable('directory')).toEqual({ status: 'phoneHidden', contract: null });
+  });
+
+  it('flags a Member Directory table that lost its name column as a layout change', () => {
+    mountMemberTable(DIRECTORY_PATH, SAMPLE_MEMBERS, ['Gender', 'Age', 'Phone Number']);
     expect(findMemberTable('directory').status).toBe('layoutChanged');
   });
 

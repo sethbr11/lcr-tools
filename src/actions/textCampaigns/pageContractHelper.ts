@@ -24,9 +24,9 @@ export function getPageKind(href: string): Types.PageKind | null {
 }
 
 /**
- * Looks for a table with a name column and a phone column.
- * On the Member Directory a table with only one of them means LCR changed the page; on a custom
- * report a name column without a phone column means the report lacks a phone field.
+ * Looks for a table with a name column and a phone column. A name column without a phone
+ * column means Phone Number is hidden (Member Directory) or the report lacks a phone field; a
+ * phone column without a name column on the Member Directory means LCR changed the page.
  *
  * @param kind - Page kind.
  * @param root - Element or document to search.
@@ -37,7 +37,7 @@ export function findMemberTable(
   root: ParentNode = document
 ): Types.TableLookup {
   let sawName = false;
-  let sawPartial = false;
+  let sawPhone = false;
   const tables = root.querySelectorAll<HTMLTableElement>(Dom.CAMPAIGN_TABLE_SELECTOR);
   for (const table of Array.from(tables)) {
     const headerRow = table.tHead?.rows[0];
@@ -47,11 +47,12 @@ export function findMemberTable(
       return { status: 'ready', contract: buildContract(table, headerRow, columns) };
     }
     sawName ||= columns.nameIndex !== null;
-    sawPartial ||= columns.nameIndex !== null || columns.phoneIndexes.length > 0;
+    sawPhone ||= columns.phoneIndexes.length > 0;
   }
-  if (kind === 'directory')
-    return { status: sawPartial ? 'layoutChanged' : 'waiting', contract: null };
-  return { status: sawName ? 'missingPhone' : 'waiting', contract: null };
+  if (sawName)
+    return { status: kind === 'directory' ? 'phoneHidden' : 'missingPhone', contract: null };
+  if (kind === 'directory' && sawPhone) return { status: 'layoutChanged', contract: null };
+  return { status: 'waiting', contract: null };
 }
 
 /**

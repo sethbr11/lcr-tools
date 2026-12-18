@@ -7,6 +7,7 @@ import { lookupMark, recordCampaignMark, removeCampaignMark } from './campaignMa
 import { buildCampaignMessage } from './campaignMessageHelper';
 import { updateCampaignPanel } from './campaignPanelHelper';
 import { findMemberTable, getPageKind, scanMemberRows } from './pageContractHelper';
+import { syncPhoneToggleHint } from './phoneToggleHelper';
 import { disableSession, ensureStoreLoaded, getActiveCampaign, getRowKeys } from './sessionHelper';
 import { Constants, Types } from './types';
 import {
@@ -51,6 +52,7 @@ export function refreshSession(state: Types.SessionState): void {
 
   // Step 2: Wait for the member table (re-run by the page observer as LCR renders it)
   const kind = getPageKind(window.location.href);
+  syncPhoneToggleHint(kind === 'directory' && getActiveCampaign(state) !== null);
   const lookup: Types.TableLookup = kind
     ? findMemberTable(kind)
     : { status: 'waiting', contract: null };
@@ -227,12 +229,12 @@ function showWithoutColumn(
   updateCampaignPanel({ store, status: decidePanelStatus(store, tableStatus), counts: NO_COUNTS });
 }
 
-/** Picks the most useful status: a missing phone field first, then campaign setup. */
+/** Picks the most useful status: a missing or hidden phone column first, then campaign setup. */
 function decidePanelStatus(
   store: Types.CampaignStore,
   tableStatus: Types.LookupStatus
 ): Types.PanelStatus {
-  if (tableStatus === 'missingPhone') return 'missingPhone';
+  if (tableStatus === 'missingPhone' || tableStatus === 'phoneHidden') return tableStatus;
   if (store.campaigns.length === 0) return 'noCampaigns';
   if (!store.activeId) return 'choose';
   return 'waiting';

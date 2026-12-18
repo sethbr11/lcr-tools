@@ -145,6 +145,8 @@ function describeStatus(view: Types.PanelView): string {
       return Constants.CAMPAIGN_STATUS_WAITING;
     case 'missingPhone':
       return Constants.CAMPAIGN_STATUS_MISSING_PHONE;
+    case 'phoneHidden':
+      return Constants.CAMPAIGN_STATUS_PHONE_HIDDEN;
     case 'ready': {
       const { texted, total, missing } = view.counts;
       const count = replaceTemplate(Constants.CAMPAIGN_STATUS_COUNT, { texted, total });

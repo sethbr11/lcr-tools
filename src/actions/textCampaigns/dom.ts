@@ -48,6 +48,20 @@ export const Dom = {
   CAMPAIGN_EDITOR_WIDTH: '520px',
   /** Visible rows of the editor's message field. */
   CAMPAIGN_MESSAGE_ROWS: 5,
+  /** LCR's Show-menu checkbox that hides or shows the Phone Number column. */
+  CAMPAIGN_PHONE_TOGGLE_SELECTOR: 'input[type="checkbox"][value="COLUMN_PHONE"]',
+  /** Wrapper of a Show-menu checkbox that the phone hint is added to. */
+  CAMPAIGN_TOGGLE_FIELD_SELECTOR: 'fieldset',
+  /** Attribute marking the hint added under the Phone Number checkbox. */
+  CAMPAIGN_PHONE_HINT_ATTR: 'data-lcr-tools-phone-hint',
+  /** Inline styles for the hint under the Phone Number checkbox. */
+  CAMPAIGN_PHONE_HINT_STYLE: {
+    display: 'block',
+    margin: '2px 0 0 28px',
+    color: '#6b7280',
+    fontSize: '12px',
+    fontWeight: 'normal',
+  },
   /** Inline styles for the campaign panel, kept below modal dialogs. */
   CAMPAIGN_PANEL_STYLE: {
     position: 'fixed',

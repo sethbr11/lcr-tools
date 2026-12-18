@@ -212,7 +212,7 @@ describe('runTextCampaigns', () => {
 
   it('stops with the maintenance notice when the directory table changes', async () => {
     seedCampaigns(storage, [makeCampaign()], 'aaaa1111');
-    mountMemberTable(DIRECTORY_PATH, SAMPLE_MEMBERS, ['Name', 'Gender', 'Age']);
+    mountMemberTable(DIRECTORY_PATH, SAMPLE_MEMBERS, ['Gender', 'Age', 'Phone Number']);
     stop = runTextCampaigns();
 
     await waitForAssertion(() =>

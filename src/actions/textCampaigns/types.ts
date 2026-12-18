@@ -138,7 +138,7 @@ export namespace Types {
   }
 
   /** What the search for a member list table found. */
-  export type LookupStatus = 'ready' | 'waiting' | 'layoutChanged' | 'missingPhone';
+  export type LookupStatus = 'ready' | 'waiting' | 'layoutChanged' | 'missingPhone' | 'phoneHidden';
 
   /** Result of searching the page for a member list table. */
   export interface TableLookup {
@@ -191,7 +191,7 @@ export namespace Types {
 
   /** What the panel's status line describes. */
   export type PanelStatus =
-    'loading' | 'noCampaigns' | 'choose' | 'waiting' | 'missingPhone' | 'ready';
+    'loading' | 'noCampaigns' | 'choose' | 'waiting' | 'missingPhone' | 'phoneHidden' | 'ready';
 
   /** Everything the panel shows. */
   export interface PanelView {

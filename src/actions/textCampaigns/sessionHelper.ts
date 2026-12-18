@@ -6,6 +6,7 @@
 import { hashMarkKeys, loadCampaignMarks } from './campaignMarksHelper';
 import { removeCampaignPanel } from './campaignPanelHelper';
 import { loadCampaignStore } from './campaignStorage';
+import { removePhoneToggleHints } from './phoneToggleHelper';
 import { Constants, Dom, Types } from './types';
 import {
   closeModal,
@@ -148,9 +149,10 @@ export function teardownSession(state: Types.SessionState): void {
    HELPER FUNCTIONS
    ========================================================================== */
 
-/** Removes the Text column, panel, copy popover, and editor. */
+/** Removes the Text column, panel, Phone Number hint, copy popover, and editor. */
 function removeAddedUi(): void {
   removeCopyPopover();
+  removePhoneToggleHints();
   removeInjectedColumn();
   removeCampaignPanel();
   closeModal(Dom.CAMPAIGN_EDITOR_ID);

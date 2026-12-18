@@ -72,6 +72,14 @@ export const Constants = {
   /** Panel status on a custom report without a phone field. */
   CAMPAIGN_STATUS_MISSING_PHONE:
     'This report has no phone field. Edit the report, add Individual Phone (or Household Phone), save it, and open the report again.',
+  /** Panel status when the Member Directory's Phone Number column is hidden. */
+  CAMPAIGN_STATUS_PHONE_HIDDEN:
+    'No Phone Number column. Check Phone Number under Show to add the Text column.',
+  /** Hint added under LCR's Phone Number checkbox while a campaign is selected. */
+  CAMPAIGN_PHONE_HINT: 'Needed for the Text column (Text Campaigns).',
+  /** Warning shown when Phone Number is unchecked while a campaign is selected. */
+  CAMPAIGN_PHONE_HIDDEN_WARNING:
+    'Hiding Phone Number turns off the Text column. Check it again under Show to keep texting.',
   /** Panel status with the texted count; {{texted}} and {{total}} are replaced. */
   CAMPAIGN_STATUS_COUNT: 'Texted {{texted}} of {{total}} on this page',
   /** Added to the texted count when rows have no number; {{missing}} is replaced. */

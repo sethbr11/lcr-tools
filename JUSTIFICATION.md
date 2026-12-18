@@ -181,8 +181,8 @@ This document provides the definitive architectural justification and privacy pr
   - No new hosts or permissions. The extension never sends a text itself: it copies the message and hands an `sms:` link to the device's messaging app, or shows the number and message to copy.
 - **Precautions Taken:**
   - **Passive & Optional:** Off by default; turned on from the popup. The Text column appears only while a campaign is selected in the on-page panel.
-  - **Read-Only:** Never clicks, types into, or changes anything on the LCR page; it only appends its own tagged column (narrowing the name column's display width when needed), adds its own panel outside the page's content, and removes both when turned off.
-  - **Fail-Safe:** If the Member Directory table no longer shows recognizable Name and phone columns, the tool removes everything it added and shows the LCR maintenance notice instead of guessing. Rows without a phone number show "No number".
+  - **Read-Only:** Never clicks, types into, or changes anything on the LCR page; it only appends its own tagged column (narrowing the name column's display width when needed), adds its own panel outside the page's content and a short note under the Show menu's Phone Number checkbox, and removes all of them when turned off. It watches that checkbox only to warn that hiding Phone Number turns off the Text column; it never clicks or blocks it.
+  - **Fail-Safe:** If the Member Directory table no longer shows a recognizable Name column, the tool removes everything it added and shows the LCR maintenance notice instead of guessing. When the Phone Number column is hidden from the Show menu, it removes the Text column and asks the user to show it again. Rows without a phone number show "No number".
   - **Page Data Only:** Uses only the phone numbers LCR already shows the leader on that page.
   - **Shared Numbers Flagged:** When a number was already texted for someone else in the campaign (such as a shared household phone), the row says so but still lets the leader decide.
   - **Template Limits:** Placeholders cover greeting, names, and an optional link only.

@@ -1,12 +1,14 @@
 /**
- * Keeps an active session in sync with campaigns and texted marks changed in any tab, and
- * re-fits the Text column when the window resizes.
+ * Keeps an active session in sync with campaigns and texted marks changed in any tab, re-fits
+ * the Text column when the window resizes, and warns when Phone Number is hidden.
  */
 
 import { browser } from 'wxt/browser';
 import { pickCampaignMarks } from './campaignMarksHelper';
 import { normalizeCampaignStore } from './campaignStorage';
-import { applyStore } from './sessionHelper';
+import { getPageKind } from './pageContractHelper';
+import { bindPhoneToggleWarning } from './phoneToggleHelper';
+import { applyStore, getActiveCampaign } from './sessionHelper';
 import { Constants, Types } from './types';
 
 /* ==========================================================================
@@ -14,7 +16,8 @@ import { Constants, Types } from './types';
    ========================================================================== */
 
 /**
- * Listens for campaign and texted-mark changes from any tab, and window resizes.
+ * Listens for campaign and texted-mark changes from any tab, window resizes, and the Member
+ * Directory's Phone Number checkbox being unchecked while a campaign is selected.
  *
  * @param state - Session state.
  * @param onChange - Re-render callback.
@@ -41,9 +44,17 @@ export function bindSessionListeners(
   const storageEvents = browser?.storage?.onChanged;
   storageEvents?.addListener(onStorage);
   window.addEventListener('resize', onChange);
+  const stopPhoneWarning = bindPhoneToggleWarning(
+    () =>
+      state.active &&
+      !state.disabled &&
+      getPageKind(window.location.href) === 'directory' &&
+      getActiveCampaign(state) !== null
+  );
 
   return () => {
     storageEvents?.removeListener(onStorage);
     window.removeEventListener('resize', onChange);
+    stopPhoneWarning();
   };
 }
