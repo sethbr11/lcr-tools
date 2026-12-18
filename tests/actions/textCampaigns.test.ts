@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { browser } from 'wxt/browser';
 import { runTextCampaigns } from '@/actions/textCampaigns';
 import { Constants, Dom } from '@/actions/textCampaigns/types';
 import {
@@ -104,6 +105,25 @@ describe('runTextCampaigns', () => {
 
     const saved = JSON.stringify(storage.store[Constants.CAMPAIGN_MARKS_KEY]);
     expect(saved).not.toMatch(/5555550101|Smith|John/);
+  });
+
+  it('shows an error and leaves the row unmarked when the mark cannot be saved', async () => {
+    seedCampaigns(storage, [makeCampaign()], 'aaaa1111');
+    mountMemberTable(DIRECTORY_PATH, SAMPLE_MEMBERS, DIRECTORY_HEADERS);
+    stop = runTextCampaigns();
+    await waitForState(0, 'text');
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(browser.storage.local, 'set').mockRejectedValueOnce(new Error('quota'));
+
+    rowButton(0).click();
+
+    await waitForAssertion(() =>
+      expect(document.querySelector(`.${Dom.TOAST_ITEM}-error`)?.textContent).toContain(
+        Constants.CAMPAIGN_MARK_SAVE_FAILED
+      )
+    );
+    expect(textCell(0)?.getAttribute(Dom.TEXTING_STATE_ATTR)).toBe('text');
+    expect(storage.store[Constants.CAMPAIGN_MARKS_KEY]).toBeUndefined();
   });
 
   it('removes a texted mark with ×', async () => {

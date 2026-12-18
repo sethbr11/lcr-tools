@@ -247,6 +247,8 @@ export const Constants = {
   PASSIVE_TITHING_TEXT_KEY: 'lcr_passive_tithing_text',
   /** Local storage key used to persist the Text Campaigns passive preference. */
   PASSIVE_TEXT_CAMPAIGNS_KEY: 'lcr_passive_text_campaigns',
+  /** Error raised when extension local storage is unavailable. */
+  STORAGE_UNAVAILABLE_ERROR: 'Extension storage is unavailable.',
   /** Interval in milliseconds for detecting client-side URL changes on single-page LCR apps. */
   PASSIVE_URL_POLL_MS: 750,
   /** Runtime message type asking the background script for a unit's Church Directory contacts. */

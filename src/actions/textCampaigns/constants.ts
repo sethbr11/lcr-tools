@@ -23,6 +23,10 @@ export const Constants = {
   CAMPAIGN_LOG_PREFIX: 'LCR Tools Text Campaigns:',
   /** Diagnostic logged when saving campaigns fails. */
   CAMPAIGN_SAVE_FAILED_LOG: 'Could not save campaigns to extension storage.',
+  /** Diagnostic logged when texted marks could not be read or saved. */
+  CAMPAIGN_MARKS_SAVE_FAILED_LOG: 'Texted marks could not be read or saved; nothing was changed.',
+  /** Web Lock name that serializes updates to the campaign and marks storage keys. */
+  CAMPAIGN_STORAGE_LOCK: 'lcr-tools-text-campaigns',
   /** Number of random bytes in a campaign ID. */
   CAMPAIGN_ID_BYTES: 8,
   /** Number of random bytes in a campaign's hashing salt. */
@@ -117,6 +121,8 @@ export const Constants = {
   CAMPAIGN_LINK_INVALID: 'Links must start with http:// or https://.',
   /** Error when campaigns could not be saved. */
   CAMPAIGN_SAVE_FAILED: 'The campaign could not be saved. Try again.',
+  /** Toast shown when a texted mark could not be saved. */
+  CAMPAIGN_MARK_SAVE_FAILED: 'That texted mark could not be saved. Try again.',
   /** Title of the delete confirmation. */
   CAMPAIGN_DELETE_CONFIRM_TITLE: 'Delete campaign?',
   /** Delete confirmation message; {{name}} is replaced. */

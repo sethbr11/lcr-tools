@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   clearCampaignMarks,
   hashMarkKeys,
+  keepCampaignMarks,
   loadCampaignMarks,
   lookupMark,
   recordCampaignMark,
@@ -20,6 +21,7 @@ import {
   validateCampaignDraft,
 } from '@/actions/textCampaigns/campaignStorage';
 import { Constants } from '@/actions/textCampaigns/types';
+import { browser } from 'wxt/browser';
 import { makeCampaign } from '../helpers/campaignFixtures';
 import { type MockStorage, mockExtensionStorage } from '../helpers/textingFixtures';
 
@@ -86,6 +88,42 @@ describe('campaign marks storage', () => {
     });
   });
 
+  it('keeps every mark when texts are recorded at the same time', async () => {
+    const second = { phoneHash: 'phone-hash-2', personHash: 'person-hash-2' };
+    await Promise.all([
+      recordCampaignMark('aaaa1111', KEYS),
+      recordCampaignMark('aaaa1111', second),
+      recordCampaignMark('cccc3333', KEYS),
+    ]);
+    const marks = await loadCampaignMarks('aaaa1111');
+    expect(Object.keys(marks).sort()).toEqual([KEYS.phoneHash, second.phoneHash]);
+    expect(Object.keys(await loadCampaignMarks('cccc3333'))).toEqual([KEYS.phoneHash]);
+  });
+
+  it('never overwrites saved marks after a failed read, and reports a failed save', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const saved = { aaaa1111: { h: { p: '2026-01-01T00:00:00Z' } } };
+    storage.store[Constants.CAMPAIGN_MARKS_KEY] = saved;
+    vi.spyOn(browser.storage.local, 'get').mockRejectedValueOnce(new Error('read failed'));
+    expect(await recordCampaignMark('aaaa1111', KEYS)).toBeNull();
+    expect(storage.store[Constants.CAMPAIGN_MARKS_KEY]).toEqual(saved);
+
+    vi.spyOn(browser.storage.local, 'set').mockRejectedValueOnce(new Error('quota'));
+    expect(await recordCampaignMark('aaaa1111', KEYS)).toBeNull();
+    expect(await clearCampaignMarks('aaaa1111')).toBe(true);
+  });
+
+  it('forgets marks of campaigns that no longer exist', async () => {
+    storage.store[Constants.CAMPAIGN_MARKS_KEY] = {
+      aaaa1111: { h: { p: '2026-01-01T00:00:00Z' } },
+      orphan: { h: { p: '2026-01-01T00:00:00Z' } },
+    };
+    expect(await keepCampaignMarks(['aaaa1111'])).toBe(true);
+    expect(Object.keys(storage.store[Constants.CAMPAIGN_MARKS_KEY] as object)).toEqual([
+      'aaaa1111',
+    ]);
+  });
+
   it('clears one campaign and drops malformed stored marks', async () => {
     storage.store[Constants.CAMPAIGN_MARKS_KEY] = {
       aaaa1111: { h: { p: '2026-01-01T00:00:00Z' } },
@@ -123,6 +161,22 @@ describe('campaign storage', () => {
     expect(store.activeId).toBeNull();
     expect(store.textingMethod).toBe(Constants.TEXTING_DEFAULT_TEXTING_METHOD);
     expect(store.panelCollapsed).toBe(false);
+  });
+
+  it('keeps saved campaigns when storage cannot be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const saved = { campaigns: [makeCampaign()], activeId: 'aaaa1111' };
+    storage.store[Constants.CAMPAIGN_STORE_KEY] = saved;
+    vi.spyOn(browser.storage.local, 'get').mockRejectedValueOnce(new Error('read failed'));
+    expect(await setActiveCampaign(null)).toBeNull();
+    expect(storage.store[Constants.CAMPAIGN_STORE_KEY]).toBe(saved);
+  });
+
+  it('keeps both campaigns when two are created at the same time', async () => {
+    const draft = { name: 'Social', message: 'Hi', greetingStyle: 'formal' as const, link: '' };
+    await Promise.all([createCampaign(draft, 'copy'), createCampaign(draft, 'copy')]);
+    expect((await loadCampaignStore()).campaigns).toHaveLength(2);
   });
 
   it('validates editor values', () => {

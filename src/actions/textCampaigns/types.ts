@@ -91,6 +91,15 @@ export namespace Types {
   export type CampaignMarks = Record<string, PhoneMarks>;
   /** Change applied to one campaign's marks before they are saved. */
   export type PhoneMarksChange = (marks: PhoneMarks) => PhoneMarks;
+  /** A select inside the wrapper that draws its chevron. */
+  export interface ChevronSelect {
+    /** Wrapper to place in the layout. */
+    wrapper: HTMLElement;
+    /** The select itself. */
+    select: HTMLSelectElement;
+  }
+  /** Change applied to every campaign's stored marks before they are saved. */
+  export type CampaignMarksChange = (marks: CampaignMarks) => CampaignMarks;
 
   /** Hashed keys a row's texted mark is stored under. */
   export interface MarkKeys {

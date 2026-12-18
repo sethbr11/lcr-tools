@@ -3,7 +3,7 @@
  * user writes (name, message, greeting, link) plus a random ID and hashing salt.
  */
 
-import { clearCampaignMarks } from './campaignMarksHelper';
+import { keepCampaignMarks } from './campaignMarksHelper';
 import { Constants, Regex, Types } from './types';
 import {
   isPlainRecord,
@@ -12,7 +12,9 @@ import {
   normalizeTextingMethod,
   randomHex,
   readLocalValue,
+  readLocalValueOrThrow,
   readText,
+  withStorageLock,
   writeLocalValue,
 } from './utils';
 
@@ -140,7 +142,8 @@ export async function updateCampaign(
 }
 
 /**
- * Deletes a campaign and forgets who was texted for it.
+ * Deletes a campaign and forgets who was texted for it, along with marks of any campaign
+ * an earlier delete left behind.
  *
  * @param id - Campaign ID.
  * @returns The saved store, or null when saving failed.
@@ -151,7 +154,7 @@ export async function deleteCampaign(id: string): Promise<Types.CampaignStore | 
     campaigns: current.campaigns.filter((campaign) => campaign.id !== id),
     activeId: current.activeId === id ? null : current.activeId,
   }));
-  if (store) await clearCampaignMarks(id);
+  if (store) await keepCampaignMarks(store.campaigns.map((campaign) => campaign.id));
   return store;
 }
 
@@ -183,10 +186,19 @@ export async function setPanelCollapsed(collapsed: boolean): Promise<Types.Campa
 async function updateStore(
   change: (store: Types.CampaignStore) => Types.CampaignStore
 ): Promise<Types.CampaignStore | null> {
-  const store = normalizeCampaignStore(change(await loadCampaignStore()));
-  if (await writeLocalValue(Constants.CAMPAIGN_STORE_KEY, store)) return store;
-  logDiagnostic(Constants.CAMPAIGN_LOG_PREFIX, Constants.CAMPAIGN_SAVE_FAILED_LOG);
-  return null;
+  return withStorageLock(Constants.CAMPAIGN_STORAGE_LOCK, async () => {
+    try {
+      const current = normalizeCampaignStore(
+        await readLocalValueOrThrow(Constants.CAMPAIGN_STORE_KEY)
+      );
+      const store = normalizeCampaignStore(change(current));
+      if (await writeLocalValue(Constants.CAMPAIGN_STORE_KEY, store)) return store;
+    } catch {
+      // A failed read must not save over the stored campaigns and their salts.
+    }
+    logDiagnostic(Constants.CAMPAIGN_LOG_PREFIX, Constants.CAMPAIGN_SAVE_FAILED_LOG);
+    return null;
+  });
 }
 
 /** Validates one stored campaign, or returns null when it is malformed. */

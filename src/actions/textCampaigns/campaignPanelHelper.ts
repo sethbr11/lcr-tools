@@ -5,7 +5,13 @@
  */
 
 import { Constants, Dom, Types } from './types';
-import { createStyledButton, createStyledElement, fillSelect, replaceTemplate } from './utils';
+import {
+  buildChevronSelect,
+  createStyledButton,
+  createStyledElement,
+  fillSelect,
+  replaceTemplate,
+} from './utils';
 
 /** The mounted panel's elements, or null when no panel is mounted. */
 let elements: Types.PanelElements | null = null;
@@ -39,8 +45,10 @@ export function mountCampaignPanel(handlers: Types.PanelHandlers): void {
     toggle
   );
 
-  const select = createStyledElement('select', Dom.CAMPAIGN_SELECT_STYLE);
-  select.id = Dom.CAMPAIGN_SELECT_ID;
+  const { wrapper: picker, select } = buildChevronSelect(
+    Dom.CAMPAIGN_SELECT_ID,
+    Dom.CAMPAIGN_SELECT_STYLE
+  );
   select.setAttribute('aria-label', Constants.CAMPAIGN_SELECT_LABEL);
   select.addEventListener('change', () => handlers.onSelect(select.value));
 
@@ -55,7 +63,7 @@ export function mountCampaignPanel(handlers: Types.PanelHandlers): void {
   );
 
   const pickerRow = createStyledElement('div', Dom.CAMPAIGN_PANEL_ROW_STYLE);
-  pickerRow.append(select);
+  pickerRow.append(picker);
   const buttonRow = createStyledElement('div', Dom.CAMPAIGN_PANEL_ROW_STYLE);
   buttonRow.append(newButton, edit, reset);
   const status = createStyledElement('div', Dom.CAMPAIGN_STATUS_STYLE);

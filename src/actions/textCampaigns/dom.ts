@@ -95,15 +95,43 @@ export const Dom = {
     gap: '6px',
     marginBottom: '8px',
   },
-  /** Inline styles for the campaign picker. */
-  CAMPAIGN_SELECT_STYLE: {
-    flex: '1',
-    minWidth: '0',
-    padding: '4px',
+  /** Inline styles for the panel's campaign picker, added to the shared select styles. */
+  CAMPAIGN_SELECT_STYLE: { padding: '5px 28px 5px 8px', fontSize: '13px' },
+  /** Inline styles for the editor's selects, added to the shared select styles. */
+  CAMPAIGN_EDITOR_SELECT_STYLE: { padding: '6px 28px 6px 8px', fontSize: '13px' },
+  /** Inline styles for the wrapper that positions a select's chevron and fills the row. */
+  CAMPAIGN_SELECT_WRAP_STYLE: { position: 'relative', flex: '1', minWidth: '0' },
+  /** Inline styles shared by every campaign select, replacing the page's native arrow. */
+  CAMPAIGN_SELECT_BASE_STYLE: {
+    display: 'block',
+    width: '100%',
+    boxSizing: 'border-box',
+    margin: '0',
+    height: 'auto',
+    appearance: 'none',
+    webkitAppearance: 'none',
+    background: '#ffffff',
+    color: '#1f2937',
     border: '1px solid #d1d5db',
     borderRadius: '4px',
     font: 'inherit',
+    cursor: 'pointer',
   },
+  /** Inline styles for the chevron drawn over the right side of a select. */
+  CAMPAIGN_SELECT_CHEVRON_STYLE: {
+    position: 'absolute',
+    top: '50%',
+    right: '11px',
+    width: '6px',
+    height: '6px',
+    marginTop: '-5px',
+    borderRight: '2px solid #4b5563',
+    borderBottom: '2px solid #4b5563',
+    transform: 'rotate(45deg)',
+    pointerEvents: 'none',
+  },
+  /** Inline styles for the editor form, padded so focus rings are not clipped by the scroller. */
+  CAMPAIGN_FORM_STYLE: { padding: '4px 6px' },
   /** Inline styles for the panel status line. */
   CAMPAIGN_STATUS_STYLE: { color: '#374151' },
   /** Inline styles for an editor field wrapper. */
@@ -117,6 +145,8 @@ export const Dom = {
   CAMPAIGN_LABEL_STYLE: { fontWeight: '600', color: '#1f2937', fontSize: '13px' },
   /** Inline styles for editor inputs, selects, and the message field. */
   CAMPAIGN_INPUT_STYLE: {
+    display: 'block',
+    margin: '0',
     width: '100%',
     boxSizing: 'border-box',
     padding: '6px 8px',

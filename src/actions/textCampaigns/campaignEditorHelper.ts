@@ -12,6 +12,7 @@ import {
 } from './campaignStorage';
 import { Constants, Dom, Types } from './types';
 import {
+  buildChevronSelect,
   createStandardModal,
   createStyledElement,
   fillSelect,
@@ -135,7 +136,7 @@ function readDraft(fields: Types.EditorFields): Types.CampaignDraft {
 /** Builds the editor form, filled from the campaign being edited or the defaults. */
 function buildEditorFields(options: Types.EditorOptions): Types.EditorFields {
   const { campaign } = options;
-  const form = createStyledElement('div', {});
+  const form = createStyledElement('div', Dom.CAMPAIGN_FORM_STYLE);
 
   const name = buildControl('input', Dom.CAMPAIGN_NAME_INPUT_ID);
   name.type = 'text';
@@ -147,7 +148,11 @@ function buildEditorFields(options: Types.EditorOptions): Types.EditorFields {
   message.rows = Dom.CAMPAIGN_MESSAGE_ROWS;
   message.value = campaign?.message ?? Constants.CAMPAIGN_DEFAULT_MESSAGE;
 
-  const greeting = buildSelect(Dom.CAMPAIGN_GREETING_SELECT_ID, Constants.TEXTING_GREETING_OPTIONS);
+  const greetingPicker = buildSelect(
+    Dom.CAMPAIGN_GREETING_SELECT_ID,
+    Constants.TEXTING_GREETING_OPTIONS
+  );
+  const greeting = greetingPicker.select;
   greeting.value = campaign?.greetingStyle ?? Constants.TEXTING_DEFAULT_GREETING_STYLE;
 
   const link = buildControl('input', Dom.CAMPAIGN_LINK_INPUT_ID);
@@ -155,7 +160,8 @@ function buildEditorFields(options: Types.EditorOptions): Types.EditorFields {
   link.placeholder = Constants.CAMPAIGN_LINK_PLACEHOLDER;
   link.value = campaign?.link ?? '';
 
-  const method = buildSelect(Dom.CAMPAIGN_METHOD_SELECT_ID, Constants.TEXTING_METHOD_OPTIONS);
+  const methodPicker = buildSelect(Dom.CAMPAIGN_METHOD_SELECT_ID, Constants.TEXTING_METHOD_OPTIONS);
+  const method = methodPicker.select;
   method.value = options.textingMethod;
 
   const preview = createStyledElement('div', Dom.CAMPAIGN_PREVIEW_STYLE);
@@ -167,9 +173,14 @@ function buildEditorFields(options: Types.EditorOptions): Types.EditorFields {
   form.append(
     buildField(Constants.CAMPAIGN_NAME_FIELD, name),
     buildField(Constants.CAMPAIGN_MESSAGE_FIELD, message, Constants.CAMPAIGN_MESSAGE_HELP),
-    buildField(Constants.CAMPAIGN_GREETING_FIELD, greeting),
+    buildField(Constants.CAMPAIGN_GREETING_FIELD, greetingPicker.wrapper, '', greeting.id),
     buildField(Constants.CAMPAIGN_LINK_FIELD, link),
-    buildField(Constants.CAMPAIGN_METHOD_FIELD, method, Constants.TEXTING_METHOD_HELP),
+    buildField(
+      Constants.CAMPAIGN_METHOD_FIELD,
+      methodPicker.wrapper,
+      Constants.TEXTING_METHOD_HELP,
+      method.id
+    ),
     buildField(Constants.CAMPAIGN_PREVIEW_FIELD, preview),
     error
   );
@@ -186,18 +197,23 @@ function buildControl<K extends 'input' | 'select' | 'textarea'>(
   return control;
 }
 
-/** Builds a select with the given choices. */
-function buildSelect(id: string, choices: readonly Types.SelectOption[]): HTMLSelectElement {
-  const select = buildControl('select', id);
-  fillSelect(select, choices);
-  return select;
+/** Builds a select with a drawn chevron and the given choices. */
+function buildSelect(id: string, choices: readonly Types.SelectOption[]): Types.ChevronSelect {
+  const picker = buildChevronSelect(id, Dom.CAMPAIGN_EDITOR_SELECT_STYLE);
+  fillSelect(picker.select, choices);
+  return picker;
 }
 
 /** Wraps a control with its label and optional help text. */
-function buildField(label: string, control: HTMLElement, help: string = ''): HTMLElement {
+function buildField(
+  label: string,
+  control: HTMLElement,
+  help: string = '',
+  labelFor: string = control.id
+): HTMLElement {
   const field = createStyledElement('div', Dom.CAMPAIGN_FIELD_STYLE);
   const labelElement = createStyledElement('label', Dom.CAMPAIGN_LABEL_STYLE, label);
-  if (control.id) labelElement.htmlFor = control.id;
+  if (labelFor) labelElement.htmlFor = labelFor;
   field.append(labelElement, control);
   if (help) field.appendChild(createStyledElement('span', Dom.CAMPAIGN_HELP_STYLE, help));
   return field;

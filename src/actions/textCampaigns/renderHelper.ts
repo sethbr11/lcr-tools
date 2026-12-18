@@ -20,6 +20,7 @@ import {
   renderTextCell,
   reportLayoutChangeOnce,
   scheduleColumnRefresh,
+  showToast,
   suspectLayoutChange,
 } from './utils';
 
@@ -129,18 +130,23 @@ export function handleUnmarkClick(
 }
 
 /**
- * Uses a campaign's updated marks if that campaign is still selected, and re-renders.
+ * Uses a campaign's updated marks if that campaign is still selected, and re-renders. When the
+ * marks could not be saved, shows an error and leaves the row as it was.
  *
  * @param state - Session state.
  * @param campaignId - Campaign the marks belong to.
- * @param update - Pending marks update.
+ * @param update - Pending marks update, resolving to null when it was not saved.
  */
 export function applyMarks(
   state: Types.SessionState,
   campaignId: string,
-  update: Promise<Types.PhoneMarks>
+  update: Promise<Types.PhoneMarks | null>
 ): void {
   void update.then((marks) => {
+    if (!marks) {
+      showToast(Constants.CAMPAIGN_MARK_SAVE_FAILED, { type: 'error' });
+      return;
+    }
     if (!state.active || state.store?.activeId !== campaignId) return;
     state.marks = marks;
     scheduleRefresh(state);

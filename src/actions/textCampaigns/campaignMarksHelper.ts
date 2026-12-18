@@ -8,9 +8,12 @@ import { Constants, Regex, Types } from './types';
 import {
   firstToken,
   isPlainRecord,
+  logDiagnostic,
   readLocalValue,
+  readLocalValueOrThrow,
   sha256Hex,
   toNameKey,
+  withStorageLock,
   writeLocalValue,
 } from './utils';
 
@@ -104,18 +107,19 @@ export async function loadCampaignMarks(campaignId: string): Promise<Types.Phone
 }
 
 /**
- * Records that a person was texted. Reads storage first so marks from other tabs are kept.
+ * Records that a person was texted. Runs under the campaign storage lock and re-reads storage
+ * first, so marks saved by other clicks or tabs are kept.
  *
  * @param campaignId - Campaign ID.
  * @param keys - The person's hashed keys.
  * @param now - Time of the text.
- * @returns The campaign's updated marks.
+ * @returns The campaign's updated marks, or null when they could not be saved.
  */
 export async function recordCampaignMark(
   campaignId: string,
   keys: Types.MarkKeys,
   now: Date = new Date()
-): Promise<Types.PhoneMarks> {
+): Promise<Types.PhoneMarks | null> {
   const stamp = now.toISOString();
   return updateCampaignMarks(campaignId, (marks) => ({
     ...marks,
@@ -128,12 +132,12 @@ export async function recordCampaignMark(
  *
  * @param campaignId - Campaign ID.
  * @param keys - The person's hashed keys.
- * @returns The campaign's updated marks.
+ * @returns The campaign's updated marks, or null when they could not be saved.
  */
 export async function removeCampaignMark(
   campaignId: string,
   keys: Types.MarkKeys
-): Promise<Types.PhoneMarks> {
+): Promise<Types.PhoneMarks | null> {
   return updateCampaignMarks(campaignId, (marks) => {
     const people = Object.entries(marks[keys.phoneHash] ?? {}).filter(
       ([personHash]) => personHash !== keys.personHash
@@ -143,35 +147,69 @@ export async function removeCampaignMark(
 }
 
 /**
- * Forgets every mark of a campaign (used by Reset marks and when a campaign is deleted).
+ * Forgets every mark of a campaign (Reset marks).
  *
  * @param campaignId - Campaign ID.
  * @returns Promise resolving to true when saved.
  */
 export async function clearCampaignMarks(campaignId: string): Promise<boolean> {
-  const all = normalizeCampaignMarks(await readLocalValue(Constants.CAMPAIGN_MARKS_KEY));
-  if (!all[campaignId]) return true;
-  const kept = Object.fromEntries(Object.entries(all).filter(([id]) => id !== campaignId));
-  return writeLocalValue(Constants.CAMPAIGN_MARKS_KEY, kept);
+  const saved = await rewriteAllMarks((all) =>
+    Object.fromEntries(Object.entries(all).filter(([id]) => id !== campaignId))
+  );
+  return saved !== null;
+}
+
+/**
+ * Forgets the marks of every campaign not in the list, including marks left behind when an
+ * earlier delete could not finish.
+ *
+ * @param campaignIds - IDs of the campaigns that still exist.
+ * @returns Promise resolving to true when saved.
+ */
+export async function keepCampaignMarks(campaignIds: readonly string[]): Promise<boolean> {
+  const kept = new Set(campaignIds);
+  const saved = await rewriteAllMarks((all) =>
+    Object.fromEntries(Object.entries(all).filter(([id]) => kept.has(id)))
+  );
+  return saved !== null;
 }
 
 /* ==========================================================================
    HELPER FUNCTIONS
    ========================================================================== */
 
-/** Applies a change to one campaign's stored marks, drops empty numbers, and saves. */
+/** Applies a change to one campaign's marks and drops numbers with no one left. */
 async function updateCampaignMarks(
   campaignId: string,
   change: Types.PhoneMarksChange
-): Promise<Types.PhoneMarks> {
-  const all = normalizeCampaignMarks(await readLocalValue(Constants.CAMPAIGN_MARKS_KEY));
-  const updated = Object.fromEntries(
-    Object.entries(change(all[campaignId] ?? {})).filter(
+): Promise<Types.PhoneMarks | null> {
+  const saved = await rewriteAllMarks((all) => {
+    const updated = Object.entries(change(all[campaignId] ?? {})).filter(
       ([, people]) => Object.keys(people).length > 0
-    )
-  );
-  await writeLocalValue(Constants.CAMPAIGN_MARKS_KEY, { ...all, [campaignId]: updated });
-  return updated;
+    );
+    return { ...all, [campaignId]: Object.fromEntries(updated) };
+  });
+  return saved ? (saved[campaignId] ?? {}) : null;
+}
+
+/**
+ * Reads every campaign's marks under the storage lock, applies a change, and saves. A failed
+ * read stops before writing, so saved marks are never replaced by an empty set.
+ */
+async function rewriteAllMarks(
+  change: Types.CampaignMarksChange
+): Promise<Types.CampaignMarks | null> {
+  return withStorageLock(Constants.CAMPAIGN_STORAGE_LOCK, async () => {
+    try {
+      const all = normalizeCampaignMarks(await readLocalValueOrThrow(Constants.CAMPAIGN_MARKS_KEY));
+      const updated = change(all);
+      if (await writeLocalValue(Constants.CAMPAIGN_MARKS_KEY, updated)) return updated;
+    } catch {
+      // Reported below; the stored marks are left as they were.
+    }
+    logDiagnostic(Constants.CAMPAIGN_LOG_PREFIX, Constants.CAMPAIGN_MARKS_SAVE_FAILED_LOG);
+    return null;
+  });
 }
 
 /** Keeps only well-formed marks: campaign ID to phone hash to person hash to time. */
