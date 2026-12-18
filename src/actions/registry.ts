@@ -235,6 +235,31 @@ export const ACTION_REGISTRY: Types.ActionDefinition[] = [
       },
     ],
   },
+  {
+    id: 'textCampaigns',
+    title: 'Text Campaigns',
+    category: 'Tools',
+    description:
+      'Write a message once, then text members from the Member Directory or a custom report and see who you have texted for each campaign.',
+    type: 'script',
+    executionMode: 'passive',
+    defaultEnabled: false,
+    storageKey: Constants.PASSIVE_TEXT_CAMPAIGNS_KEY,
+    urlPatterns: {
+      include: [Regex.LCR_MEMBER_LIST_PATH, Regex.LCR_CUSTOM_REPORT_PATH],
+      exclude: [],
+    },
+    directoryPages: [
+      {
+        name: 'Member Directory',
+        url: 'https://lcr.churchofjesuschrist.org/mlt/records/member-list',
+      },
+      {
+        name: 'Any custom report with a phone field',
+        url: null,
+      },
+    ],
+  },
 ];
 
 /**

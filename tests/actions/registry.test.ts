@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { ACTION_REGISTRY, getActionsForUrl, getPassiveActionsForUrl } from '@/actions/registry';
 
 describe('ACTION_REGISTRY & getActionsForUrl', () => {
-  it('should define all 10 core actions with required metadata', () => {
-    expect(ACTION_REGISTRY.length).toBe(10);
+  it('should define all 11 core actions with required metadata', () => {
+    expect(ACTION_REGISTRY.length).toBe(11);
     const ids = ACTION_REGISTRY.map((a) => a.id);
     expect(ids).toContain('downloadReportData');
     expect(ids).toContain('tableFilters');
@@ -15,6 +15,7 @@ describe('ACTION_REGISTRY & getActionsForUrl', () => {
     expect(ids).toContain('tripPlanning');
     expect(ids).toContain('autoSyncStateDropdown');
     expect(ids).toContain('tithingDeclarationText');
+    expect(ids).toContain('textCampaigns');
 
     const passive = ACTION_REGISTRY.find((a) => a.id === 'autoSyncStateDropdown');
     expect(passive?.executionMode).toBe('passive');
@@ -165,5 +166,18 @@ describe('ACTION_REGISTRY & getActionsForUrl', () => {
 
     const lcrPage = getPassiveActionsForUrl('https://lcr.churchofjesuschrist.org/records/move-in');
     expect(lcrPage.map((a) => a.id)).not.toContain('tithingDeclarationText');
+  });
+
+  it('should offer Text Campaigns on the Member Directory and custom reports only', () => {
+    const base = 'https://lcr.churchofjesuschrist.org';
+    const directory = getPassiveActionsForUrl(`${base}/mlt/records/member-list`);
+    const report = getPassiveActionsForUrl(`${base}/mlt/report/custom-reports-details/report-1`);
+    const campaigns = directory.find((a) => a.id === 'textCampaigns');
+    expect(campaigns?.category).toBe('Tools');
+    expect(campaigns?.defaultEnabled).toBe(false);
+    expect(report.map((a) => a.id)).toContain('textCampaigns');
+
+    const otherReport = getPassiveActionsForUrl(`${base}/mlt/report/members-moved-in`);
+    expect(otherReport.map((a) => a.id)).not.toContain('textCampaigns');
   });
 });

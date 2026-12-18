@@ -245,6 +245,8 @@ export const Constants = {
   PASSIVE_ACTIONS_PREFIX: 'lcr_passive_',
   /** Local storage key used to persist the tithing declaration texting passive preference. */
   PASSIVE_TITHING_TEXT_KEY: 'lcr_passive_tithing_text',
+  /** Local storage key used to persist the Text Campaigns passive preference. */
+  PASSIVE_TEXT_CAMPAIGNS_KEY: 'lcr_passive_text_campaigns',
   /** Interval in milliseconds for detecting client-side URL changes on single-page LCR apps. */
   PASSIVE_URL_POLL_MS: 750,
   /** Runtime message type asking the background script for a unit's Church Directory contacts. */

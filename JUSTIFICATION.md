@@ -8,7 +8,7 @@ This document provides the definitive architectural justification and privacy pr
 
 1. **Zero External Server Infrastructure:** The extension does not operate a remote server, external database, telemetry service, or analytics pipeline. All data processing occurs exclusively within the local browser process.
 2. **Session Gating & Role-Based Access:** The extension functions strictly within authenticated browser tabs where the user already holds a valid Church Account and an authorized calling (e.g. Bishopric, Clerk, Presidency).
-3. **Transient Memory Processing:** With the exception of the short-lived photo cache, user-approved attendance nicknames (encrypted at rest when a Security PIN is configured), catalog API keys (always encrypted at rest with a Security PIN), the Trip Planner working set described in 2.8, and the Tithing Declaration Texts settings and hashed texted marks described in 2.10, data is processed in transient JavaScript heap memory and discarded when the tab or modal closes.
+3. **Transient Memory Processing:** With the exception of the short-lived photo cache, user-approved attendance nicknames (encrypted at rest when a Security PIN is configured), catalog API keys (always encrypted at rest with a Security PIN), the Trip Planner working set described in 2.8, the Tithing Declaration Texts settings and hashed texted marks described in 2.10, and the Text Campaigns messages and hashed texted marks described in 2.11, data is processed in transient JavaScript heap memory and discarded when the tab or modal closes.
 4. **Zero AI Ingestion of Live PII:** Development and test suites utilize 100% synthetic mock names and dummy data. Real member records are never fed into external AI models.
 5. **Client-Side PIN Encryption-at-Rest:** Third-party routing API keys are always encrypted in `browser.storage.local`, and attendance nicknames are encrypted once a Security PIN is configured, using standard Web Crypto AES-256-GCM with PBKDF2 key derivation (200,000 iterations). Access is protected by a user-configured 4–8 digit PIN, ensuring data cannot be retrieved in plaintext from the device disk or by unauthorized local computer users. Unlocked keys reside exclusively in volatile session memory and are flushed upon browser exit or manual session lock.
 
@@ -164,6 +164,29 @@ This document provides the definitive architectural justification and privacy pr
   - **Hardened Background Proxy:** The background script answers only this extension's own content scripts running on LCR pages, and only for a digits-only unit number.
   - **Template Limits:** Template placeholders cover greeting, names, year, and scheduling link only; none expose donation or status data.
 - **Handbook Alignment:** Uses contact information members chose to share with their ward, only to invite them to a meeting with the bishop, and keeps no copy of it (Handbook 33.8 and 38.8.31).
+
+---
+
+### 2.11 `textCampaigns`
+
+- **Ecclesiastical Purpose:** Bishoprics, presidencies, and clerks regularly reach out to a list of members with the same message (activity or temple night invitations, ministering follow-up, youth or class announcements). Leaders already pull these lists from the LCR Member Directory or a custom report; this tool lets them write the message once and work down the list, seeing who has already been contacted for that outreach.
+- **Data Accessed:**
+  - The visible member table on `lcr.churchofjesuschrist.org/mlt/records/member-list` or a custom report (`…/custom-reports-details/…`): each row's name, phone number, and gender when the table shows a Gender column (for "Brother"/"Sister").
+  - Nothing else. The tool makes no network requests of its own: it does not call the Church Directory, LCR APIs, or any other service. If a custom report has no phone field, the tool asks the user to add Individual Phone (or Household Phone) to the report instead of looking numbers up elsewhere.
+- **Storage & Network:**
+  - Names and phone numbers read from the page live only in the tab's memory and are discarded when the page closes or the tool is turned off.
+  - `lcr_passive_text_campaigns`: on/off toggle (off by default).
+  - `lcr_text_campaigns`: what the user writes for each campaign (name, message, greeting style, optional link), a random campaign ID and hashing salt, the selected campaign, the texting method, and whether the panel is collapsed. No member data.
+  - `lcr_text_campaign_marks`: for each campaign, one-way SHA-256 hashes of the campaign salt plus phone number, and of the salt plus phone number plus normalized surname and first given name, each with the time of the text. No names or phone numbers. Because each campaign has its own salt, the same member produces different hashes in different campaigns. Marks are kept until the user removes one (× beside it), resets the campaign's marks, or deletes the campaign.
+  - No new hosts or permissions. The extension never sends a text itself: it copies the message and hands an `sms:` link to the device's messaging app, or shows the number and message to copy.
+- **Precautions Taken:**
+  - **Passive & Optional:** Off by default; turned on from the popup. The Text column appears only while a campaign is selected in the on-page panel.
+  - **Read-Only:** Never clicks, types into, or changes anything on the LCR page; it only appends its own tagged column (narrowing the name column's display width when needed), adds its own panel outside the page's content, and removes both when turned off.
+  - **Fail-Safe:** If the Member Directory table no longer shows recognizable Name and phone columns, the tool removes everything it added and shows the LCR maintenance notice instead of guessing. Rows without a phone number show "No number".
+  - **Page Data Only:** Uses only the phone numbers LCR already shows the leader on that page.
+  - **Shared Numbers Flagged:** When a number was already texted for someone else in the campaign (such as a shared household phone), the row says so but still lets the leader decide.
+  - **Template Limits:** Placeholders cover greeting, names, and an optional link only.
+- **Handbook Alignment:** Uses contact information already visible to the leader in LCR, only for the outreach the leader writes, and keeps no readable copy of names or numbers (Handbook 33.8 and 38.8.31).
 
 ---
 

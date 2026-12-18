@@ -1,4 +1,8 @@
 {
+  "2.0.4": [
+    "Text Campaigns (new): Write a message once and text members from the Member Directory or a custom report. Keep several campaigns, switch between them from a small panel on the page, and see \"Texted ✓\" for each member in the selected campaign, remembered by phone number across lists, with shared household numbers flagged. If a custom report has no phone field, the panel explains how to add one. Turn it on under Passive Tools on either page.",
+    "Tithing Declaration Texts: If LCR changes the declaration page layout, the tool now stops and shows the LCR maintenance notice instead of a brief warning."
+  ],
   "2.0.3": [
     "Tithing Declaration Texts (new, LCR Finance): An optional Text column on the tithing declaration page. Households that haven't declared get a button that copies your message and opens a text to the phone number they share in the Church Directory, with a copy-number-and-message mode for Windows, Brother/Sister or first-name greetings, an optional scheduling link, and \"Texted ✓\" marks that reset each January 15 (or clear one with its ×). Set it up under More → Tithing Declaration Texts."
   ],

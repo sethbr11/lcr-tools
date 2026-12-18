@@ -89,4 +89,27 @@ describe('passive action runners', () => {
     expect(cleanup).toHaveBeenCalledTimes(1);
     stop = () => {};
   });
+
+  it('keeps Text Campaigns running while navigating between member lists', async () => {
+    vi.useFakeTimers();
+    try {
+      const runCampaigns = vi.fn(() => cleanup);
+      storage.store[Constants.PASSIVE_TEXT_CAMPAIGNS_KEY] = true;
+      href = 'https://lcr.churchofjesuschrist.org/mlt/records/member-list';
+      stop = startPassiveActionRunners({ textCampaigns: runCampaigns }, ACTION_REGISTRY);
+      await vi.advanceTimersByTimeAsync(10);
+      expect(runCampaigns).toHaveBeenCalledTimes(1);
+
+      href = 'https://lcr.churchofjesuschrist.org/mlt/report/custom-reports-details/report-1';
+      await vi.advanceTimersByTimeAsync(Constants.PASSIVE_URL_POLL_MS + 10);
+      expect(runCampaigns).toHaveBeenCalledTimes(1);
+      expect(cleanup).not.toHaveBeenCalled();
+
+      href = 'https://lcr.churchofjesuschrist.org/mlt/report/members-moved-in';
+      await vi.advanceTimersByTimeAsync(Constants.PASSIVE_URL_POLL_MS + 10);
+      expect(cleanup).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

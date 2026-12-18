@@ -2,7 +2,7 @@
 
 > **Extension ID:** `camjilfjkjmgcpmnheoeoomfndedpmbn`  
 > **Store URL:** [Chrome Web Store Listing](https://chromewebstore.google.com/detail/lcr-tools/camjilfjkjmgcpmnheoeoomfndedpmbn)  
-> **Current Version:** 2.0.3  
+> **Current Version:** 2.0.4  
 > **Last Updated:** December 2026
 
 ---
@@ -31,6 +31,7 @@ Key Features:
 - Multiple Callings Finder: Audit unit records to find members holding duplicate callings or discover unfilled assignments.
 - Missing Photo Tracker: Identify members lacking directory photos to coordinate portrait sessions.
 - Tithing Declaration Texts: On the LCR Finance tithing declaration page, text households that haven't declared yet. One click copies your message and opens a text to the phone number they share in the Church Directory.
+- Text Campaigns: On the Member Directory or a custom report, write a message once and text members down the list, tracking who you've texted for each campaign. Phone numbers come from the page you're viewing.
 
 Data Privacy & Security:
 - 100% Client-Side: All processing occurs entirely within your local browser. There is no LCR Tools server or cloud database. The only outside requests are optional Trip Planner lookups: street addresses (never names) for geocoding when Church coordinates aren't available, coordinates for road routing, and map tiles.
@@ -40,6 +41,10 @@ Data Privacy & Security:
 Please report issues, suggestions, or feedback to seth@brockefni.com.
 
 Recent Updates:
+(2.0.4)
+- Text Campaigns (new): Write a message once and text members from the Member Directory or a custom report. Keep several campaigns, switch between them from a small panel on the page, and see "Texted ✓" for each member in the selected campaign, remembered by phone number across lists, with shared household numbers flagged. If a custom report has no phone field, the panel explains how to add one. Turn it on under Passive Tools on either page.
+- Tithing Declaration Texts: If LCR changes the declaration page layout, the tool now stops and shows the LCR maintenance notice instead of a brief warning.
+
 (2.0.3)
 - Tithing Declaration Texts (new, LCR Finance): An optional Text column on the tithing declaration page. Households that haven't declared get a button that copies your message and opens a text to the phone number they share in the Church Directory, with a copy-number-and-message mode for Windows, Brother/Sister or first-name greetings, an optional scheduling link, and "Texted ✓" marks that reset each January 15 (or clear one with its ×). Set it up under More → Tithing Declaration Texts.
 
@@ -55,13 +60,6 @@ Recent Updates:
 - Reliable Report Export: Each page is read only after it loads, long reports are no longer silently cut off, and suggested filenames are cleaner and use your local date.
 - Fixes & Compatibility: Ward Boundary Audit reports load failures instead of a false all-clear, Multiple Callings no longer double-counts duplicate rows, Table Filters include the chosen end date, and Firefox/Safari fixes for popup actions, PIN reset, opening the Trip Planner, and dark mode.
 
-(2.0.1)
-- Popup Window Sizing Fix: Resolved issue where Firefox and Safari extension windows were cut off at the bottom by removing restrictive container height constraints and allowing natural sizing up to 600px.
-- Vertical Scrolling Support: Added smooth momentum vertical scrolling and custom scrollbars to the popup content container, ensuring all actions, passive tools, and settings remain accessible regardless of window constraints.
-- Cross-Browser Header Alignment: Standardized popup subtitle wrapping across Chrome, Firefox, and Safari to preserve consistent header proportions across browser engines.
-- Universal Unit Number Support: Fixed Church Directory & Map integration to recognize unit numbers across all historical and standard lengths (2 to 7 digits) in URLs, route parameters, and page state, ensuring Member Flashcards, No-Photo List, and Ward Boundary Audit work for every unit.
-- Adult Sunday School Multi-Category Visitor Fix: Fixed an issue where entering visitor counts for classes with multiple attendee types (such as Men and Women in Adult Sunday School) only saved the last row by adding explicit input focus, blur, and state settlement intervals.
-
 
 ---
 Note: This tool is an independent open-source project and is not an official application of The Church of Jesus Christ of Latter-day Saints.
@@ -76,8 +74,8 @@ When submitting updates in the Chrome Developer Dashboard, use these justificati
 | Permission                                                                                                                        | Type            | Justification                                                                                                                                                                                                              |
 | --------------------------------------------------------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `scripting`                                                                                                                       | permission      | Used to inject helper tools, flashcard modals, and report utilities into active LCR and Directory tabs upon explicit user action.                                                                                          |
-| `storage`                                                                                                                         | permission      | Used to cache member photos, catalog API keys, trip planner working data, tithing text settings and hashed texted marks, and user preferences locally on the client.                                                       |
-| `https://lcr.churchofjesuschrist.org/*`<br>`https://lcrf.churchofjesuschrist.org/*`<br>`https://lcrffe.churchofjesuschrist.org/*` | host_permission | Target web application where the extension provides table filtering, export, attendance assistance, and the optional Tithing Declaration Texts column.                                                                     |
+| `storage`                                                                                                                         | permission      | Used to cache member photos, catalog API keys, trip planner working data, tithing text and text campaign settings with their hashed texted marks, and user preferences locally on the client.                              |
+| `https://lcr.churchofjesuschrist.org/*`<br>`https://lcrf.churchofjesuschrist.org/*`<br>`https://lcrffe.churchofjesuschrist.org/*` | host_permission | Target web application where the extension provides table filtering, export, attendance assistance, and the optional Tithing Declaration Texts and Text Campaigns columns.                                                 |
 | `https://directory.churchofjesuschrist.org/*`                                                                                     | host_permission | Target directory page where the extension provides boundary audits, flashcards, Trip Planner household coordinates, and shared phone numbers for Tithing Declaration Texts.                                                |
 | `https://mltp-api.churchofjesuschrist.org/*`<br>`https://ws.churchofjesuschrist.org/*`                                            | host_permission | Official Church API and media endpoints used to fetch portrait metadata and load authenticated profile photos for Member Flashcards and No Photo reports.                                                                  |
 | `https://nominatim.openstreetmap.org/*`<br>`https://us1.locationiq.com/*`<br>`https://api.mapbox.com/*`                           | host_permission | Optional Trip Planning fallback geocoding and Mapbox road routing.                                                                                                                                                         |
