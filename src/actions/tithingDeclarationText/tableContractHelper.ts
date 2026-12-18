@@ -5,6 +5,7 @@
  */
 
 import { Constants, Dom, Regex, Types } from './types';
+import { getPageOwnedCells } from './utils';
 
 /* ==========================================================================
    EXPORTED FUNCTIONS
@@ -23,7 +24,7 @@ export function findDeclarationTable(root: ParentNode = document): Types.TableLo
   )) {
     const headerRow = table.tHead?.rows[0];
     if (!headerRow) continue;
-    const labels = getPageCells(headerRow).map(readHeaderLabel);
+    const labels = getPageOwnedCells(headerRow).map(readHeaderLabel);
     const contract = buildContract(table, headerRow, labels);
     if (contract) return { contract, layoutChanged: false };
     if (Constants.TITHING_LAYOUT_SIGNAL_HEADERS.some((label) => labels.includes(label))) {
@@ -54,7 +55,7 @@ export function getBodyRows(contract: Types.TableContract): HTMLTableRowElement[
 export function scanTableRows(contract: Types.TableContract): Types.RowScan {
   const scan: Types.RowScan = { candidates: 0, rows: [] };
   for (const row of getBodyRows(contract)) {
-    const cells = getPageCells(row);
+    const cells = getPageOwnedCells(row);
     if (cells.length < contract.minCells || cells.some((cell) => cell.colSpan > 1)) continue;
     scan.candidates++;
     const info = readRow(row, contract);
@@ -87,7 +88,7 @@ export function readRow(
   row: HTMLTableRowElement,
   contract: Types.TableContract
 ): Types.RowInfo | null {
-  const cells = getPageCells(row);
+  const cells = getPageOwnedCells(row);
   if (cells.length < contract.minCells || cells.some((cell) => cell.colSpan > 1)) return null;
 
   const nameText = readVisibleText(cells[contract.nameIndex]);
@@ -103,16 +104,6 @@ export function readRow(
     participantId: readParticipantId(row),
     declared: radios.some((radio) => radio?.checked === true),
   };
-}
-
-/**
- * Returns a row's cells, leaving out the cell this action adds.
- *
- * @param row - Header or body row.
- * @returns Page-owned cells.
- */
-export function getPageCells(row: HTMLTableRowElement): HTMLTableCellElement[] {
-  return Array.from(row.cells).filter((cell) => !cell.hasAttribute(Dom.TITHING_CELL_ATTR));
 }
 
 /* ==========================================================================

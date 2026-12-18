@@ -19,17 +19,25 @@ export namespace Types {
   export type CleanupFn = Base.Types.CleanupFn;
   /** Minimal Church Directory contact returned by the background proxy. */
   export type DirectoryContact = UtilTypes.DirectoryContact;
-  /** Response to a Directory contacts request. */
-  export type DirectoryContactsResponse = UtilTypes.DirectoryContactsResponse;
-  /** Toast display options. */
-  export type ToastOptions = Base.Types.ToastOptions;
 
   /** How the message greets the person being texted. */
-  export type GreetingStyle = 'formal' | 'firstName';
+  export type GreetingStyle = UtilTypes.GreetingStyle;
   /** User-selected way to send the text. */
-  export type TextingMethod = 'auto' | 'sms' | 'copy';
-  /** Concrete texting method after resolving 'auto' for this platform. */
-  export type ResolvedTextingMethod = 'sms' | 'copy';
+  export type TextingMethod = UtilTypes.TextingMethod;
+  /** Names and gender used to build a greeting. */
+  export type GreetingPerson = UtilTypes.GreetingPerson;
+  /** Values substituted into the message template, keyed by placeholder name. */
+  export type MessageValues = UtilTypes.MessageValues;
+  /** What a row's Text cell shows. */
+  export type CellView = UtilTypes.CellView;
+  /** Table the Text column is added to. */
+  export type TextColumnTable = UtilTypes.TextColumnTable;
+  /** One storage key's change, as passed to storage.onChanged listeners. */
+  export type StorageChange = UtilTypes.StorageChange;
+  /** Storage changes keyed by storage key. */
+  export type StorageChanges = UtilTypes.StorageChanges;
+  /** Callback that re-renders the Text column. */
+  export type RefreshCallback = UtilTypes.RefreshCallback;
   /** When texted marks are forgotten. */
   export type TextedResetMode = 'annual' | 'pageLoad';
 
@@ -137,13 +145,7 @@ export namespace Types {
   }
 
   /** Verified structure of the declaration table. */
-  export interface TableContract {
-    /** The declaration table element. */
-    table: HTMLTableElement;
-    /** Header row the Text column header is appended to. */
-    headerRow: HTMLTableRowElement;
-    /** Index of the name column. */
-    nameIndex: number;
+  export interface TableContract extends TextColumnTable {
     /** Indexes of the Full, Part, and Non status columns. */
     statusIndexes: number[];
     /** Minimum number of page-owned cells a data row must have. */
@@ -239,70 +241,17 @@ export namespace Types {
   /** What to show in a row's Text cell. */
   export type RowDecision = DoneDecision | LoadingDecision | TextDecision | UnavailableDecision;
 
-  /** Callback run when a Text button is clicked. */
-  export type TextClickHandler = (decision: TextDecision, button: HTMLButtonElement) => void;
-
-  /** Callback run when the × on a texted household's button is clicked. */
-  export type UnmarkClickHandler = (decision: TextDecision) => void;
-
-  /** Click handlers for the buttons in a Text cell. */
-  export interface RowCellHandlers {
-    /** Texts the household (Text or "Texted ✓" button). */
-    onText: TextClickHandler;
-    /** Removes the household's texted mark (× button). */
-    onUnmark: UnmarkClickHandler;
-  }
-
-  /** Values substituted into the message template. */
-  export interface MessageContext {
-    /** Greeting ("Brother Smith" or "John"). */
-    greeting: string;
-    /** Recipient first name. */
-    firstName: string;
-    /** Recipient last name. */
-    lastName: string;
-    /** Declaration year. */
-    year: string;
-    /** Scheduling link, or an empty string. */
-    schedulingLink: string;
-  }
-
   /** Texted marks: hashed household key to ISO timestamp of the last text. */
   export type TextedLog = Record<string, string>;
 
   /** Change applied to a copy of the texted marks before they are saved. */
   export type TextedLogChange = (marks: TextedLog) => TextedLog;
 
-  /** Navigator with the optional User-Agent Client Hints platform field. */
-  export type NavigatorWithUserAgentData = Navigator & {
-    /** User-Agent Client Hints data, when the browser supports it. */
-    userAgentData?: {
-      /** Operating system platform name. */
-      platform?: string;
-    };
-  };
-
   /** Why the action stopped itself on a page: the table changed, or no unit was found. */
   export type DisabledReason = 'layout' | 'unit';
 
-  /** One storage key's change, as passed to storage.onChanged listeners. */
-  export interface StorageChange {
-    /** Value after the change; missing when the key was removed. */
-    newValue?: unknown;
-    /** Value before the change. */
-    oldValue?: unknown;
-  }
-
-  /** Storage changes keyed by storage key. */
-  export type StorageChanges = Record<string, StorageChange>;
-
-  /** Callback that re-renders the Text column. */
-  export type RefreshCallback = () => void;
-
   /** Mutable state for one active run of the action on a page. */
-  export interface SessionState {
-    /** False once the action is turned off. */
-    active: boolean;
+  export interface SessionState extends UtilTypes.ColumnSessionCore {
     /** Latest settings, refreshed when storage changes. */
     settings: TithingTextSettings | null;
     /** Resolved unit, or null before resolution. */
@@ -325,17 +274,9 @@ export namespace Types {
     textedLog: TextedLog;
     /** Why the action turned itself off for this page, or null while it is running. */
     disabled: DisabledReason | null;
-    /** Warning toasts already shown on this page. */
-    warnings: Set<string>;
-    /** Pending debounced refresh timer, or null. */
-    refreshTimer: number | null;
     /** Table the column was last rendered into, or null before the table loads. */
     table: HTMLTableElement | null;
     /** Checked state of every radio in the table at the last check, to spot silent updates. */
     radioSignature: string;
-    /** When the table first looked changed (ms since epoch), or null when it looks normal. */
-    layoutSuspectSince: number | null;
-    /** Timer that re-checks a suspected layout change after the grace period, or null. */
-    layoutTimer: number | null;
   }
 }

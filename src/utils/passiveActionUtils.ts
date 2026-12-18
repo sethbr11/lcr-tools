@@ -5,6 +5,7 @@
 import { browser } from 'wxt/browser';
 import { Constants } from '@/types';
 import { isUrlMatching } from './navigationUtils';
+import { readLocalValue, writeLocalValue } from './security/storageUtils';
 import { Types } from './types';
 
 /* ==========================================================================
@@ -22,16 +23,8 @@ export async function getPassiveActionEnabled(
   storageKey: string,
   defaultEnabled = false
 ): Promise<boolean> {
-  if (!browser?.storage?.local) return defaultEnabled;
-  try {
-    const result = await browser.storage.local.get(storageKey);
-    const value = result[storageKey];
-    if (typeof value === 'boolean') return value;
-    return defaultEnabled;
-  } catch (err) {
-    console.error(`LCR Tools: Failed to read passive state for ${storageKey}:`, err);
-    return defaultEnabled;
-  }
+  const value = await readLocalValue(storageKey);
+  return typeof value === 'boolean' ? value : defaultEnabled;
 }
 
 /**
@@ -42,12 +35,7 @@ export async function getPassiveActionEnabled(
  * @returns Promise resolving once persisted.
  */
 export async function setPassiveActionEnabled(storageKey: string, enabled: boolean): Promise<void> {
-  if (!browser?.storage?.local) return;
-  try {
-    await browser.storage.local.set({ [storageKey]: enabled });
-  } catch (err) {
-    console.error(`LCR Tools: Failed to save passive state for ${storageKey}:`, err);
-  }
+  await writeLocalValue(storageKey, enabled);
 }
 
 /**

@@ -100,5 +100,5 @@ export function addNextData(orgId: number, unitNumber: number): void {
  * @returns The cell, or undefined when the row has none.
  */
 export function textCell(index: number): HTMLTableCellElement | undefined {
-  return document.querySelectorAll<HTMLTableCellElement>(`td[${Dom.TITHING_CELL_ATTR}]`)[index];
+  return document.querySelectorAll<HTMLTableCellElement>(`td[${Dom.TEXTING_COLUMN_ATTR}]`)[index];
 }

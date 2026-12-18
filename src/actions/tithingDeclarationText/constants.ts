@@ -17,10 +17,6 @@ export const Constants = {
   /** Default message template; a line containing {schedulingLink} is dropped when no link is set. */
   TITHING_DEFAULT_TEMPLATE:
     'Hi {greeting}! Tithing declaration is underway, and the bishop would love to meet with you before the end of the year. Let me know a time that works for you.\nYou can also pick a time here: {schedulingLink}',
-  /** Default greeting style (Brother/Sister). */
-  TITHING_DEFAULT_GREETING_STYLE: 'formal',
-  /** Default texting method (sms on macOS, copy elsewhere). */
-  TITHING_DEFAULT_TEXTING_METHOD: 'auto',
   /** Default reset behavior for texted marks. */
   TITHING_DEFAULT_RESET_MODE: 'annual',
   /** Default month (1-12) when texted marks reset each year. */
@@ -57,26 +53,15 @@ export const Constants = {
   ] as readonly string[],
   /** Header labels that mark a table as the declaration table even when other columns changed. */
   TITHING_LAYOUT_SIGNAL_HEADERS: ['declared by member', 'declared by bishop'] as readonly string[],
-  /** Header text of the injected column. */
-  TITHING_COLUMN_HEADER: 'Text',
-  /** Label of the Text button for households not texted yet. */
-  TITHING_BUTTON_LABEL: 'Text',
-  /** Label prefix of the button for households already texted this cycle. */
-  TITHING_TEXTED_LABEL_PREFIX: 'Texted ✓ ',
-  /** Tooltip prefix on the button for households already texted this cycle. */
-  TITHING_TEXTED_TITLE_PREFIX: 'Texted on ',
-  /** Tooltip suffix explaining that an already-texted household can be texted again. */
-  TITHING_TEXTED_TITLE_SUFFIX: '. Click to text again.',
-  /** Label of the button that removes a household's texted mark. */
-  TITHING_UNMARK_LABEL: '×',
-  /** Tooltip and accessible name of the button that removes a household's texted mark. */
-  TITHING_UNMARK_TITLE: 'Remove the texted mark',
+  /** Template placeholders whose lines are dropped when they have no value. */
+  TITHING_OPTIONAL_TOKENS: ['schedulingLink'] as readonly string[],
+  /** Action name shown in the LCR maintenance modal. */
+  TITHING_ACTION_NAME: 'Tithing Declaration Texts',
+  /** Maintenance modal details when the declaration table no longer matches. */
+  TITHING_LAYOUT_REASON:
+    'The tithing declaration table columns changed, so Text buttons are turned off until the tool is updated.',
   /** Tooltip on the Text button for households not texted yet. */
   TITHING_BUTTON_TITLE: 'Copy the message and open a text to this household',
-  /** Label shown when a household cannot be texted. */
-  TITHING_NO_NUMBER_LABEL: 'No number',
-  /** Placeholder shown while data is loading. */
-  TITHING_LOADING_LABEL: '…',
   /** Tooltip when no single Directory member matches the household. */
   TITHING_REASON_NO_MATCH: 'No single matching member was found in the Church Directory.',
   /** Tooltip when the household's member is not in the Church Directory. */
@@ -87,9 +72,6 @@ export const Constants = {
   TITHING_REASON_DISAGREE: 'The page and LCR data disagree about this declaration.',
   /** Tooltip when Church Directory contacts could not be loaded. */
   TITHING_REASON_DIRECTORY_UNAVAILABLE: 'Church Directory phone numbers could not be loaded.',
-  /** Warning toast when the declaration table layout no longer matches what the tool expects. */
-  TITHING_LAYOUT_TOAST:
-    'LCR Tools: The tithing declaration page changed, so Text buttons are turned off until the tool is updated.',
   /** Warning toast when no unit number could be found. */
   TITHING_UNIT_TOAST:
     'LCR Tools could not find your unit number. Add it in LCR Tools → More → Tithing Declaration Texts.',
@@ -99,60 +81,26 @@ export const Constants = {
   /** Warning toast when Church Directory contacts fail for another reason. */
   TITHING_DIRECTORY_ERROR_TOAST:
     'Phone numbers could not be loaded from the Church Directory. Click here to open it.',
-  /** Success toast after the message is copied and the messaging app is opening. */
-  TITHING_SENT_TOAST: 'Message copied. Opening your messaging app…',
-  /** Toast when the messaging app opens but the clipboard copy failed. */
-  TITHING_SENT_NO_COPY_TOAST: 'Opening your messaging app… (the message could not be copied).',
-  /** Toast when copying from the copy-mode popover fails. */
-  TITHING_COPY_FAILED_TOAST: 'Could not copy. Select the text and copy it manually.',
-  /** Duration in milliseconds for tithing texting toasts. */
-  TITHING_TOAST_DURATION_MS: 6000,
-  /** Debounce in milliseconds before re-rendering after page changes. */
-  TITHING_RENDER_DEBOUNCE_MS: 150,
-  /** How long the table may look changed (while LCR is still loading it) before warning, in milliseconds. */
-  TITHING_LAYOUT_GRACE_MS: 15000,
   /** Interval for checking radio states that LCR updates without firing events, in milliseconds. */
   TITHING_STATE_POLL_MS: 1000,
-  /** Title used for men in the formal greeting. */
-  TITHING_BROTHER_TITLE: 'Brother',
-  /** Title used for women in the formal greeting. */
-  TITHING_SISTER_TITLE: 'Sister',
-  /** URL scheme that opens the system messaging app. */
-  TITHING_SMS_SCHEME: 'sms:',
-  /** Separator and parameter that pre-fill the message body (RFC 5724). */
-  TITHING_SMS_BODY_PARAM: '?body=',
-  /** Hash algorithm used to store texted marks without raw member IDs. */
-  TITHING_HASH_ALGORITHM: 'SHA-256',
-  /** Radix used to write hash bytes as hexadecimal. */
-  TITHING_HEX_RADIX: 16,
-  /** Number of hexadecimal characters per hash byte. */
-  TITHING_HEX_BYTE_WIDTH: 2,
   /** Separator between unit number and member UUID before hashing a texted-log key. */
   TITHING_LOG_KEY_SEPARATOR: ':',
   /** Console prefix for tithing texting diagnostics (never includes member data). */
   TITHING_LOG_PREFIX: '[LCR Tools - Tithing Texts]',
+  /** Console note naming where the unit number was found (the source follows). */
+  TITHING_UNIT_FOUND_LOG: 'Unit found from',
+  /** Console note added when the unit was found without an LCR Finance org ID. */
+  TITHING_NO_ORG_ID_LOG: ' (no org ID)',
+  /** Console note when declarations are matched by member ID. */
+  TITHING_MATCH_BY_ID_LOG: 'Matching by member ID.',
+  /** Console note when declarations are unavailable and rows are matched by name. */
+  TITHING_MATCH_BY_NAME_LOG: 'Matching by name only.',
+  /** Console note when Church Directory contacts could not be loaded. */
+  TITHING_DIRECTORY_UNAVAILABLE_LOG: 'Church Directory unavailable',
   /** Console note when page data fails to load for an unexpected reason. */
   TITHING_LOAD_FAILED_LOG: 'Page data could not be loaded; rows will show no number.',
-  /** Date format options for the texted-on label. */
-  TITHING_TEXTED_DATE_OPTIONS: { month: 'short', day: 'numeric' } as Intl.DateTimeFormatOptions,
   /** Title of the copy-mode popover. */
   TITHING_POPOVER_TITLE: 'Text this household',
-  /** Label of the popover button that copies the phone number. */
-  TITHING_COPY_NUMBER_LABEL: 'Copy number',
-  /** Label of the popover button that copies the message. */
-  TITHING_COPY_MESSAGE_LABEL: 'Copy message',
-  /** Label shown briefly on a popover button after a successful copy. */
-  TITHING_COPIED_LABEL: 'Copied!',
-  /** Label of the popover close button. */
-  TITHING_CLOSE_LABEL: 'Close',
-  /** Milliseconds a popover button shows its copied label. */
-  TITHING_COPIED_RESET_MS: 1500,
-  /** Sample first name used in the settings preview. */
-  TITHING_PREVIEW_FIRST_NAME: 'John',
-  /** Sample last name used in the settings preview. */
-  TITHING_PREVIEW_LAST_NAME: 'Smith',
-  /** Sample gender used in the settings preview. */
-  TITHING_PREVIEW_GENDER: 'MALE',
   /** Status banner text after settings are saved. */
   TITHING_SETTINGS_SAVED: 'Tithing text settings saved.',
   /** Status banner text when settings could not be saved. */

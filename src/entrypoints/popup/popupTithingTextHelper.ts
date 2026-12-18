@@ -3,7 +3,7 @@
  * texting method, texted-mark reset, optional unit number, and a live preview.
  */
 
-import { buildMessageContext, renderMessage } from '@/actions/tithingDeclarationText/messageHelper';
+import { buildTithingMessage } from '@/actions/tithingDeclarationText/messageHelper';
 import {
   getTithingTextSettings,
   normalizeTithingTextSettings,
@@ -119,13 +119,12 @@ function updateFormState(): void {
 
   const preview = document.getElementById(Dom.TITHING_TEXT_PREVIEW_ID);
   if (!preview) return;
-  const recipient = {
-    firstName: Constants.TITHING_PREVIEW_FIRST_NAME,
-    lastName: Constants.TITHING_PREVIEW_LAST_NAME,
-    gender: Constants.TITHING_PREVIEW_GENDER,
+  const person = {
+    firstName: Constants.TEXTING_PREVIEW_FIRST_NAME,
+    lastName: Constants.TEXTING_PREVIEW_LAST_NAME,
+    gender: Constants.TEXTING_PREVIEW_GENDER,
   };
-  const context = buildMessageContext(recipient, settings, new Date().getFullYear());
-  preview.textContent = renderMessage(settings.template, context);
+  preview.textContent = buildTithingMessage(person, settings, new Date().getFullYear());
 }
 
 /** Reads a form control's value, or an empty string. */

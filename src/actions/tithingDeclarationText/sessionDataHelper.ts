@@ -8,14 +8,19 @@ import {
   fetchDeclarationRecords,
   getDeclarationYear,
 } from './declarationDataHelper';
-import { removeCopyPopover } from './buttonHelper';
-import { removeInjectedColumn } from './columnInjectionHelper';
 import { buildContactIndex } from './rowMatchHelper';
 import { getTithingTextSettings } from './settingsStorage';
 import { hashLogKey, loadTextedLog } from './textedLogHelper';
 import { Constants, Types } from './types';
 import { resolveUnitContext } from './unitResolverHelper';
-import { logTithingMessage, requestDirectoryContacts, showToast } from './utils';
+import {
+  createColumnSessionCore,
+  logDiagnostic,
+  removeCopyPopover,
+  removeInjectedColumn,
+  requestDirectoryContacts,
+  warnOnce,
+} from './utils';
 
 /* ==========================================================================
    EXPORTED FUNCTIONS
@@ -28,7 +33,7 @@ import { logTithingMessage, requestDirectoryContacts, showToast } from './utils'
  */
 export function createSessionState(): Types.SessionState {
   return {
-    active: true,
+    ...createColumnSessionCore(),
     settings: null,
     unit: null,
     year: null,
@@ -40,12 +45,8 @@ export function createSessionState(): Types.SessionState {
     hashByUuid: new Map(),
     textedLog: {},
     disabled: null,
-    warnings: new Set(),
-    refreshTimer: null,
     table: null,
     radioSignature: '',
-    layoutSuspectSince: null,
-    layoutTimer: null,
   };
 }
 
@@ -69,7 +70,7 @@ export function ensureDataLoaded(
     .catch(() => {
       // The error is not logged: it could quote response text containing member data
       state.loading = false;
-      logTithingMessage(Constants.TITHING_LOAD_FAILED_LOG);
+      logDiagnostic(Constants.TITHING_LOG_PREFIX, Constants.TITHING_LOAD_FAILED_LOG);
     })
     .finally(() => {
       if (state.active && state.year === year) onLoaded();
@@ -92,34 +93,15 @@ export function resetSessionData(state: Types.SessionState): void {
 }
 
 /**
- * Shows a warning toast once per page load.
- *
- * @param state - Session state.
- * @param message - Toast text.
- * @param onClick - Optional click handler.
- */
-export function warnOnce(state: Types.SessionState, message: string, onClick?: () => void): void {
-  if (state.warnings.has(message)) return;
-  state.warnings.add(message);
-  showToast(message, { type: 'warning', duration: Constants.TITHING_TOAST_DURATION_MS, onClick });
-}
-
-/**
- * Turns the action off for this page, removes the column, and warns once.
+ * Turns the action off for this page and removes the column. The caller tells the user why.
  *
  * @param state - Session state.
  * @param reason - Why it stopped.
- * @param message - Warning toast text.
  */
-export function disableSession(
-  state: Types.SessionState,
-  reason: Types.DisabledReason,
-  message: string
-): void {
+export function disableSession(state: Types.SessionState, reason: Types.DisabledReason): void {
   state.disabled = reason;
   removeCopyPopover();
   removeInjectedColumn();
-  warnOnce(state, message);
 }
 
 /* ==========================================================================
@@ -135,10 +117,14 @@ async function loadSessionData(state: Types.SessionState, year: number): Promise
   const unit = state.unit;
   if (!unit) {
     state.loading = false;
-    disableSession(state, 'unit', Constants.TITHING_UNIT_TOAST);
+    disableSession(state, 'unit');
+    warnOnce(state, Constants.TITHING_UNIT_TOAST);
     return;
   }
-  logTithingMessage(`Unit found from ${unit.source}${unit.orgId === null ? ' (no org ID)' : ''}.`);
+  logDiagnostic(
+    Constants.TITHING_LOG_PREFIX,
+    `${Constants.TITHING_UNIT_FOUND_LOG} ${unit.source}${unit.orgId === null ? Constants.TITHING_NO_ORG_ID_LOG : ''}.`
+  );
 
   // Step 2: Declarations for this year and contacts for the unit, in parallel
   const [records] = await Promise.all([
@@ -147,7 +133,10 @@ async function loadSessionData(state: Types.SessionState, year: number): Promise
   ]);
   if (!state.active || state.year !== year) return;
   state.declarations = records ? buildDeclarationIndex(records) : null;
-  logTithingMessage(records ? 'Matching by member ID.' : 'Matching by name only.');
+  logDiagnostic(
+    Constants.TITHING_LOG_PREFIX,
+    records ? Constants.TITHING_MATCH_BY_ID_LOG : Constants.TITHING_MATCH_BY_NAME_LOG
+  );
 
   // Step 3: Texted marks for the current cycle
   state.textedLog = await loadTextedLog(state.settings);
@@ -165,7 +154,10 @@ async function loadContacts(state: Types.SessionState, unitNumber: string): Prom
         ? Constants.TITHING_DIRECTORY_SIGNED_OUT_TOAST
         : Constants.TITHING_DIRECTORY_ERROR_TOAST;
     warnOnce(state, message, () => window.open(Constants.CHURCH_DIRECTORY_URL, '_blank'));
-    logTithingMessage(`Church Directory unavailable (${response.reason}).`);
+    logDiagnostic(
+      Constants.TITHING_LOG_PREFIX,
+      `${Constants.TITHING_DIRECTORY_UNAVAILABLE_LOG} (${response.reason}).`
+    );
     return;
   }
 

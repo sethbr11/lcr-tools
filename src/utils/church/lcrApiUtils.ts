@@ -1,4 +1,4 @@
-import { isAborted, sleep } from '../coreUtils';
+import { isAborted, parseFullName, sleep } from '../coreUtils';
 import { Constants, Dom, Regex, Types } from '@/types';
 
 /* ==========================================================================
@@ -93,13 +93,13 @@ export function getMemberInfoFromRow(row: HTMLTableRowElement): Types.MemberRowI
   const directoryNameWithAge = (nameButton.textContent || '').trim();
   const directoryName = directoryNameWithAge.replace(Regex.TRAILING_COUNT_PARENS, '');
 
-  const { firstName, lastName } = extractNameParts(directoryName);
+  const { firstName, lastName } = parseFullName(directoryName);
 
   return {
     memberId,
     firstName,
     lastName,
-    fullName: firstName ? `${firstName} ${lastName}` : lastName,
+    fullName: [firstName, lastName].filter(Boolean).join(' '),
     directoryName,
   };
 }
@@ -196,30 +196,4 @@ export function resolveCurrentUnitNumber(doc?: Document, href?: string): string 
   }
 
   return null;
-}
-
-/* ==========================================================================
-   HELPER FUNCTIONS
-   ========================================================================== */
-
-/** Splits directory name into first and last name components. */
-function extractNameParts(directoryName: string): Types.MemberNameParts {
-  let lastName = '';
-  let firstName = '';
-  const commaIdx = directoryName.indexOf(',');
-
-  if (commaIdx !== -1) {
-    lastName = directoryName.substring(0, commaIdx).trim();
-    firstName = directoryName.substring(commaIdx + 1).trim();
-  } else {
-    const parts = directoryName.split(' ').filter(Boolean);
-    if (parts.length > 1) {
-      lastName = parts.pop() || '';
-      firstName = parts.join(' ');
-    } else {
-      lastName = directoryName;
-    }
-  }
-
-  return { firstName, lastName };
 }

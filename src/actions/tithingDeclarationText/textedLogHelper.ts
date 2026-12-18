@@ -4,9 +4,14 @@
  * pruned; in page-reload mode marks live only in memory.
  */
 
-import { browser } from 'wxt/browser';
 import { Constants, Types } from './types';
-import { isPlainRecord } from './utils';
+import {
+  isPlainRecord,
+  readLocalValue,
+  removeLocalValue,
+  sha256Hex,
+  writeLocalValue,
+} from './utils';
 
 /* ==========================================================================
    EXPORTED FUNCTIONS
@@ -36,15 +41,7 @@ export function computeResetBoundary(now: Date, month: number, day: number): Dat
  * @returns Hex-encoded SHA-256 digest.
  */
 export async function hashLogKey(unitNumber: string, uuid: string): Promise<string> {
-  const input = new TextEncoder().encode(
-    `${unitNumber}${Constants.TITHING_LOG_KEY_SEPARATOR}${uuid}`
-  );
-  const digest = await crypto.subtle.digest(Constants.TITHING_HASH_ALGORITHM, input);
-  return Array.from(new Uint8Array(digest))
-    .map((byte) =>
-      byte.toString(Constants.TITHING_HEX_RADIX).padStart(Constants.TITHING_HEX_BYTE_WIDTH, '0')
-    )
-    .join('');
+  return sha256Hex(`${unitNumber}${Constants.TITHING_LOG_KEY_SEPARATOR}${uuid}`);
 }
 
 /**
@@ -59,7 +56,7 @@ export async function loadTextedLog(
   now: Date = new Date()
 ): Promise<Types.TextedLog> {
   if (settings.resetMode !== 'annual') return {};
-  return pruneLog(await readStoredLog(), settings, now);
+  return pruneLog(await readLocalValue(Constants.TITHING_LOG_KEY), settings, now);
 }
 
 /**
@@ -109,13 +106,7 @@ export async function removeTexted(
  * @returns Promise resolving to true when cleared.
  */
 export async function clearTextedLog(): Promise<boolean> {
-  try {
-    await browser.storage.local.remove(Constants.TITHING_LOG_KEY);
-    return true;
-  } catch (err) {
-    console.error('LCR Tools: Failed to clear texted marks:', err);
-    return false;
-  }
+  return removeLocalValue(Constants.TITHING_LOG_KEY);
 }
 
 /**
@@ -155,13 +146,9 @@ async function updateTextedLog(
 ): Promise<Types.TextedLog> {
   if (settings.resetMode !== 'annual') return change({ ...log });
 
-  const stored = pruneLog(await readStoredLog(), settings, now);
+  const stored = pruneLog(await readLocalValue(Constants.TITHING_LOG_KEY), settings, now);
   const updated = pruneLog(change({ ...stored, ...log }), settings, now);
-  try {
-    await browser.storage.local.set({ [Constants.TITHING_LOG_KEY]: updated });
-  } catch (err) {
-    console.error('LCR Tools: Failed to save texted marks:', err);
-  }
+  await writeLocalValue(Constants.TITHING_LOG_KEY, updated);
   return updated;
 }
 
@@ -169,15 +156,4 @@ async function updateTextedLog(
 function buildResetDate(year: number, month: number, day: number): Date {
   const daysInMonth = new Date(year, month, 0).getDate();
   return new Date(year, month - 1, Math.min(day, daysInMonth));
-}
-
-/** Reads the raw stored marks, or an empty object when storage is unavailable. */
-async function readStoredLog(): Promise<unknown> {
-  if (!browser?.storage?.local) return {};
-  try {
-    const result = await browser.storage.local.get(Constants.TITHING_LOG_KEY);
-    return result[Constants.TITHING_LOG_KEY] ?? {};
-  } catch {
-    return {};
-  }
 }

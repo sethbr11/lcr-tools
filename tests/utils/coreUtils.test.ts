@@ -7,6 +7,8 @@ import {
   parseMonthDay,
   parseFullName,
   fuzzyNameMatch,
+  toNameKey,
+  firstToken,
   levenshteinDistance,
   escapeHtml,
   formatCSVCell,
@@ -18,6 +20,20 @@ import {
 } from '@/utils/coreUtils';
 
 describe('coreUtils', () => {
+  describe('toNameKey and firstToken', () => {
+    it('builds comparable name keys, keeping accented letters', () => {
+      expect(toNameKey('Smith, John-Paul')).toBe('smithjohnpaul');
+      expect(toNameKey('Peña, José')).toBe('peñajosé');
+      expect(toNameKey(null)).toBe('');
+      expect(fuzzyNameMatch('José Peña', 'jose peña')).toBe(true);
+    });
+
+    it('returns the first word of a name', () => {
+      expect(firstToken('  John Michael ')).toBe('John');
+      expect(firstToken(undefined)).toBe('');
+    });
+  });
+
   beforeEach(() => {
     resetAborted();
   });

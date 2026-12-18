@@ -12,9 +12,18 @@ import {
   isSessionUnlocked,
   lockSession,
   setUnlockedPin,
+  sha256Hex,
   validatePinFormat,
   verifyPin,
 } from '@/utils/security/cryptoUtils';
+
+describe('sha256Hex', () => {
+  it('hashes text to the standard hex digest', async () => {
+    expect(await sha256Hex('abc')).toBe(
+      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
+    );
+  });
+});
 
 describe('cryptoUtils', () => {
   let localStorageData: Record<string, unknown> = {};

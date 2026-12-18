@@ -6,6 +6,7 @@
  */
 
 import { Constants, Regex } from '@/types';
+import { copyToClipboard } from './clipboardUtils';
 
 /* ==========================================================================
    EXPORTED FUNCTIONS
@@ -69,14 +70,8 @@ export async function copyAnonymizedDOM(
 
   const sanitizedHtml = anonymizeElement(element, maxRows);
 
-  try {
-    if (navigator?.clipboard?.writeText) {
-      await navigator.clipboard.writeText(sanitizedHtml);
-    }
-  } catch {
-    // Clipboard write may fail if document is not focused; sanitizedHtml is still returned
-  }
-
+  // A failed copy (for example, an unfocused document) still returns the sanitized HTML
+  await copyToClipboard(sanitizedHtml);
   return sanitizedHtml;
 }
 

@@ -2,11 +2,14 @@
  * Global shared DOM identifiers, CSS class names, selectors, and styling constants for LCR Tools.
  */
 
+import { TextingDom } from './textingDom';
+
 /* ==========================================================================
    DOM
    ========================================================================== */
 
 export const Dom = {
+  ...TextingDom,
   /** CSS class for global loading spinner overlay container. */
   LOADING_OVERLAY: 'lcr-tools-loading-overlay',
   /** CSS class for loading spinner indicator wheel. */

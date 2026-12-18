@@ -2,24 +2,24 @@
  * Renders the Text column for the current table and handles Text button clicks.
  */
 
-import { renderRowCell, showCopyPopover } from './buttonHelper';
-import { ensureHeaderCell, ensureRowCell } from './columnInjectionHelper';
-import { fitTextColumn } from './columnWidthHelper';
-import {
-  buildMessageContext,
-  buildSmsUrl,
-  copyToClipboard,
-  openSmsLink,
-  renderMessage,
-  resolveTextingMethod,
-} from './messageHelper';
+import { buildTithingMessage } from './messageHelper';
 import { decideRow } from './rowMatchHelper';
 import { disableSession, ensureDataLoaded } from './sessionDataHelper';
 import { getDefaultTithingTextSettings } from './settingsStorage';
 import { findDeclarationTable, readRadioSignature, scanTableRows } from './tableContractHelper';
 import { recordTexted, removeTexted } from './textedLogHelper';
 import { Constants, Types } from './types';
-import { showToast } from './utils';
+import {
+  clearLayoutSuspicion,
+  deliverText,
+  ensureInjectedHeaderCell,
+  ensureInjectedRowCell,
+  fitTextColumn,
+  renderTextCell,
+  reportLayoutChangeOnce,
+  scheduleColumnRefresh,
+  suspectLayoutChange,
+} from './utils';
 
 /* ==========================================================================
    EXPORTED FUNCTIONS
@@ -39,7 +39,7 @@ export function refreshSession(state: Types.SessionState): void {
   // Step 1: Wait for the table (re-run by the page observer as LCR renders it)
   const lookup = findDeclarationTable();
   if (lookup.layoutChanged) {
-    suspectLayoutChange(state);
+    suspectTableChange(state);
     return;
   }
   if (!lookup.contract) {
@@ -50,7 +50,7 @@ export function refreshSession(state: Types.SessionState): void {
   // Step 2: Wait for readable member rows; placeholder rows only start the grace period
   const scan = scanTableRows(lookup.contract);
   if (scan.rows.length === 0) {
-    if (scan.candidates > 0) suspectLayoutChange(state);
+    if (scan.candidates > 0) suspectTableChange(state);
     else clearLayoutSuspicion(state);
     return;
   }
@@ -68,12 +68,7 @@ export function refreshSession(state: Types.SessionState): void {
  * @param state - Session state.
  */
 export function scheduleRefresh(state: Types.SessionState): void {
-  if (!state.active) return;
-  if (state.refreshTimer !== null) window.clearTimeout(state.refreshTimer);
-  state.refreshTimer = window.setTimeout(() => {
-    state.refreshTimer = null;
-    refreshSession(state);
-  }, Constants.TITHING_RENDER_DEBOUNCE_MS);
+  scheduleColumnRefresh(state, () => refreshSession(state));
 }
 
 /**
@@ -94,12 +89,16 @@ export function renderTable(
     contacts: state.contacts,
   };
 
-  ensureHeaderCell(contract);
+  ensureInjectedHeaderCell(contract);
   for (const { row, info } of rows) {
     const decision = decideRow(info, matchData);
-    renderRowCell(ensureRowCell(row), decision, getTextedAt(state, decision), {
-      onText: (text, button) => handleTextClick(state, text, button),
-      onUnmark: (text) => handleUnmarkClick(state, text),
+    renderTextCell(ensureInjectedRowCell(row), toCellView(decision, getTextedAt(state, decision)), {
+      onText: (button) => {
+        if (decision.kind === 'text') handleTextClick(state, decision, button);
+      },
+      onUnmark: () => {
+        if (decision.kind === 'text') handleUnmarkClick(state, decision);
+      },
     });
   }
   fitTextColumn(contract);
@@ -108,8 +107,8 @@ export function renderTable(
 }
 
 /**
- * Builds the message, then opens the messaging app (copying the message too) or shows the
- * copy popover, and marks the household as texted.
+ * Builds the message, hands it to the messaging app or the copy popover, and marks the household
+ * as texted.
  *
  * @param state - Session state.
  * @param decision - The clicked row's decision.
@@ -123,21 +122,13 @@ export function handleTextClick(
   const settings = state.settings ?? getDefaultTithingTextSettings();
   const year = state.year ?? new Date().getFullYear();
   const { recipient } = decision;
-  const message = renderMessage(settings.template, buildMessageContext(recipient, settings, year));
-
-  if (resolveTextingMethod(settings.textingMethod) === 'sms') {
-    // Start the copy and open the link inside the click so the browser allows both
-    const copied = copyToClipboard(message);
-    openSmsLink(buildSmsUrl(recipient.phoneDial, message));
-    void copied.then((ok) =>
-      showToast(ok ? Constants.TITHING_SENT_TOAST : Constants.TITHING_SENT_NO_COPY_TOAST, {
-        type: 'success',
-        duration: Constants.TITHING_TOAST_DURATION_MS,
-      })
-    );
-  } else {
-    showCopyPopover(button, recipient.phoneDisplay, message);
-  }
+  deliverText(button, {
+    phoneDial: recipient.phoneDial,
+    phoneDisplay: recipient.phoneDisplay,
+    message: buildTithingMessage(recipient, settings, year),
+    method: settings.textingMethod,
+    popoverTitle: Constants.TITHING_POPOVER_TITLE,
+  });
 
   const key = state.hashByUuid.get(decision.rowKey);
   if (key) applyTextedLog(state, recordTexted(state.textedLog, key, settings));
@@ -160,31 +151,16 @@ export function handleUnmarkClick(state: Types.SessionState, decision: Types.Tex
    HELPER FUNCTIONS
    ========================================================================== */
 
-/** Starts (or ends) the grace period for a table that looks changed while LCR may still be loading it. */
-function suspectLayoutChange(state: Types.SessionState): void {
-  const now = Date.now();
-  state.layoutSuspectSince ??= now;
-  const elapsed = now - state.layoutSuspectSince;
-  if (elapsed >= Constants.TITHING_LAYOUT_GRACE_MS) {
-    clearLayoutSuspicion(state);
-    disableSession(state, 'layout', Constants.TITHING_LAYOUT_TOAST);
-    return;
-  }
-  if (state.layoutTimer !== null) return;
-  state.layoutTimer = window.setTimeout(
+/** Starts the grace period for a changed-looking table; stops the action if it lasts. */
+function suspectTableChange(state: Types.SessionState): void {
+  suspectLayoutChange(
+    state,
+    () => refreshSession(state),
     () => {
-      state.layoutTimer = null;
-      refreshSession(state);
-    },
-    Constants.TITHING_LAYOUT_GRACE_MS - elapsed + Constants.TITHING_RENDER_DEBOUNCE_MS
+      disableSession(state, 'layout');
+      reportLayoutChangeOnce(state, Constants.TITHING_ACTION_NAME, Constants.TITHING_LAYOUT_REASON);
+    }
   );
-}
-
-/** Ends the grace period because the table looks normal again (or is gone). */
-function clearLayoutSuspicion(state: Types.SessionState): void {
-  state.layoutSuspectSince = null;
-  if (state.layoutTimer !== null) window.clearTimeout(state.layoutTimer);
-  state.layoutTimer = null;
 }
 
 /** Keeps the saved texted marks and re-renders the column with them. */
@@ -201,4 +177,19 @@ function getTextedAt(state: Types.SessionState, decision: Types.RowDecision): st
   if (decision.kind !== 'text') return null;
   const key = state.hashByUuid.get(decision.rowKey);
   return key ? state.textedLog[key] || null : null;
+}
+
+/** Converts a row decision into what its Text cell shows. */
+function toCellView(decision: Types.RowDecision, textedAt: string | null): Types.CellView {
+  if (decision.kind !== 'text') return decision;
+  const { recipient } = decision;
+  const signature = [
+    decision.rowKey,
+    recipient.uuid,
+    recipient.phoneDial,
+    recipient.firstName,
+    recipient.lastName,
+    recipient.gender,
+  ].join('|');
+  return { kind: 'text', signature, title: Constants.TITHING_BUTTON_TITLE, textedAt, note: '' };
 }

@@ -159,7 +159,7 @@ This document provides the definitive architectural justification and privacy pr
 - **Precautions Taken:**
   - **Passive & Optional:** Off by default; turned on from the popup.
   - **Read-Only:** Never clicks, types into, or changes anything on the LCR page; it only appends its own tagged column (narrowing the name column's display width when needed to make room) and puts everything back when turned off.
-  - **Fail-Safe:** If the table's headers or rows no longer match the expected layout, the tool removes its column and shows a warning instead of guessing. A button appears only when a row matches exactly one person (by member UUID, or by a unique name when LCR data is unavailable); otherwise the row shows "No number" with the reason.
+  - **Fail-Safe:** If the table's headers or rows no longer match the expected layout, the tool removes its column and shows the LCR maintenance notice instead of guessing. A button appears only when a row matches exactly one person (by member UUID, or by a unique name when LCR data is unavailable); otherwise the row shows "No number" with the reason.
   - **No Phone Guessing:** Uses only phone numbers members share in the Church Directory. A household without one gets no button.
   - **Hardened Background Proxy:** The background script answers only this extension's own content scripts running on LCR pages, and only for a digits-only unit number.
   - **Template Limits:** Template placeholders cover greeting, names, year, and scheduling link only; none expose donation or status data.

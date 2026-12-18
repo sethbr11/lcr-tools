@@ -176,12 +176,14 @@ export function mockPageData(
   vi.spyOn(browser.runtime, 'sendMessage').mockResolvedValue({ ok: true, contacts } as never);
 }
 
-/** Waits for the layout warning, then checks nothing was added to the page or loaded. */
+/** Waits for the maintenance modal, then checks nothing was added to the page or loaded. */
 export async function expectLayoutWarningOnly(): Promise<void> {
   await waitForAssertion(() =>
-    expect(document.body.textContent).toContain(Constants.TITHING_LAYOUT_TOAST)
+    expect(document.getElementById(Dom.MAINTENANCE_MODAL_ID)?.textContent).toContain(
+      Constants.TITHING_LAYOUT_REASON
+    )
   );
-  expect(document.querySelectorAll(`[${Dom.TITHING_CELL_ATTR}]`)).toHaveLength(0);
+  expect(document.querySelectorAll(`[${Dom.TEXTING_COLUMN_ATTR}]`)).toHaveLength(0);
   expect(browser.runtime.sendMessage).not.toHaveBeenCalled();
 }
 

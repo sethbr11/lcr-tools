@@ -9,6 +9,9 @@ import {
   saveNicknameMapping,
   removeNicknameMapping,
   clearAllNicknames,
+  readLocalValue,
+  writeLocalValue,
+  removeLocalValue,
 } from '@/utils/security/storageUtils';
 
 describe('storageUtils', () => {
@@ -189,6 +192,23 @@ describe('storageUtils', () => {
       // Locked read returns empty
       await lockSession();
       expect(await getSavedNicknames()).toEqual({});
+    });
+  });
+
+  describe('local value helpers', () => {
+    it('writes, reads, and removes one key', async () => {
+      expect(await writeLocalValue('lcr_test_key', { a: 1 })).toBe(true);
+      expect(await readLocalValue('lcr_test_key')).toEqual({ a: 1 });
+      expect(await removeLocalValue('lcr_test_key')).toBe(true);
+      expect(await readLocalValue('lcr_test_key')).toBeUndefined();
+    });
+
+    it('reports failures instead of throwing', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.spyOn(chrome.storage.local, 'get').mockRejectedValue(new Error('boom'));
+      vi.spyOn(chrome.storage.local, 'set').mockRejectedValue(new Error('boom'));
+      expect(await readLocalValue('lcr_test_key')).toBeUndefined();
+      expect(await writeLocalValue('lcr_test_key', 1)).toBe(false);
     });
   });
 });

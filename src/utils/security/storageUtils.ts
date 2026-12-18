@@ -247,6 +247,58 @@ export function groupNicknamesByPerson(
     .sort((a, b) => compareNamesIgnoringCase(a.canonicalName, b.canonicalName));
 }
 
+/**
+ * Reads one key from extension local storage.
+ *
+ * @param key - Storage key.
+ * @returns The stored value, or undefined when it is missing or storage is unavailable.
+ */
+export async function readLocalValue(key: string): Promise<unknown> {
+  if (!browser?.storage?.local) return undefined;
+  try {
+    const result = await browser.storage.local.get(key);
+    return result[key];
+  } catch (err) {
+    console.error(`LCR Tools: Failed to read ${key}:`, err);
+    return undefined;
+  }
+}
+
+/**
+ * Writes one key to extension local storage.
+ *
+ * @param key - Storage key.
+ * @param value - Value to store.
+ * @returns Promise resolving to true when saved.
+ */
+export async function writeLocalValue(key: string, value: unknown): Promise<boolean> {
+  if (!browser?.storage?.local) return false;
+  try {
+    await browser.storage.local.set({ [key]: value });
+    return true;
+  } catch (err) {
+    console.error(`LCR Tools: Failed to save ${key}:`, err);
+    return false;
+  }
+}
+
+/**
+ * Removes one key from extension local storage.
+ *
+ * @param key - Storage key.
+ * @returns Promise resolving to true when removed.
+ */
+export async function removeLocalValue(key: string): Promise<boolean> {
+  if (!browser?.storage?.local) return false;
+  try {
+    await browser.storage.local.remove(key);
+    return true;
+  } catch (err) {
+    console.error(`LCR Tools: Failed to remove ${key}:`, err);
+    return false;
+  }
+}
+
 /* ==========================================================================
    HELPER FUNCTIONS
    ========================================================================== */

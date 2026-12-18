@@ -98,7 +98,7 @@ export function getRelevantHeaderCells(table: HTMLTableElement): Types.RelevantH
   const indices: number[] = [];
 
   ths.forEach((th, index) => {
-    if (!isVisible(th)) return;
+    if (!isVisible(th) || th.hasAttribute(Dom.TEXTING_COLUMN_ATTR)) return;
     if (
       th.classList.contains('checkbox-col') ||
       th.classList.contains('actions-cell') ||

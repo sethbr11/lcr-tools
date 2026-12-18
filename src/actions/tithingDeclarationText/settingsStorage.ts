@@ -3,9 +3,14 @@
  * Shared by the content script and the popup settings view.
  */
 
-import { browser } from 'wxt/browser';
 import { Constants, Regex, Types } from './types';
-import { isPlainRecord } from './utils';
+import {
+  isPlainRecord,
+  normalizeGreetingStyle,
+  normalizeTextingMethod,
+  readLocalValue,
+  writeLocalValue,
+} from './utils';
 
 /* ==========================================================================
    EXPORTED FUNCTIONS
@@ -20,8 +25,8 @@ export function getDefaultTithingTextSettings(): Types.TithingTextSettings {
   return {
     template: Constants.TITHING_DEFAULT_TEMPLATE,
     schedulingUrl: '',
-    greetingStyle: Constants.TITHING_DEFAULT_GREETING_STYLE,
-    textingMethod: Constants.TITHING_DEFAULT_TEXTING_METHOD,
+    greetingStyle: Constants.TEXTING_DEFAULT_GREETING_STYLE,
+    textingMethod: Constants.TEXTING_DEFAULT_TEXTING_METHOD,
     resetMode: Constants.TITHING_DEFAULT_RESET_MODE,
     resetMonth: Constants.TITHING_DEFAULT_RESET_MONTH,
     resetDay: Constants.TITHING_DEFAULT_RESET_DAY,
@@ -47,10 +52,8 @@ export function normalizeTithingTextSettings(value: unknown): Types.TithingTextS
   return {
     template: template.trim() ? template : defaults.template,
     schedulingUrl: Regex.HTTP_URL.test(schedulingUrl) ? schedulingUrl : '',
-    greetingStyle: value.greetingStyle === 'firstName' ? 'firstName' : defaults.greetingStyle,
-    textingMethod: isTextingMethod(value.textingMethod)
-      ? value.textingMethod
-      : defaults.textingMethod,
+    greetingStyle: normalizeGreetingStyle(value.greetingStyle),
+    textingMethod: normalizeTextingMethod(value.textingMethod),
     resetMode: value.resetMode === 'pageLoad' ? 'pageLoad' : defaults.resetMode,
     resetMonth: clampWhole(value.resetMonth, Constants.TITHING_MONTHS_IN_YEAR, defaults.resetMonth),
     resetDay: clampWhole(value.resetDay, Constants.TITHING_MAX_DAY_OF_MONTH, defaults.resetDay),
@@ -64,14 +67,7 @@ export function normalizeTithingTextSettings(value: unknown): Types.TithingTextS
  * @returns Promise resolving to complete, valid settings.
  */
 export async function getTithingTextSettings(): Promise<Types.TithingTextSettings> {
-  if (!browser?.storage?.local) return getDefaultTithingTextSettings();
-  try {
-    const result = await browser.storage.local.get(Constants.TITHING_SETTINGS_KEY);
-    return normalizeTithingTextSettings(result[Constants.TITHING_SETTINGS_KEY]);
-  } catch (err) {
-    console.error('LCR Tools: Failed to read tithing text settings:', err);
-    return getDefaultTithingTextSettings();
-  }
+  return normalizeTithingTextSettings(await readLocalValue(Constants.TITHING_SETTINGS_KEY));
 }
 
 /**
@@ -83,25 +79,12 @@ export async function getTithingTextSettings(): Promise<Types.TithingTextSetting
 export async function saveTithingTextSettings(
   settings: Types.TithingTextSettings
 ): Promise<boolean> {
-  if (!browser?.storage?.local) return false;
-  try {
-    const clean = normalizeTithingTextSettings(settings);
-    await browser.storage.local.set({ [Constants.TITHING_SETTINGS_KEY]: clean });
-    return true;
-  } catch (err) {
-    console.error('LCR Tools: Failed to save tithing text settings:', err);
-    return false;
-  }
+  return writeLocalValue(Constants.TITHING_SETTINGS_KEY, normalizeTithingTextSettings(settings));
 }
 
 /* ==========================================================================
    HELPER FUNCTIONS
    ========================================================================== */
-
-/** Returns true when a value is one of the supported texting methods. */
-function isTextingMethod(value: unknown): value is Types.TextingMethod {
-  return value === 'auto' || value === 'sms' || value === 'copy';
-}
 
 /** Returns a whole number between 1 and max, or the fallback. */
 function clampWhole(value: unknown, max: number, fallback: number): number {

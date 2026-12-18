@@ -54,7 +54,7 @@ export async function deriveKeyFromPin(pin: string, salt: Uint8Array): Promise<C
       name: 'PBKDF2',
       salt: salt as unknown as BufferSource,
       iterations: Constants.PIN_PBKDF2_ITERATIONS,
-      hash: 'SHA-256',
+      hash: Constants.SHA256_ALGORITHM,
     },
     baseKey,
     { name: 'AES-GCM', length: 256 },
@@ -250,6 +250,22 @@ export async function clearSecurityData(): Promise<void> {
   } catch (error) {
     console.error('LCR Tools: Failed to clear security data:', error);
   }
+}
+
+/**
+ * Hashes text with SHA-256 for one-way storage keys.
+ *
+ * @param input - Text to hash.
+ * @returns Hex-encoded digest.
+ */
+export async function sha256Hex(input: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    Constants.SHA256_ALGORITHM,
+    new TextEncoder().encode(input)
+  );
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(Constants.HEX_RADIX).padStart(Constants.HEX_BYTE_WIDTH, '0'))
+    .join('');
 }
 
 /* ==========================================================================
