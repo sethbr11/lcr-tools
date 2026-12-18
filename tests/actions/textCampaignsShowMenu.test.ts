@@ -30,10 +30,30 @@ const SHOW_MENU_HTML = `<div class="eden-card multi-select__styled-card"><div ro
     .join('')}
 </div></div>`;
 
+/** Shortened redraw wait for these tests. */
+const SETTLE_MS = 600;
+
+/** Time for the page observer and the refresh debounce to both run. */
+const REFRESH_MS = 450;
+
+vi.mock('@/actions/textCampaigns/constants', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/actions/textCampaigns/constants')>();
+  return { Constants: { ...mod.Constants, CAMPAIGN_TABLE_SETTLE_MS: 600 } };
+});
+
+/** Which rows a column change reaches, to mimic LCR updating the header before the rows. */
+type RowPart = 'all' | 'header' | 'body';
+
 /** Inserts a column the way React would when a Show option is checked, before a given cell. */
-function insertColumn(table: HTMLTableElement, header: string, beforeIndex: number | null): void {
+function insertColumn(
+  table: HTMLTableElement,
+  header: string,
+  beforeIndex: number | null,
+  part: RowPart = 'all'
+): void {
   for (const row of Array.from(table.rows)) {
     const isHeader = row.parentElement?.tagName === 'THEAD';
+    if ((part === 'header' && !isHeader) || (part === 'body' && isHeader)) continue;
     const cell = document.createElement(isHeader ? 'th' : 'td');
     cell.textContent = isHeader ? header : '123 Main St';
     row.insertBefore(cell, beforeIndex === null ? null : row.cells[beforeIndex]);
@@ -91,6 +111,39 @@ describe('Text Campaigns with the Member Directory Show menu', () => {
     }
     textCell(2)?.querySelector('button')?.click();
     expect(sms.openedLinks[0]).toMatch(/^sms:5555550102\?/);
+  });
+
+  it('keeps Text buttons while LCR draws a new column in the header before the rows', async () => {
+    const table = mountMemberTable(DIRECTORY_PATH, SAMPLE_MEMBERS, DIRECTORY_HEADERS);
+    stop = runTextCampaigns();
+    await waitForAssertion(() => expect(textCell(2)?.querySelector('button')).toBeTruthy());
+
+    insertColumn(table, 'Address', 3, 'header');
+    await settle(REFRESH_MS);
+    expect([0, 1, 2].map((index) => textCell(index)?.getAttribute(Dom.TEXTING_STATE_ATTR))).toEqual(
+      ['text', 'text', 'text']
+    );
+
+    insertColumn(table, 'Address', 3, 'body');
+    await settle(REFRESH_MS);
+    textCell(2)?.querySelector('button')?.click();
+    expect(sms.openedLinks[0]).toMatch(/^sms:5555550102\?/);
+  });
+
+  it('keeps Text buttons while phone cells are briefly empty, up to a short limit', async () => {
+    const table = mountMemberTable(DIRECTORY_PATH, SAMPLE_MEMBERS, DIRECTORY_HEADERS);
+    stop = runTextCampaigns();
+    await waitForAssertion(() => expect(textCell(0)?.querySelector('button')).toBeTruthy());
+    const phoneCells = Array.from(table.tBodies[0].rows).map((row) => row.cells[3]);
+
+    phoneCells.forEach((cell) => (cell.textContent = ''));
+    await settle(REFRESH_MS);
+    expect(textCell(0)?.getAttribute(Dom.TEXTING_STATE_ATTR)).toBe('text');
+
+    await settle(SETTLE_MS);
+    await waitForAssertion(() =>
+      expect(textCell(0)?.getAttribute(Dom.TEXTING_STATE_ATTR)).toBe('unavailable')
+    );
   });
 
   it('shows a prompt instead of the maintenance notice when Phone Number is hidden', async () => {

@@ -7,6 +7,7 @@ import { hashMarkKeys, loadCampaignMarks } from './campaignMarksHelper';
 import { removeCampaignPanel } from './campaignPanelHelper';
 import { loadCampaignStore } from './campaignStorage';
 import { removePhoneToggleHints } from './phoneToggleHelper';
+import { settleTableShape } from './tableSettleHelper';
 import { Constants, Dom, Types } from './types';
 import {
   closeModal,
@@ -34,6 +35,9 @@ export function createSessionState(): Types.SessionState {
     keyCache: new Map(),
     hashing: false,
     disabled: false,
+    settledShape: null,
+    holdSince: null,
+    holdTimer: null,
   };
 }
 
@@ -142,6 +146,7 @@ export function disableSession(state: Types.SessionState): void {
  */
 export function teardownSession(state: Types.SessionState): void {
   stopColumnSession(state);
+  settleTableShape(state, null);
   removeAddedUi();
 }
 

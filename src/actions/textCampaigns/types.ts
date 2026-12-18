@@ -284,5 +284,23 @@ export namespace Types {
     hashing: boolean;
     /** True once the action stopped itself because the page layout changed. */
     disabled: boolean;
+    /** Table shape at the last Text column render, or null when the column is not shown. */
+    settledShape: TableShape | null;
+    /** When LCR started redrawing the table (ms since epoch), or null when it is not. */
+    holdSince: number | null;
+    /** Timer that re-checks the table once the redraw wait is over, or null. */
+    holdTimer: number | null;
+  }
+
+  /** Shape of the member table, used to tell LCR mid-redraw from a settled table. */
+  export interface TableShape {
+    /** Page URL the table was read on. */
+    href: string;
+    /** Page-owned header cells. */
+    headerCells: number;
+    /** Page-owned cells in the first member row, or 0 when no row was readable. */
+    bodyCells: number;
+    /** Member rows with a phone number. */
+    phoneRows: number;
   }
 }

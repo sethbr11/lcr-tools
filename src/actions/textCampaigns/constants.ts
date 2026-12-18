@@ -143,4 +143,6 @@ export const Constants = {
     'Forget who was texted for "{{name}}"? Every member shows Text again. This cannot be undone.',
   /** Label of the reset confirmation button. */
   CAMPAIGN_RESET_CONFIRM_LABEL: 'Reset',
+  /** Longest wait (ms) for LCR to finish redrawing the table before the Text column follows it. */
+  CAMPAIGN_TABLE_SETTLE_MS: 4000,
 } as const;

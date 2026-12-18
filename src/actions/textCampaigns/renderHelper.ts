@@ -8,6 +8,12 @@ import { buildCampaignMessage } from './campaignMessageHelper';
 import { updateCampaignPanel } from './campaignPanelHelper';
 import { findMemberTable, getPageKind, scanMemberRows } from './pageContractHelper';
 import { syncPhoneToggleHint } from './phoneToggleHelper';
+import {
+  holdTextColumn,
+  isTableMidRedraw,
+  measureTable,
+  settleTableShape,
+} from './tableSettleHelper';
 import { disableSession, ensureStoreLoaded, getActiveCampaign, getRowKeys } from './sessionHelper';
 import { Constants, Types } from './types';
 import {
@@ -60,8 +66,17 @@ export function refreshSession(state: Types.SessionState): void {
   else if (!lookup.contract) clearLayoutSuspicion(state);
   if (!lookup.contract) return showWithoutColumn(state, store, lookup.status);
 
-  // Step 3: Wait for readable member rows; placeholder rows only start the grace period
+  // Step 3: While LCR redraws the table, keep the Text column as it is (up to a short limit)
   const scan = scanMemberRows(lookup.contract);
+  const shape = measureTable(lookup.contract, scan.rows);
+  if (
+    isTableMidRedraw(state.settledShape, shape) &&
+    holdTextColumn(state, lookup.contract, scan.rows, () => refreshSession(state))
+  ) {
+    return;
+  }
+
+  // Step 4: Wait for readable member rows; placeholder rows only start the grace period
   if (scan.rows.length === 0) {
     if (scan.candidates > 0 && kind === 'directory') suspectTableChange(state);
     else clearLayoutSuspicion(state);
@@ -69,10 +84,11 @@ export function refreshSession(state: Types.SessionState): void {
   }
   clearLayoutSuspicion(state);
 
-  // Step 4: The Text column shows only while a campaign is selected
+  // Step 5: The Text column shows only while a campaign is selected
   const campaign = getActiveCampaign(state);
   if (!campaign) return showWithoutColumn(state, store, 'ready');
   const counts = renderColumn(state, campaign, lookup.contract, scan.rows);
+  settleTableShape(state, shape);
   updateCampaignPanel({ store, status: 'ready', counts });
 }
 
@@ -225,6 +241,7 @@ function showWithoutColumn(
   tableStatus: Types.LookupStatus
 ): void {
   removeInjectedColumn();
+  settleTableShape(state, null);
   if (state.disabled) return;
   updateCampaignPanel({ store, status: decidePanelStatus(store, tableStatus), counts: NO_COUNTS });
 }
