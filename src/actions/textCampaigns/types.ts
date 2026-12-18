@@ -213,6 +213,8 @@ export namespace Types {
     onEdit: () => void;
     /** Asks to forget who was texted for the selected campaign. */
     onReset: () => void;
+    /** Asks to delete the selected campaign. */
+    onDelete: () => void;
     /** Hides or shows the panel body. */
     onToggle: () => void;
   }
@@ -225,12 +227,20 @@ export namespace Types {
     body: HTMLElement;
     /** Button that hides or shows the body. */
     toggle: HTMLButtonElement;
+    /** Panel title, which shows the texted count while collapsed. */
+    title: HTMLElement;
+    /** Row holding the campaign picker, hidden until a campaign exists. */
+    pickerRow: HTMLElement;
+    /** New campaign button. */
+    create: HTMLButtonElement;
     /** Campaign picker. */
     select: HTMLSelectElement;
     /** Edit button. */
     edit: HTMLButtonElement;
     /** Reset marks button. */
     reset: HTMLButtonElement;
+    /** Delete button. */
+    remove: HTMLButtonElement;
     /** Status line. */
     status: HTMLElement;
     /** Campaign IDs and names the picker was last built from. */
@@ -290,6 +300,14 @@ export namespace Types {
     holdSince: number | null;
     /** Timer that re-checks the table once the redraw wait is over, or null. */
     holdTimer: number | null;
+  }
+
+  /** Outcome of asking to delete a campaign. */
+  export interface DeleteOutcome {
+    /** True when the user confirmed. */
+    confirmed: boolean;
+    /** The saved store after deleting, or null when cancelled or not saved. */
+    store: CampaignStore | null;
   }
 
   /** Shape of the member table, used to tell LCR mid-redraw from a settled table. */

@@ -80,7 +80,7 @@ describe('runTextCampaigns', () => {
     expect(document.querySelector(`th[${Dom.TEXTING_COLUMN_ATTR}]`)?.textContent).toBe('Text');
     expect(textCell(3)?.textContent).toBe(Constants.TEXTING_NO_NUMBER_LABEL);
     await waitForAssertion(() =>
-      expect(panelStatus()).toBe('Texted 0 of 3 on this page (1 without a number)')
+      expect(panelStatus()).toBe('0 of 3 texted on this page · 1 with no number')
     );
   });
 
@@ -101,7 +101,7 @@ describe('runTextCampaigns', () => {
       expect(textCell(1)?.textContent).toContain(Constants.CAMPAIGN_NUMBER_TEXTED_PREFIX)
     );
     expect(textCell(1)?.getAttribute(Dom.TEXTING_STATE_ATTR)).toBe('text');
-    expect(panelStatus()).toContain('Texted 1 of 3');
+    expect(panelStatus()).toContain('1 of 3 texted');
 
     const saved = JSON.stringify(storage.store[Constants.CAMPAIGN_MARKS_KEY]);
     expect(saved).not.toMatch(/5555550101|Smith|John/);

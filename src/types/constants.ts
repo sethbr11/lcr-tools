@@ -333,6 +333,8 @@ export const Constants = {
   TEXTING_COPIED_LABEL: 'Copied!',
   /** Label of the popover close button. */
   TEXTING_CLOSE_LABEL: 'Close',
+  /** Note in the copy popover that the row is already marked as texted. */
+  TEXTING_POPOVER_MARKED_NOTE: 'Marked as texted. If you do not send it, use × on the row to undo.',
   /** Milliseconds a popover button shows its copied label. */
   TEXTING_COPIED_RESET_MS: 1500,
   /** Sample first name used in message previews. */

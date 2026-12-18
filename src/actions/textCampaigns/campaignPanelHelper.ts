@@ -1,6 +1,6 @@
 /**
  * The campaign panel: a small dock fixed to the corner of the page, outside LCR's React tree.
- * It holds the campaign picker, New, Edit, and Reset marks, and a status line with the page's
+ * It holds the campaign picker, New, Edit, Reset marks, and Delete, and a status line with the page's
  * texted count or what the user needs to do next.
  */
 
@@ -39,11 +39,14 @@ export function mountCampaignPanel(handlers: Types.PanelHandlers): void {
     () => handlers.onToggle()
   );
   toggle.id = Dom.CAMPAIGN_TOGGLE_BUTTON_ID;
-  const header = createStyledElement('div', Dom.CAMPAIGN_PANEL_HEADER_STYLE);
-  header.append(
-    createStyledElement('span', Dom.CAMPAIGN_PANEL_TITLE_STYLE, Constants.CAMPAIGN_PANEL_TITLE),
-    toggle
+  toggle.setAttribute('aria-controls', Dom.CAMPAIGN_PANEL_BODY_ID);
+  const title = createStyledElement(
+    'span',
+    Dom.CAMPAIGN_PANEL_TITLE_STYLE,
+    Constants.CAMPAIGN_PANEL_TITLE
   );
+  const header = createStyledElement('div', Dom.CAMPAIGN_PANEL_HEADER_STYLE);
+  header.append(title, toggle);
 
   const { wrapper: picker, select } = buildChevronSelect(
     Dom.CAMPAIGN_SELECT_ID,
@@ -52,34 +55,65 @@ export function mountCampaignPanel(handlers: Types.PanelHandlers): void {
   select.setAttribute('aria-label', Constants.CAMPAIGN_SELECT_LABEL);
   select.addEventListener('change', () => handlers.onSelect(select.value));
 
-  const edit = buildPanelButton(Dom.CAMPAIGN_EDIT_BUTTON_ID, Constants.CAMPAIGN_EDIT_LABEL, () =>
-    handlers.onEdit()
+  const create = buildPanelButton(
+    Dom.CAMPAIGN_NEW_BUTTON_ID,
+    Constants.CAMPAIGN_NEW_LABEL,
+    Constants.CAMPAIGN_NEW_TITLE,
+    () => handlers.onNew()
   );
-  const reset = buildPanelButton(Dom.CAMPAIGN_RESET_BUTTON_ID, Constants.CAMPAIGN_RESET_LABEL, () =>
-    handlers.onReset()
+  const edit = buildPanelButton(
+    Dom.CAMPAIGN_EDIT_BUTTON_ID,
+    Constants.CAMPAIGN_EDIT_LABEL,
+    Constants.CAMPAIGN_EDIT_TITLE,
+    () => handlers.onEdit()
   );
-  const newButton = buildPanelButton(Dom.CAMPAIGN_NEW_BUTTON_ID, Constants.CAMPAIGN_NEW_LABEL, () =>
-    handlers.onNew()
+  const reset = buildPanelButton(
+    Dom.CAMPAIGN_RESET_BUTTON_ID,
+    Constants.CAMPAIGN_RESET_LABEL,
+    Constants.CAMPAIGN_RESET_TITLE,
+    () => handlers.onReset()
   );
+  const remove = buildPanelButton(
+    Dom.CAMPAIGN_DELETE_BUTTON_ID,
+    Constants.CAMPAIGN_DELETE_LABEL,
+    Constants.CAMPAIGN_DELETE_TITLE,
+    () => handlers.onDelete()
+  );
+  Object.assign(remove.style, Dom.CAMPAIGN_DANGER_BUTTON_STYLE, Dom.CAMPAIGN_PUSH_END_STYLE);
 
   const pickerRow = createStyledElement('div', Dom.CAMPAIGN_PANEL_ROW_STYLE);
   pickerRow.append(picker);
   const buttonRow = createStyledElement('div', Dom.CAMPAIGN_PANEL_ROW_STYLE);
-  buttonRow.append(newButton, edit, reset);
+  buttonRow.append(create, edit, reset, remove);
   const status = createStyledElement('div', Dom.CAMPAIGN_STATUS_STYLE);
   status.id = Dom.CAMPAIGN_STATUS_ID;
   status.setAttribute('role', 'status');
   const body = createStyledElement('div', Dom.CAMPAIGN_PANEL_BODY_STYLE);
+  body.id = Dom.CAMPAIGN_PANEL_BODY_ID;
   body.append(pickerRow, buttonRow, status);
 
   root.append(header, body);
   document.body.appendChild(root);
-  elements = { root, body, toggle, select, edit, reset, status, optionsSignature: '' };
+  elements = {
+    root,
+    body,
+    toggle,
+    title,
+    pickerRow,
+    select,
+    create,
+    edit,
+    reset,
+    remove,
+    status,
+    optionsSignature: '',
+  };
 }
 
 /**
  * Shows the latest campaigns, selection, and status. The picker is rebuilt only when the
- * campaign list changes, so an open picker is not disturbed.
+ * campaign list changes, so an open picker is not disturbed. Buttons that need a selected
+ * campaign are hidden until one is selected, and New stands out until a campaign exists.
  *
  * @param view - What the panel should show.
  */
@@ -99,20 +133,34 @@ export function updateCampaignPanel(view: Types.PanelView): void {
     fillSelect(elements.select, options);
   }
   elements.select.value = store?.activeId ?? '';
-  elements.select.disabled = !store || campaigns.length === 0;
-  elements.edit.disabled = !store?.activeId;
-  elements.reset.disabled = !store?.activeId;
+  elements.select.disabled = !store;
+  showElement(elements.pickerRow, campaigns.length > 0);
+  for (const button of [elements.edit, elements.reset, elements.remove]) {
+    button.disabled = !store?.activeId;
+    showElement(button, Boolean(store?.activeId));
+  }
+  const firstCampaign = Boolean(store) && campaigns.length === 0;
+  Object.assign(
+    elements.create.style,
+    firstCampaign ? Dom.TEXTING_BUTTON_STYLE : Dom.TEXTING_POPOVER_BUTTON_STYLE
+  );
+  elements.create.textContent = firstCampaign
+    ? Constants.CAMPAIGN_NEW_FIRST_LABEL
+    : Constants.CAMPAIGN_NEW_LABEL;
 
   const collapsed = store?.panelCollapsed === true;
   elements.body.style.display = collapsed ? 'none' : '';
+  const toggleTitle = collapsed
+    ? Constants.CAMPAIGN_EXPAND_TITLE
+    : Constants.CAMPAIGN_COLLAPSE_TITLE;
   elements.toggle.textContent = collapsed
     ? Constants.CAMPAIGN_EXPAND_LABEL
     : Constants.CAMPAIGN_COLLAPSE_LABEL;
-  elements.toggle.title = collapsed
-    ? Constants.CAMPAIGN_EXPAND_TITLE
-    : Constants.CAMPAIGN_COLLAPSE_TITLE;
+  elements.toggle.title = toggleTitle;
+  elements.toggle.setAttribute('aria-label', toggleTitle);
   elements.toggle.setAttribute('aria-expanded', String(!collapsed));
-  elements.status.textContent = describeStatus(view);
+  setTextIfChanged(elements.title, describeTitle(view, collapsed));
+  setTextIfChanged(elements.status, describeStatus(view));
 }
 
 /** Removes the panel, if mounted. */
@@ -125,11 +173,35 @@ export function removeCampaignPanel(): void {
    HELPER FUNCTIONS
    ========================================================================== */
 
-/** Builds one of the panel's outlined buttons. */
-function buildPanelButton(id: string, label: string, onClick: () => void): HTMLButtonElement {
+/** Builds one of the panel's outlined buttons with a tooltip. */
+function buildPanelButton(
+  id: string,
+  label: string,
+  title: string,
+  onClick: () => void
+): HTMLButtonElement {
   const button = createStyledButton(label, Dom.TEXTING_POPOVER_BUTTON_STYLE, onClick);
   button.id = id;
+  button.title = title;
   return button;
+}
+
+/** Shows or hides a panel element. */
+function showElement(element: HTMLElement, visible: boolean): void {
+  element.style.display = visible ? '' : 'none';
+}
+
+/** Sets text only when it changed, so screen readers do not re-announce the status. */
+function setTextIfChanged(element: HTMLElement, text: string): void {
+  if (element.textContent !== text) element.textContent = text;
+}
+
+/** Returns the panel title, with the texted count while collapsed on a ready page. */
+function describeTitle(view: Types.PanelView, collapsed: boolean): string {
+  if (!collapsed || view.status !== 'ready') return Constants.CAMPAIGN_PANEL_TITLE;
+  const { texted, total } = view.counts;
+  const count = replaceTemplate(Constants.CAMPAIGN_COLLAPSED_COUNT, { texted, total });
+  return `${Constants.CAMPAIGN_PANEL_TITLE}${count}`;
 }
 
 /** Returns the status line text for a view. */

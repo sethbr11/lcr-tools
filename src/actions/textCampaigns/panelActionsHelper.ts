@@ -4,7 +4,7 @@
  */
 
 import { clearCampaignMarks } from './campaignMarksHelper';
-import { openCampaignEditor } from './campaignEditorHelper';
+import { confirmDeleteCampaign, openCampaignEditor } from './campaignEditorHelper';
 import { setActiveCampaign, setPanelCollapsed } from './campaignStorage';
 import { applyMarks, scheduleRefresh } from './renderHelper';
 import { applyStore, getActiveCampaign } from './sessionHelper';
@@ -44,6 +44,13 @@ export function buildPanelHandlers(state: Types.SessionState): Types.PanelHandle
     onReset: () => {
       const campaign = getActiveCampaign(state);
       if (campaign) void confirmReset(state, campaign);
+    },
+    onDelete: () => {
+      const campaign = getActiveCampaign(state);
+      if (!campaign) return;
+      void confirmDeleteCampaign(campaign).then(({ confirmed, store }) => {
+        if (confirmed) save(Promise.resolve(store));
+      });
     },
     onToggle: () => save(setPanelCollapsed(!state.store?.panelCollapsed)),
   };

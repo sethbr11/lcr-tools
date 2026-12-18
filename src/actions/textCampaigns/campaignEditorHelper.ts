@@ -10,12 +10,13 @@ import {
   updateCampaign,
   validateCampaignDraft,
 } from './campaignStorage';
-import { Constants, Dom, Types } from './types';
+import { Constants, Dom, Regex, Types } from './types';
 import {
   buildChevronSelect,
   createStandardModal,
   createStyledElement,
   fillSelect,
+  getPlatform,
   normalizeGreetingStyle,
   normalizeTextingMethod,
   replaceTemplate,
@@ -73,7 +74,37 @@ export function openCampaignEditor(options: Types.EditorOptions): void {
   });
   // Typing in the editor must not re-render the page's Text column
   modal.setAttribute(Dom.TEXTING_UI_ATTR, '');
+  const deleteControl = Array.from(modal.querySelectorAll('button')).find(
+    (button) => button.textContent === Constants.CAMPAIGN_DELETE_LABEL
+  );
+  if (deleteControl) {
+    Object.assign(
+      deleteControl.style,
+      Dom.CAMPAIGN_DANGER_BUTTON_STYLE,
+      Dom.CAMPAIGN_PUSH_START_STYLE
+    );
+  }
   fields.name.focus();
+}
+
+/**
+ * Asks before deleting a campaign and its texted marks, then deletes it. Used by the editor and
+ * the panel's Delete button.
+ *
+ * @param campaign - Campaign to delete.
+ * @returns Whether the user confirmed, and the saved store (null when cancelled or not saved).
+ */
+export async function confirmDeleteCampaign(
+  campaign: Types.Campaign
+): Promise<Types.DeleteOutcome> {
+  const confirmed = await showConfirmationModal({
+    title: Constants.CAMPAIGN_DELETE_CONFIRM_TITLE,
+    message: replaceTemplate(Constants.CAMPAIGN_DELETE_CONFIRM_MESSAGE, { name: campaign.name }),
+    confirmText: Constants.CAMPAIGN_DELETE_LABEL,
+    confirmColor: 'danger',
+  });
+  if (!confirmed) return { confirmed, store: null };
+  return { confirmed, store: await deleteCampaign(campaign.id) };
 }
 
 /* ==========================================================================
@@ -86,7 +117,7 @@ async function handleSave(
   fields: Types.EditorFields
 ): Promise<boolean> {
   const { draft, error } = validateCampaignDraft(readDraft(fields));
-  if (error) return showError(fields, error);
+  if (error) return showError(fields, error, fieldForError(fields, error));
   const method = normalizeTextingMethod(fields.method.value);
   const store = options.campaign
     ? await updateCampaign(options.campaign.id, draft, method)
@@ -102,25 +133,43 @@ async function handleDelete(
   fields: Types.EditorFields
 ): Promise<boolean> {
   if (!options.campaign) return true;
-  const confirmed = await showConfirmationModal({
-    title: Constants.CAMPAIGN_DELETE_CONFIRM_TITLE,
-    message: replaceTemplate(Constants.CAMPAIGN_DELETE_CONFIRM_MESSAGE, {
-      name: options.campaign.name,
-    }),
-    confirmText: Constants.CAMPAIGN_DELETE_LABEL,
-    confirmColor: 'danger',
-  });
+  const { confirmed, store } = await confirmDeleteCampaign(options.campaign);
   if (!confirmed) return true;
-  const store = await deleteCampaign(options.campaign.id);
   if (!store) return showError(fields, Constants.CAMPAIGN_SAVE_FAILED);
   options.onSaved(store);
   return false;
 }
 
-/** Shows an error under the fields and keeps the editor open. */
-function showError(fields: Types.EditorFields, message: string): boolean {
+/** Shows an error under the fields, focuses the field at fault, and keeps the editor open. */
+function showError(
+  fields: Types.EditorFields,
+  message: string,
+  control: HTMLInputElement | HTMLTextAreaElement | null = null
+): boolean {
+  for (const field of [fields.name, fields.message, fields.link]) {
+    if (field === control) field.setAttribute('aria-invalid', 'true');
+    else field.removeAttribute('aria-invalid');
+  }
   fields.error.textContent = message;
+  control?.focus();
   return true;
+}
+
+/** Returns the field a validation error is about. */
+function fieldForError(
+  fields: Types.EditorFields,
+  error: string
+): HTMLInputElement | HTMLTextAreaElement | null {
+  if (error === Constants.CAMPAIGN_NAME_REQUIRED) return fields.name;
+  if (error === Constants.CAMPAIGN_MESSAGE_REQUIRED) return fields.message;
+  if (error === Constants.CAMPAIGN_LINK_INVALID) return fields.link;
+  return null;
+}
+
+/** Returns the texting method help: the Windows setup note is left out on a Mac. */
+function describeMethodHelp(): string {
+  if (Regex.MAC_PLATFORM.test(getPlatform())) return Constants.CAMPAIGN_METHOD_HELP;
+  return `${Constants.CAMPAIGN_METHOD_HELP} ${Constants.TEXTING_METHOD_HELP}`;
 }
 
 /** Reads the editor's current values. */
@@ -178,10 +227,15 @@ function buildEditorFields(options: Types.EditorOptions): Types.EditorFields {
     buildField(
       Constants.CAMPAIGN_METHOD_FIELD,
       methodPicker.wrapper,
-      Constants.TEXTING_METHOD_HELP,
+      describeMethodHelp(),
       method.id
     ),
-    buildField(Constants.CAMPAIGN_PREVIEW_FIELD, preview),
+    buildField(
+      replaceTemplate(Constants.CAMPAIGN_PREVIEW_FIELD, {
+        name: `${Constants.TEXTING_PREVIEW_FIRST_NAME} ${Constants.TEXTING_PREVIEW_LAST_NAME}`,
+      }),
+      preview
+    ),
     error
   );
   return { form, name, message, greeting, link, method, preview, error };
@@ -204,7 +258,7 @@ function buildSelect(id: string, choices: readonly Types.SelectOption[]): Types.
   return picker;
 }
 
-/** Wraps a control with its label and optional help text. */
+/** Wraps a control with its label and optional help text, which the control is described by. */
 function buildField(
   label: string,
   control: HTMLElement,
@@ -215,6 +269,12 @@ function buildField(
   const labelElement = createStyledElement('label', Dom.CAMPAIGN_LABEL_STYLE, label);
   if (labelFor) labelElement.htmlFor = labelFor;
   field.append(labelElement, control);
-  if (help) field.appendChild(createStyledElement('span', Dom.CAMPAIGN_HELP_STYLE, help));
+  if (!help) return field;
+  const helpElement = createStyledElement('span', Dom.CAMPAIGN_HELP_STYLE, help);
+  field.appendChild(helpElement);
+  if (labelFor) {
+    helpElement.id = `${labelFor}${Dom.CAMPAIGN_HELP_ID_SUFFIX}`;
+    field.querySelector(`#${labelFor}`)?.setAttribute('aria-describedby', helpElement.id);
+  }
   return field;
 }

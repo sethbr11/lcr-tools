@@ -88,10 +88,12 @@ export const Dom = {
     gap: '8px',
   },
   /** Inline styles for the panel title. */
-  CAMPAIGN_PANEL_TITLE_STYLE: { fontWeight: '600', color: '#00509e' },
+  CAMPAIGN_PANEL_TITLE_STYLE: { fontWeight: '600', color: '#157493' },
   /** Inline styles for the button that hides or shows the panel body. */
   CAMPAIGN_TOGGLE_STYLE: {
-    padding: '0 8px',
+    minWidth: '28px',
+    minHeight: '24px',
+    padding: '4px 8px',
     border: 'none',
     background: 'none',
     color: '#4b5563',
@@ -135,15 +137,38 @@ export const Dom = {
   CAMPAIGN_SELECT_CHEVRON_STYLE: {
     position: 'absolute',
     top: '50%',
-    right: '11px',
-    width: '6px',
-    height: '6px',
-    marginTop: '-5px',
-    borderRight: '2px solid #4b5563',
-    borderBottom: '2px solid #4b5563',
-    transform: 'rotate(45deg)',
+    right: '9px',
+    display: 'block',
+    transform: 'translateY(-50%)',
+    color: '#4b5563',
     pointerEvents: 'none',
   },
+  /** SVG namespace used to draw the select chevron. */
+  CAMPAIGN_SVG_NAMESPACE: 'http://www.w3.org/2000/svg',
+  /** View box of the select chevron icon. */
+  CAMPAIGN_CHEVRON_VIEWBOX: '0 0 12 12',
+  /** Rendered width and height of the select chevron icon, in pixels. */
+  CAMPAIGN_CHEVRON_SIZE: '12',
+  /** Path of the select chevron, drawn around the middle of its view box. */
+  CAMPAIGN_CHEVRON_PATH: 'M2.5 4.25 6 7.75l3.5-3.5',
+  /** Stroke width of the select chevron. */
+  CAMPAIGN_CHEVRON_STROKE_WIDTH: '1.5',
+  /** Element ID of the panel body, controlled by the collapse button. */
+  CAMPAIGN_PANEL_BODY_ID: 'lcr-tools-campaign-panel-body',
+  /** Suffix added to a field's ID to name its help text. */
+  CAMPAIGN_HELP_ID_SUFFIX: '-help',
+  /** Inline styles added to outlined buttons that delete or forget data. */
+  CAMPAIGN_DANGER_BUTTON_STYLE: {
+    border: '1px solid #b91c1c',
+    background: '#ffffff',
+    color: '#b91c1c',
+  },
+  /** Inline styles that push the panel's Delete button to the end of its row. */
+  CAMPAIGN_PUSH_END_STYLE: { marginLeft: 'auto' },
+  /** Inline styles that push the editor's Delete button to the start of the footer. */
+  CAMPAIGN_PUSH_START_STYLE: { marginRight: 'auto' },
+  /** Element ID of the panel's Delete button. */
+  CAMPAIGN_DELETE_BUTTON_ID: 'lcr-tools-campaign-delete',
   /** Inline styles for the editor form, padded so focus rings are not clipped by the scroller. */
   CAMPAIGN_FORM_STYLE: { padding: '4px 6px' },
   /** Inline styles for the panel status line. */

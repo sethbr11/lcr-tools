@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Constants } from '@/types';
+import { Constants, Dom } from '@/types';
 import {
   buildGreeting,
   buildSmsUrl,
@@ -7,6 +7,7 @@ import {
   deliverText,
   normalizeGreetingStyle,
   normalizeTextingMethod,
+  removeCopyPopover,
   renderMessage,
   resolveTextingMethod,
   toDialNumber,
@@ -78,6 +79,12 @@ describe('sms links', () => {
     const popover = document.querySelector('[role="dialog"]');
     expect(popover?.textContent).toContain('Text this member');
     expect(popover?.textContent).toContain('555-0101');
+    expect(popover?.textContent).toContain(Constants.TEXTING_POPOVER_MARKED_NOTE);
+    expect(popover?.getAttribute('aria-labelledby')).toBe(Dom.TEXTING_POPOVER_TITLE_ID);
+    expect(document.activeElement?.textContent).toBe(Constants.TEXTING_COPY_NUMBER_LABEL);
+
+    removeCopyPopover();
+    expect(document.activeElement).toBe(anchor);
     document.body.innerHTML = '';
   });
 });

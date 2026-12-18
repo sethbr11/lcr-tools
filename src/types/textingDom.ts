@@ -90,9 +90,9 @@ export const TextingDom = {
     cursor: 'pointer',
   },
   /** Inline styles for muted status text (loading or no number). */
-  TEXTING_MUTED_STYLE: { color: '#6b7280', fontSize: '12px', cursor: 'help' },
+  TEXTING_MUTED_STYLE: { color: '#4b5563', fontSize: '12px', cursor: 'help' },
   /** Inline styles for the note shown under a Text button (such as a number already texted). */
-  TEXTING_NOTE_STYLE: { display: 'block', marginTop: '2px', color: '#92400e', fontSize: '11px' },
+  TEXTING_NOTE_STYLE: { display: 'block', marginTop: '2px', color: '#92400e', fontSize: '12px' },
   /** Inline styles for the copy-mode popover container. */
   TEXTING_POPOVER_STYLE: {
     position: 'fixed',
@@ -107,7 +107,17 @@ export const TextingDom = {
     lineHeight: '1.4',
   },
   /** Inline styles for the popover title. */
-  TEXTING_POPOVER_TITLE_STYLE: { fontWeight: '600', marginBottom: '8px' },
+  TEXTING_POPOVER_TITLE_STYLE: { fontWeight: '600', marginBottom: '4px' },
+  /** Element ID of the popover title, which names the popover for screen readers. */
+  TEXTING_POPOVER_TITLE_ID: 'lcr-tools-text-popover-title',
+  /** Inline styles for the popover's note that the row was marked as texted. */
+  TEXTING_POPOVER_NOTE_STYLE: { marginBottom: '8px', color: '#4b5563', fontSize: '12px' },
+  /** Inline styles added to the popover's phone number so it is easy to read and type. */
+  TEXTING_POPOVER_NUMBER_STYLE: {
+    fontSize: '15px',
+    fontVariantNumeric: 'tabular-nums',
+    letterSpacing: '0.3px',
+  },
   /** Inline styles for the popover phone number and message text. */
   TEXTING_POPOVER_TEXT_STYLE: {
     margin: '0 0 6px 0',

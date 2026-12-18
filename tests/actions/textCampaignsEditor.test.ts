@@ -153,6 +153,26 @@ describe('Text Campaigns editor', () => {
     expect(panelStatus()).toBe(Constants.CAMPAIGN_STATUS_NO_CAMPAIGNS);
   });
 
+  it('deletes the selected campaign from the panel after confirmation', async () => {
+    const other = makeCampaign({ id: 'cccc3333', salt: 'dddd4444', name: 'Ward social' });
+    seedCampaigns(storage, [makeCampaign(), other], 'aaaa1111');
+    stop = runTextCampaigns();
+    await waitForTextButton();
+
+    clickPanel(Dom.CAMPAIGN_DELETE_BUTTON_ID);
+    await answerConfirmation(false);
+    expect(savedStore(storage).campaigns).toHaveLength(2);
+
+    clickPanel(Dom.CAMPAIGN_DELETE_BUTTON_ID);
+    await answerConfirmation(true);
+    await waitForAssertion(() =>
+      expect(savedStore(storage).campaigns.map((campaign) => campaign.id)).toEqual(['cccc3333'])
+    );
+    await waitForAssertion(() => expect(panelStatus()).toBe(Constants.CAMPAIGN_STATUS_CHOOSE));
+    const deleteButton = document.getElementById(Dom.CAMPAIGN_DELETE_BUTTON_ID);
+    expect((deleteButton as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it('resets marks for the selected campaign after confirmation', async () => {
     seedCampaigns(storage, [makeCampaign()], 'aaaa1111');
     stop = runTextCampaigns();
@@ -174,7 +194,7 @@ describe('Text Campaigns editor', () => {
   it('collapses the panel and remembers it', async () => {
     seedCampaigns(storage, [makeCampaign()], 'aaaa1111');
     stop = runTextCampaigns();
-    await waitForAssertion(() => expect(panelStatus()).toContain('Texted 0 of 3'));
+    await waitForAssertion(() => expect(panelStatus()).toContain('0 of 3 texted'));
 
     clickPanel(Dom.CAMPAIGN_TOGGLE_BUTTON_ID);
 
@@ -184,8 +204,49 @@ describe('Text Campaigns editor', () => {
         'none'
       )
     );
-    expect(
-      document.getElementById(Dom.CAMPAIGN_TOGGLE_BUTTON_ID)?.getAttribute('aria-expanded')
-    ).toBe('false');
+    const toggle = document.getElementById(Dom.CAMPAIGN_TOGGLE_BUTTON_ID);
+    expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle?.getAttribute('aria-label')).toBe(Constants.CAMPAIGN_EXPAND_TITLE);
+    expect(document.getElementById(Dom.CAMPAIGN_PANEL_ID)?.textContent).toContain(
+      `${Constants.CAMPAIGN_PANEL_TITLE} · 0/3`
+    );
+  });
+
+  it('leads with New campaign and hides campaign buttons until one is selected', async () => {
+    stop = runTextCampaigns();
+    await waitForAssertion(() =>
+      expect(panelStatus()).toBe(Constants.CAMPAIGN_STATUS_NO_CAMPAIGNS)
+    );
+    const create = document.getElementById(Dom.CAMPAIGN_NEW_BUTTON_ID);
+    expect(create?.textContent).toBe(Constants.CAMPAIGN_NEW_FIRST_LABEL);
+    for (const id of [
+      Dom.CAMPAIGN_EDIT_BUTTON_ID,
+      Dom.CAMPAIGN_RESET_BUTTON_ID,
+      Dom.CAMPAIGN_DELETE_BUTTON_ID,
+    ]) {
+      expect(document.getElementById(id)?.style.display).toBe('none');
+    }
+    const pickerRow = document.getElementById(Dom.CAMPAIGN_SELECT_ID)?.parentElement?.parentElement;
+    expect(pickerRow?.style.display).toBe('none');
+  });
+
+  it('focuses the field at fault when saving fails validation', async () => {
+    stop = runTextCampaigns();
+    await waitForAssertion(() =>
+      expect(panelStatus()).toBe(Constants.CAMPAIGN_STATUS_NO_CAMPAIGNS)
+    );
+    clickPanel(Dom.CAMPAIGN_NEW_BUTTON_ID);
+    await waitForElement(`#${Dom.CAMPAIGN_EDITOR_ID}`);
+    const link = document.getElementById(Dom.CAMPAIGN_LINK_INPUT_ID) as HTMLInputElement;
+    (document.getElementById(Dom.CAMPAIGN_NAME_INPUT_ID) as HTMLInputElement).value = 'Social';
+    link.value = 'example.com';
+
+    clickEditorButton(Constants.CAMPAIGN_SAVE_LABEL);
+
+    await waitForAssertion(() => expect(document.activeElement).toBe(link));
+    expect(link.getAttribute('aria-invalid')).toBe('true');
+    expect(document.getElementById(Dom.CAMPAIGN_ERROR_ID)?.textContent).toBe(
+      Constants.CAMPAIGN_LINK_INVALID
+    );
   });
 });

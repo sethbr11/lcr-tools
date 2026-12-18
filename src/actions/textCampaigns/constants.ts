@@ -49,6 +49,18 @@ export const Constants = {
   CAMPAIGN_NONE_OPTION: 'None (hide the Text column)',
   /** Label of the button that creates a campaign. */
   CAMPAIGN_NEW_LABEL: 'New',
+  /** Label of the create button while no campaign exists yet. */
+  CAMPAIGN_NEW_FIRST_LABEL: 'New campaign',
+  /** Tooltip of the button that creates a campaign. */
+  CAMPAIGN_NEW_TITLE: 'Create a new text campaign',
+  /** Tooltip of the button that edits the selected campaign. */
+  CAMPAIGN_EDIT_TITLE: "Change this campaign's name, message, or link",
+  /** Tooltip of the button that forgets who was texted for the selected campaign. */
+  CAMPAIGN_RESET_TITLE: 'Forget who was texted for this campaign',
+  /** Tooltip of the button that deletes the selected campaign. */
+  CAMPAIGN_DELETE_TITLE: 'Delete this campaign',
+  /** Count added to the panel title while collapsed; {{texted}} and {{total}} are replaced. */
+  CAMPAIGN_COLLAPSED_COUNT: ' · {{texted}}/{{total}}',
   /** Label of the button that edits the selected campaign. */
   CAMPAIGN_EDIT_LABEL: 'Edit',
   /** Label of the button that forgets who was texted for the selected campaign. */
@@ -64,7 +76,8 @@ export const Constants = {
   /** Panel status while campaigns load. */
   CAMPAIGN_STATUS_LOADING: 'Loading campaigns…',
   /** Panel status when no campaign exists yet. */
-  CAMPAIGN_STATUS_NO_CAMPAIGNS: 'Create a campaign to text members from this list.',
+  CAMPAIGN_STATUS_NO_CAMPAIGNS:
+    'Create a campaign to add a Text button for each member on this list.',
   /** Panel status when campaigns exist but none is selected. */
   CAMPAIGN_STATUS_CHOOSE: 'Choose a campaign to add the Text column.',
   /** Panel status while the page's member list loads. */
@@ -81,9 +94,9 @@ export const Constants = {
   CAMPAIGN_PHONE_HIDDEN_WARNING:
     'Hiding Phone Number turns off the Text column. Check it again under Show to keep texting.',
   /** Panel status with the texted count; {{texted}} and {{total}} are replaced. */
-  CAMPAIGN_STATUS_COUNT: 'Texted {{texted}} of {{total}} on this page',
+  CAMPAIGN_STATUS_COUNT: '{{texted}} of {{total}} texted on this page',
   /** Added to the texted count when rows have no number; {{missing}} is replaced. */
-  CAMPAIGN_STATUS_MISSING_SUFFIX: ' ({{missing}} without a number)',
+  CAMPAIGN_STATUS_MISSING_SUFFIX: ' · {{missing}} with no number',
   /** Title of the copy-mode popover. */
   CAMPAIGN_POPOVER_TITLE: 'Text this member',
   /** Tooltip of the Text button. */
@@ -91,7 +104,7 @@ export const Constants = {
   /** Tooltip on rows without a phone number. */
   CAMPAIGN_NO_PHONE_REASON: 'This row has no phone number.',
   /** Note prefix on rows whose number was texted for someone else in this campaign. */
-  CAMPAIGN_NUMBER_TEXTED_PREFIX: 'Number texted ',
+  CAMPAIGN_NUMBER_TEXTED_PREFIX: 'Same number texted ',
   /** Title of the editor for a new campaign. */
   CAMPAIGN_EDITOR_NEW_TITLE: 'New Text Campaign',
   /** Title of the editor for an existing campaign. */
@@ -112,9 +125,11 @@ export const Constants = {
   /** Placeholder of the link field. */
   CAMPAIGN_LINK_PLACEHOLDER: 'https://',
   /** Label of the texting method field. */
-  CAMPAIGN_METHOD_FIELD: 'Send texts with (all campaigns)',
+  CAMPAIGN_METHOD_FIELD: 'How to send texts',
+  /** Help under the texting method field. */
+  CAMPAIGN_METHOD_HELP: 'Applies to every campaign.',
   /** Label of the message preview. */
-  CAMPAIGN_PREVIEW_FIELD: 'Preview',
+  CAMPAIGN_PREVIEW_FIELD: 'Preview (sample: {{name}})',
   /** Label of the editor's save button. */
   CAMPAIGN_SAVE_LABEL: 'Save',
   /** Label of the editor's cancel button. */

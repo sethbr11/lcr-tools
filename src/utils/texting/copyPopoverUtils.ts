@@ -11,6 +11,9 @@ import { Constants, Dom, Types } from '../types';
 /** Removes the open popover's document listeners. */
 let popoverCleanup: Types.CleanupFn | null = null;
 
+/** Button the open popover belongs to, so focus can return to it on close. */
+let popoverAnchor: HTMLElement | null = null;
+
 /* ==========================================================================
    EXPORTED FUNCTIONS
    ========================================================================== */
@@ -34,17 +37,32 @@ export function showCopyPopover(
   popover.id = Dom.TEXTING_POPOVER_ID;
   popover.setAttribute(Dom.TEXTING_UI_ATTR, '');
   popover.setAttribute('role', 'dialog');
+  popover.setAttribute('aria-labelledby', Dom.TEXTING_POPOVER_TITLE_ID);
   popover.style.width = `${Dom.TEXTING_POPOVER_WIDTH_PX}px`;
 
+  const heading = createStyledElement('div', Dom.TEXTING_POPOVER_TITLE_STYLE, title);
+  heading.id = Dom.TEXTING_POPOVER_TITLE_ID;
+  const numberSection = buildCopySection(
+    phoneDisplay,
+    Constants.TEXTING_COPY_NUMBER_LABEL,
+    Dom.TEXTING_POPOVER_NUMBER_STYLE
+  );
   popover.append(
-    createStyledElement('div', Dom.TEXTING_POPOVER_TITLE_STYLE, title),
-    ...buildCopySection(phoneDisplay, Constants.TEXTING_COPY_NUMBER_LABEL),
+    heading,
+    createStyledElement(
+      'div',
+      Dom.TEXTING_POPOVER_NOTE_STYLE,
+      Constants.TEXTING_POPOVER_MARKED_NOTE
+    ),
+    ...numberSection,
     ...buildCopySection(message, Constants.TEXTING_COPY_MESSAGE_LABEL)
   );
 
   popover.appendChild(buildPopoverButton(Constants.TEXTING_CLOSE_LABEL, removeCopyPopover));
   document.body.appendChild(popover);
   positionPopover(popover, anchor);
+  popoverAnchor = anchor;
+  numberSection[1].querySelector('button')?.focus();
 
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.key === 'Escape') removeCopyPopover();
@@ -65,7 +83,11 @@ export function showCopyPopover(
 export function removeCopyPopover(): void {
   popoverCleanup?.();
   popoverCleanup = null;
-  document.getElementById(Dom.TEXTING_POPOVER_ID)?.remove();
+  const popover = document.getElementById(Dom.TEXTING_POPOVER_ID);
+  const returnFocus = popover?.contains(document.activeElement) === true;
+  popover?.remove();
+  if (returnFocus && popoverAnchor?.isConnected) popoverAnchor.focus();
+  popoverAnchor = null;
 }
 
 /* ==========================================================================
@@ -77,9 +99,17 @@ function buildPopoverButton(text: string, onClick: () => void): HTMLButtonElemen
   return createStyledButton(text, Dom.TEXTING_POPOVER_BUTTON_STYLE, onClick);
 }
 
-/** Builds a selectable text block followed by its Copy button row. */
-function buildCopySection(text: string, buttonLabel: string): HTMLElement[] {
-  const block = createStyledElement('div', Dom.TEXTING_POPOVER_TEXT_STYLE, text);
+/** Builds a selectable text block (with any extra styles) followed by its Copy button row. */
+function buildCopySection(
+  text: string,
+  buttonLabel: string,
+  extraStyle: Partial<CSSStyleDeclaration> = {}
+): HTMLElement[] {
+  const block = createStyledElement(
+    'div',
+    { ...Dom.TEXTING_POPOVER_TEXT_STYLE, ...extraStyle },
+    text
+  );
   const row = createStyledElement('div', Dom.TEXTING_POPOVER_ROW_STYLE);
   const button = buildPopoverButton(buttonLabel, () => {
     void copyToClipboard(text).then((copied) => {
