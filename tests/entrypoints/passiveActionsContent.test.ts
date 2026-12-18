@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ACTION_REGISTRY } from '@/actions/registry';
 import { Constants } from '@/types';
 import { startPassiveActionRunners } from '@/utils/passiveActionUtils';
-import { mockExtensionStorage } from '../helpers/tithingFixtures';
+import { mockExtensionStorage } from '../helpers/textingFixtures';
 import { waitForAssertion } from '../helpers/waitFor';
 
 const TITHING_URL =

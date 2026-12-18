@@ -9,9 +9,9 @@ import {
   expectLayoutWarningOnly,
   makeContact,
   makeRecord,
-  mockExtensionStorage,
   mockPageData,
 } from '../helpers/tithingFixtures';
+import { mockExtensionStorage } from '../helpers/textingFixtures';
 import { settle, waitForAssertion } from '../helpers/waitFor';
 
 const ROWS = [

@@ -4,6 +4,7 @@
  */
 
 import { copyToClipboard } from '../ui/clipboardUtils';
+import { createStyledButton, createStyledElement } from '../ui/htmlUtils';
 import { showToast } from '../ui/uiUtils';
 import { Constants, Dom, Types } from '../types';
 
@@ -29,18 +30,14 @@ export function showCopyPopover(
   message: string
 ): void {
   removeCopyPopover();
-  const popover = document.createElement('div');
+  const popover = createStyledElement('div', Dom.TEXTING_POPOVER_STYLE);
   popover.id = Dom.TEXTING_POPOVER_ID;
   popover.setAttribute(Dom.TEXTING_UI_ATTR, '');
   popover.setAttribute('role', 'dialog');
-  Object.assign(popover.style, Dom.TEXTING_POPOVER_STYLE);
   popover.style.width = `${Dom.TEXTING_POPOVER_WIDTH_PX}px`;
 
-  const heading = document.createElement('div');
-  heading.textContent = title;
-  Object.assign(heading.style, Dom.TEXTING_POPOVER_TITLE_STYLE);
   popover.append(
-    heading,
+    createStyledElement('div', Dom.TEXTING_POPOVER_TITLE_STYLE, title),
     ...buildCopySection(phoneDisplay, Constants.TEXTING_COPY_NUMBER_LABEL),
     ...buildCopySection(message, Constants.TEXTING_COPY_MESSAGE_LABEL)
   );
@@ -77,26 +74,13 @@ export function removeCopyPopover(): void {
 
 /** Builds a popover button. */
 function buildPopoverButton(text: string, onClick: () => void): HTMLButtonElement {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.textContent = text;
-  Object.assign(button.style, Dom.TEXTING_POPOVER_BUTTON_STYLE);
-  button.addEventListener('click', (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    onClick();
-  });
-  return button;
+  return createStyledButton(text, Dom.TEXTING_POPOVER_BUTTON_STYLE, onClick);
 }
 
 /** Builds a selectable text block followed by its Copy button row. */
 function buildCopySection(text: string, buttonLabel: string): HTMLElement[] {
-  const block = document.createElement('div');
-  block.textContent = text;
-  Object.assign(block.style, Dom.TEXTING_POPOVER_TEXT_STYLE);
-
-  const row = document.createElement('div');
-  Object.assign(row.style, Dom.TEXTING_POPOVER_ROW_STYLE);
+  const block = createStyledElement('div', Dom.TEXTING_POPOVER_TEXT_STYLE, text);
+  const row = createStyledElement('div', Dom.TEXTING_POPOVER_ROW_STYLE);
   const button = buildPopoverButton(buttonLabel, () => {
     void copyToClipboard(text).then((copied) => {
       if (!copied) {

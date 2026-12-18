@@ -6,7 +6,7 @@ import {
   renderTithingTextSettings,
   setupTithingTextManager,
 } from '@/entrypoints/popup/popupTithingTextHelper';
-import { mockExtensionStorage } from './helpers/tithingFixtures';
+import { mockExtensionStorage } from './helpers/textingFixtures';
 import { waitForAssertion } from './helpers/waitFor';
 
 /** Sets a form control's value and fires an input event. */

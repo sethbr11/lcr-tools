@@ -65,6 +65,33 @@ export function getPageOwnedCells(row: HTMLTableRowElement): HTMLTableCellElemen
 }
 
 /**
+ * Returns every body row of a table.
+ *
+ * @param table - Table to read.
+ * @returns Body rows in page order.
+ */
+export function getBodyRows(table: HTMLTableElement): HTMLTableRowElement[] {
+  return Array.from(table.tBodies).flatMap((body) => Array.from(body.rows));
+}
+
+/**
+ * Returns a body row's page-owned cells when the row is shaped like a data row: it reaches the
+ * columns being read and has no cell spanning columns (loading and "no results" rows do).
+ *
+ * @param row - Body row.
+ * @param minCells - Number of page-owned cells a data row must have.
+ * @returns The row's page-owned cells, or null for rows that are not data rows.
+ */
+export function readDataRowCells(
+  row: HTMLTableRowElement,
+  minCells: number
+): HTMLTableCellElement[] | null {
+  const cells = getPageOwnedCells(row);
+  if (cells.length < minCells || cells.some((cell) => cell.colSpan > 1)) return null;
+  return cells;
+}
+
+/**
  * Removes every injected Text column node and restores the name column's width.
  *
  * @param root - Element or document to clean.

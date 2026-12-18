@@ -96,6 +96,8 @@ export const Regex = {
     /nophoto|no-photo|placeholder|default[-_]?avatar|silhouette|person\.svg|blank|no-image|data:image\/svg/i,
   /** Context: Matching LCR Member Directory path segment. */
   LCR_MEMBER_LIST_PATH: /\/mlt\/records\/member-list/i,
+  /** Context: LCR custom report pages, which show the fields the user picked for the report. */
+  LCR_CUSTOM_REPORT_PATH: /\/custom-reports-details/i,
   /** Context: Detects internal browser URL schemes. */
   INTERNAL_BROWSER_URL: /^(?:chrome|chrome-extension|edge|about|view-source):/i,
   /** Context: Matching email addresses for anonymization. */

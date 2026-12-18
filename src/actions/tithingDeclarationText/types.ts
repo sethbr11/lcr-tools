@@ -38,6 +38,8 @@ export namespace Types {
   export type StorageChanges = UtilTypes.StorageChanges;
   /** Callback that re-renders the Text column. */
   export type RefreshCallback = UtilTypes.RefreshCallback;
+  /** One choice in a select control. */
+  export type SelectOption = UtilTypes.SelectOption;
   /** When texted marks are forgotten. */
   export type TextedResetMode = 'annual' | 'pageLoad';
 

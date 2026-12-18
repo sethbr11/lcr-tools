@@ -11,6 +11,7 @@ import {
   isEncryptedPayload,
   isSessionUnlocked,
   lockSession,
+  randomHex,
   setUnlockedPin,
   sha256Hex,
   validatePinFormat,
@@ -22,6 +23,14 @@ describe('sha256Hex', () => {
     expect(await sha256Hex('abc')).toBe(
       'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
     );
+  });
+});
+
+describe('randomHex', () => {
+  it('returns two lowercase hex characters per random byte', () => {
+    const first = randomHex(16);
+    expect(first).toMatch(/^[0-9a-f]{32}$/);
+    expect(randomHex(16)).not.toBe(first);
   });
 });
 

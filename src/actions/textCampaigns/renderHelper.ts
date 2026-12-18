@@ -1,0 +1,249 @@
+/**
+ * Renders the campaign panel and the Text column for the current page, and handles Text and ×
+ * clicks.
+ */
+
+import { lookupMark, recordCampaignMark, removeCampaignMark } from './campaignMarksHelper';
+import { buildCampaignMessage } from './campaignMessageHelper';
+import { updateCampaignPanel } from './campaignPanelHelper';
+import { findMemberTable, getPageKind, scanMemberRows } from './pageContractHelper';
+import { disableSession, ensureStoreLoaded, getActiveCampaign, getRowKeys } from './sessionHelper';
+import { Constants, Types } from './types';
+import {
+  clearLayoutSuspicion,
+  deliverText,
+  ensureInjectedHeaderCell,
+  ensureInjectedRowCell,
+  fitTextColumn,
+  formatTextedDate,
+  removeInjectedColumn,
+  renderTextCell,
+  reportLayoutChangeOnce,
+  scheduleColumnRefresh,
+  suspectLayoutChange,
+} from './utils';
+
+/** Counts shown before any rows are read. */
+const NO_COUNTS: Types.TextedCounts = { texted: 0, total: 0, missing: 0 };
+
+/* ==========================================================================
+   EXPORTED FUNCTIONS
+   ========================================================================== */
+
+/**
+ * Loads campaigns, waits for the member table and its rows, and renders the panel and (while a
+ * campaign is selected) the Text column. A Member Directory table that still looks changed
+ * after the grace period stops the action for this page.
+ *
+ * @param state - Session state.
+ */
+export function refreshSession(state: Types.SessionState): void {
+  if (!state.active || state.disabled) return;
+
+  // Step 1: Saved campaigns (loaded once, then kept current by the storage listener)
+  ensureStoreLoaded(state, () => scheduleRefresh(state));
+  const store = state.store;
+  if (!store) {
+    updateCampaignPanel({ store, status: 'loading', counts: NO_COUNTS });
+    return;
+  }
+
+  // Step 2: Wait for the member table (re-run by the page observer as LCR renders it)
+  const kind = getPageKind(window.location.href);
+  const lookup: Types.TableLookup = kind
+    ? findMemberTable(kind)
+    : { status: 'waiting', contract: null };
+  if (lookup.status === 'layoutChanged') suspectTableChange(state);
+  else if (!lookup.contract) clearLayoutSuspicion(state);
+  if (!lookup.contract) return showWithoutColumn(state, store, lookup.status);
+
+  // Step 3: Wait for readable member rows; placeholder rows only start the grace period
+  const scan = scanMemberRows(lookup.contract);
+  if (scan.rows.length === 0) {
+    if (scan.candidates > 0 && kind === 'directory') suspectTableChange(state);
+    else clearLayoutSuspicion(state);
+    return showWithoutColumn(state, store, 'waiting');
+  }
+  clearLayoutSuspicion(state);
+
+  // Step 4: The Text column shows only while a campaign is selected
+  const campaign = getActiveCampaign(state);
+  if (!campaign) return showWithoutColumn(state, store, 'ready');
+  const counts = renderColumn(state, campaign, lookup.contract, scan.rows);
+  updateCampaignPanel({ store, status: 'ready', counts });
+}
+
+/**
+ * Runs refreshSession after changes settle.
+ *
+ * @param state - Session state.
+ */
+export function scheduleRefresh(state: Types.SessionState): void {
+  scheduleColumnRefresh(state, () => refreshSession(state));
+}
+
+/**
+ * Builds the selected campaign's latest message, hands it to the messaging app or the copy
+ * popover, and marks the member as texted. Does nothing if another campaign was selected since
+ * the cell was rendered (its keys are salted per campaign).
+ *
+ * @param state - Session state.
+ * @param campaignId - Campaign selected when the cell was rendered.
+ * @param info - The clicked row's facts.
+ * @param keys - The row's hashed mark keys.
+ * @param button - The clicked button.
+ */
+export function handleTextClick(
+  state: Types.SessionState,
+  campaignId: string,
+  info: Types.RowInfo,
+  keys: Types.MarkKeys,
+  button: HTMLButtonElement
+): void {
+  const campaign = getActiveCampaign(state);
+  if (campaign?.id !== campaignId) return;
+  deliverText(button, {
+    phoneDial: info.phoneDial,
+    phoneDisplay: info.phoneDisplay,
+    message: buildCampaignMessage(campaign, info),
+    method: state.store?.textingMethod ?? Constants.TEXTING_DEFAULT_TEXTING_METHOD,
+    popoverTitle: Constants.CAMPAIGN_POPOVER_TITLE,
+  });
+  applyMarks(state, campaign.id, recordCampaignMark(campaign.id, keys));
+}
+
+/**
+ * Removes the clicked row's texted mark, so its button reads "Text" again.
+ *
+ * @param state - Session state.
+ * @param campaignId - Campaign selected when the cell was rendered.
+ * @param keys - The row's hashed mark keys.
+ */
+export function handleUnmarkClick(
+  state: Types.SessionState,
+  campaignId: string,
+  keys: Types.MarkKeys
+): void {
+  if (state.store?.activeId !== campaignId) return;
+  applyMarks(state, campaignId, removeCampaignMark(campaignId, keys));
+}
+
+/**
+ * Uses a campaign's updated marks if that campaign is still selected, and re-renders.
+ *
+ * @param state - Session state.
+ * @param campaignId - Campaign the marks belong to.
+ * @param update - Pending marks update.
+ */
+export function applyMarks(
+  state: Types.SessionState,
+  campaignId: string,
+  update: Promise<Types.PhoneMarks>
+): void {
+  void update.then((marks) => {
+    if (!state.active || state.store?.activeId !== campaignId) return;
+    state.marks = marks;
+    scheduleRefresh(state);
+  });
+}
+
+/* ==========================================================================
+   HELPER FUNCTIONS
+   ========================================================================== */
+
+/** Adds the header and a Text cell to every member row, sizes the column, and counts rows. */
+function renderColumn(
+  state: Types.SessionState,
+  campaign: Types.Campaign,
+  contract: Types.PageContract,
+  rows: Types.ScannedRow[]
+): Types.TextedCounts {
+  const counts: Types.TextedCounts = { texted: 0, total: 0, missing: 0 };
+  const keysFor = getRowKeys(state, campaign, rows, () => scheduleRefresh(state));
+  ensureInjectedHeaderCell(contract);
+  for (const { row, info } of rows) {
+    const keys = keysFor(info);
+    const lookup = keys ? lookupMark(state.marks, keys) : null;
+    if (!info.phoneKey) counts.missing++;
+    else counts.total++;
+    if (lookup?.textedAt) counts.texted++;
+    renderTextCell(ensureInjectedRowCell(row), toCellView(campaign, info, lookup), {
+      onText: (button) => {
+        if (keys) handleTextClick(state, campaign.id, info, keys, button);
+      },
+      onUnmark: () => {
+        if (keys) handleUnmarkClick(state, campaign.id, keys);
+      },
+    });
+  }
+  fitTextColumn(contract);
+  return counts;
+}
+
+/** Converts a row into what its Text cell shows. */
+function toCellView(
+  campaign: Types.Campaign,
+  info: Types.RowInfo,
+  lookup: Types.MarkLookup | null
+): Types.CellView {
+  if (!info.phoneKey) return { kind: 'unavailable', reason: Constants.CAMPAIGN_NO_PHONE_REASON };
+  if (!lookup) return { kind: 'loading' };
+  const numberNote =
+    !lookup.textedAt && lookup.numberTextedAt
+      ? `${Constants.CAMPAIGN_NUMBER_TEXTED_PREFIX}${formatTextedDate(lookup.numberTextedAt)}`
+      : '';
+  const signature = [
+    campaign.id,
+    info.phoneKey,
+    info.phoneDisplay,
+    info.personKey,
+    info.firstName,
+    info.lastName,
+    info.gender,
+  ].join(Constants.CAMPAIGN_KEY_SEPARATOR);
+  return {
+    kind: 'text',
+    signature,
+    title: Constants.CAMPAIGN_BUTTON_TITLE,
+    textedAt: lookup.textedAt,
+    note: numberNote,
+  };
+}
+
+/** Removes the Text column and shows the panel status that fits the page. */
+function showWithoutColumn(
+  state: Types.SessionState,
+  store: Types.CampaignStore,
+  tableStatus: Types.LookupStatus
+): void {
+  removeInjectedColumn();
+  if (state.disabled) return;
+  updateCampaignPanel({ store, status: decidePanelStatus(store, tableStatus), counts: NO_COUNTS });
+}
+
+/** Picks the most useful status: a missing phone field first, then campaign setup. */
+function decidePanelStatus(
+  store: Types.CampaignStore,
+  tableStatus: Types.LookupStatus
+): Types.PanelStatus {
+  if (tableStatus === 'missingPhone') return 'missingPhone';
+  if (store.campaigns.length === 0) return 'noCampaigns';
+  if (!store.activeId) return 'choose';
+  return 'waiting';
+}
+
+/** Starts the grace period for a changed-looking table; stops the action if it lasts. */
+function suspectTableChange(state: Types.SessionState): void {
+  suspectLayoutChange(
+    state,
+    () => refreshSession(state),
+    () => {
+      disableSession(state);
+      reportLayoutChangeOnce(
+        state,
+        Constants.CAMPAIGN_ACTION_NAME,
+        Constants.CAMPAIGN_LAYOUT_REASON
+      );
+    }
+  );
+}

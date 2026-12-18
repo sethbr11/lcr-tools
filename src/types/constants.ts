@@ -337,4 +337,18 @@ export const Constants = {
   TEXTING_PREVIEW_LAST_NAME: 'Smith',
   /** Sample gender used in message previews. */
   TEXTING_PREVIEW_GENDER: 'MALE',
+  /** Greeting style choices shown in texting settings. */
+  TEXTING_GREETING_OPTIONS: [
+    { value: 'formal', label: 'Brother / Sister (last name)' },
+    { value: 'firstName', label: 'First name' },
+  ],
+  /** Texting method choices shown in texting settings. */
+  TEXTING_METHOD_OPTIONS: [
+    { value: 'auto', label: 'Automatic (Messages on Mac, copy elsewhere)' },
+    { value: 'sms', label: 'Open my messaging app' },
+    { value: 'copy', label: 'Copy number & message' },
+  ],
+  /** Help text under the texting method choice. */
+  TEXTING_METHOD_HELP:
+    'On Windows, "Open my messaging app" works once an app (such as Phone Link) is set to open SMS links in Windows Settings → Apps → Default apps.',
 } as const;

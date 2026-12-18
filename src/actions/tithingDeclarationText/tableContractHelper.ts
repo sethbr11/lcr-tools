@@ -5,7 +5,7 @@
  */
 
 import { Constants, Dom, Regex, Types } from './types';
-import { getPageOwnedCells } from './utils';
+import { getBodyRows, getPageOwnedCells, readDataRowCells } from './utils';
 
 /* ==========================================================================
    EXPORTED FUNCTIONS
@@ -35,16 +35,6 @@ export function findDeclarationTable(root: ParentNode = document): Types.TableLo
 }
 
 /**
- * Returns every body row of the declaration table.
- *
- * @param contract - Verified table.
- * @returns Body rows in page order.
- */
-export function getBodyRows(contract: Types.TableContract): HTMLTableRowElement[] {
-  return Array.from(contract.table.tBodies).flatMap((body) => Array.from(body.rows));
-}
-
-/**
  * Reads every body row. Rows that span columns (loading or "no results" rows) are not counted;
  * rows shaped like member rows that cannot be read are counted as candidates only, which
  * happens while LCR shows placeholder rows or after a layout change.
@@ -54,9 +44,8 @@ export function getBodyRows(contract: Types.TableContract): HTMLTableRowElement[
  */
 export function scanTableRows(contract: Types.TableContract): Types.RowScan {
   const scan: Types.RowScan = { candidates: 0, rows: [] };
-  for (const row of getBodyRows(contract)) {
-    const cells = getPageOwnedCells(row);
-    if (cells.length < contract.minCells || cells.some((cell) => cell.colSpan > 1)) continue;
+  for (const row of getBodyRows(contract.table)) {
+    if (!readDataRowCells(row, contract.minCells)) continue;
     scan.candidates++;
     const info = readRow(row, contract);
     if (info) scan.rows.push({ row, info });
@@ -88,8 +77,8 @@ export function readRow(
   row: HTMLTableRowElement,
   contract: Types.TableContract
 ): Types.RowInfo | null {
-  const cells = getPageOwnedCells(row);
-  if (cells.length < contract.minCells || cells.some((cell) => cell.colSpan > 1)) return null;
+  const cells = readDataRowCells(row, contract.minCells);
+  if (!cells) return null;
 
   const nameText = readVisibleText(cells[contract.nameIndex]);
   if (!nameText) return null;

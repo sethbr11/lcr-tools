@@ -3,13 +3,11 @@ import {
   ensureInjectedHeaderCell,
   ensureInjectedRowCell,
   fitTextColumn,
+  getBodyRows,
   removeInjectedColumn,
   restoreColumnWidths,
 } from '@/utils';
-import {
-  findDeclarationTable,
-  getBodyRows,
-} from '@/actions/tithingDeclarationText/tableContractHelper';
+import { findDeclarationTable } from '@/actions/tithingDeclarationText/tableContractHelper';
 import { Dom, Types } from '@/actions/tithingDeclarationText/types';
 import { mountDeclarationTable } from '../helpers/tithingFixtures';
 
@@ -39,7 +37,7 @@ function setup(layout: FakeLayout): Types.TableContract {
 
   const contract = findDeclarationTable().contract!;
   ensureInjectedHeaderCell(contract);
-  const cell = ensureInjectedRowCell(getBodyRows(contract)[0]);
+  const cell = ensureInjectedRowCell(getBodyRows(contract.table)[0]);
   const button = document.createElement('button');
   cell.appendChild(button);
 

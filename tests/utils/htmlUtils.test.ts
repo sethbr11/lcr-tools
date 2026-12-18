@@ -1,5 +1,10 @@
-import { describe, it, expect } from 'vitest';
-import { clearElement, setHtml } from '@/utils/ui/htmlUtils';
+import { describe, it, expect, vi } from 'vitest';
+import {
+  clearElement,
+  createStyledButton,
+  createStyledElement,
+  setHtml,
+} from '@/utils/ui/htmlUtils';
 
 describe('htmlUtils', () => {
   describe('setHtml', () => {
@@ -44,5 +49,30 @@ describe('htmlUtils', () => {
       clearElement(div);
       expect(div.childNodes.length).toBe(0);
     });
+  });
+
+  it('createStyledElement applies styles through CSSOM and optional text', () => {
+    const label = createStyledElement('span', { color: 'red' }, 'Hello');
+    expect(label.tagName).toBe('SPAN');
+    expect(label.style.color).toBe('red');
+    expect(label.textContent).toBe('Hello');
+    expect(label.hasAttribute('class')).toBe(false);
+  });
+
+  it('createStyledButton runs its handler without reaching page listeners', () => {
+    const onClick = vi.fn();
+    const pageListener = vi.fn();
+    const button = createStyledButton('Go', { padding: '2px' }, onClick);
+    const wrapper = document.createElement('div');
+    wrapper.addEventListener('click', pageListener);
+    wrapper.appendChild(button);
+    document.body.appendChild(wrapper);
+
+    button.click();
+
+    expect(button.type).toBe('button');
+    expect(onClick).toHaveBeenCalledWith(button);
+    expect(pageListener).not.toHaveBeenCalled();
+    wrapper.remove();
   });
 });

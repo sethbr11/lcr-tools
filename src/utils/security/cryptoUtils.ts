@@ -263,14 +263,29 @@ export async function sha256Hex(input: string): Promise<string> {
     Constants.SHA256_ALGORITHM,
     new TextEncoder().encode(input)
   );
-  return Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(Constants.HEX_RADIX).padStart(Constants.HEX_BYTE_WIDTH, '0'))
-    .join('');
+  return toHex(new Uint8Array(digest));
+}
+
+/**
+ * Generates cryptographically random bytes as a hex string, for IDs and hashing salts.
+ *
+ * @param byteLength - Number of random bytes.
+ * @returns Hex string twice as long as byteLength.
+ */
+export function randomHex(byteLength: number): string {
+  return toHex(crypto.getRandomValues(new Uint8Array(byteLength)));
 }
 
 /* ==========================================================================
    HELPER FUNCTIONS
    ========================================================================== */
+
+/** Converts bytes into a lowercase hex string. */
+function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes)
+    .map((byte) => byte.toString(Constants.HEX_RADIX).padStart(Constants.HEX_BYTE_WIDTH, '0'))
+    .join('');
+}
 
 /** Converts a binary Uint8Array into a standard Base64 encoded string. */
 function uint8ArrayToBase64(bytes: Uint8Array): string {

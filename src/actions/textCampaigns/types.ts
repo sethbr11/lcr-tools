@@ -1,0 +1,279 @@
+/**
+ * Action-specific type definitions for Text Campaigns.
+ * Constants, Regex, and Dom live in sibling files and are re-exported here.
+ */
+
+import * as Base from '@/types';
+import type { Types as UtilTypes } from '@/utils/types';
+
+export { Constants } from './constants';
+export { Regex } from './regex';
+export { Dom } from './dom';
+
+/* ==========================================================================
+   TYPES
+   ========================================================================== */
+
+export namespace Types {
+  /** Teardown function that removes everything the action added to the page. */
+  export type CleanupFn = Base.Types.CleanupFn;
+  /** How the message greets the person being texted. */
+  export type GreetingStyle = UtilTypes.GreetingStyle;
+  /** User-selected way to send the text. */
+  export type TextingMethod = UtilTypes.TextingMethod;
+  /** Names and gender used to build a greeting. */
+  export type GreetingPerson = UtilTypes.GreetingPerson;
+  /** What a row's Text cell shows. */
+  export type CellView = UtilTypes.CellView;
+  /** Table the Text column is added to. */
+  export type TextColumnTable = UtilTypes.TextColumnTable;
+  /** Storage changes keyed by storage key. */
+  export type StorageChanges = UtilTypes.StorageChanges;
+  /** Callback that re-renders the page. */
+  export type RefreshCallback = UtilTypes.RefreshCallback;
+  /** One choice in a select control. */
+  export type SelectOption = UtilTypes.SelectOption;
+  /** Footer button of a modal dialog. */
+  export type ModalButton = Base.Types.ModalButton;
+  /** Visible header labels of a table and their column indexes. */
+  export type RelevantHeaders = UtilTypes.RelevantHeadersResult;
+
+  /** Which kind of LCR list the page shows. */
+  export type PageKind = 'directory' | 'report';
+
+  /** Message settings a user writes for a campaign. */
+  export interface CampaignDraft {
+    /** Name shown in the campaign picker. */
+    name: string;
+    /** Message template with {greeting}, {firstName}, {lastName}, and {link}. */
+    message: string;
+    /** Greeting style used for {greeting}. */
+    greetingStyle: GreetingStyle;
+    /** Optional web address used for {link}, or an empty string. */
+    link: string;
+  }
+
+  /** A saved campaign. */
+  export interface Campaign extends CampaignDraft {
+    /** Random hex ID. */
+    id: string;
+    /** Random hex salt mixed into this campaign's mark hashes. */
+    salt: string;
+    /** ISO time the campaign was created. */
+    createdAt: string;
+  }
+
+  /** Everything saved under the campaigns storage key (user-written settings only). */
+  export interface CampaignStore {
+    /** Saved campaigns, oldest first. */
+    campaigns: Campaign[];
+    /** ID of the selected campaign, or null when none is selected. */
+    activeId: string | null;
+    /** Texting method used for every campaign. */
+    textingMethod: TextingMethod;
+    /** True when the panel shows only its title bar. */
+    panelCollapsed: boolean;
+  }
+
+  /** Result of checking editor fields. */
+  export interface DraftValidation {
+    /** Cleaned-up draft. */
+    draft: CampaignDraft;
+    /** Message for the first problem found, or an empty string when the draft is valid. */
+    error: string;
+  }
+
+  /** Texted times keyed by hashed person key. */
+  export type PersonMarks = Record<string, string>;
+  /** One campaign's marks: hashed phone key to the people texted at that number. */
+  export type PhoneMarks = Record<string, PersonMarks>;
+  /** Every campaign's marks keyed by campaign ID. */
+  export type CampaignMarks = Record<string, PhoneMarks>;
+  /** Change applied to one campaign's marks before they are saved. */
+  export type PhoneMarksChange = (marks: PhoneMarks) => PhoneMarks;
+
+  /** Hashed keys a row's texted mark is stored under. */
+  export interface MarkKeys {
+    /** Hash of the campaign salt and phone key. */
+    phoneHash: string;
+    /** Hash of the campaign salt, phone key, and person key. */
+    personHash: string;
+  }
+
+  /** Texted state of one row for the selected campaign. */
+  export interface MarkLookup {
+    /** When this person was texted, or null. */
+    textedAt: string | null;
+    /** Latest time someone else at this number was texted, or null. */
+    numberTextedAt: string | null;
+  }
+
+  /** Column positions found from a table's header labels. */
+  export interface HeaderColumns {
+    /** Index of the name column, or null when there is none. */
+    nameIndex: number | null;
+    /** Indexes of phone columns, most preferred first. */
+    phoneIndexes: number[];
+    /** Index of the gender column, or null when there is none. */
+    genderIndex: number | null;
+  }
+
+  /** Verified structure of a member list table. */
+  export interface PageContract extends TextColumnTable {
+    /** Indexes of phone columns, most preferred first. */
+    phoneIndexes: number[];
+    /** Index of the gender column, or null when there is none. */
+    genderIndex: number | null;
+    /** Number of page-owned cells a data row needs to reach every column read. */
+    minCells: number;
+  }
+
+  /** What the search for a member list table found. */
+  export type LookupStatus = 'ready' | 'waiting' | 'layoutChanged' | 'missingPhone';
+
+  /** Result of searching the page for a member list table. */
+  export interface TableLookup {
+    /** What was found. */
+    status: LookupStatus;
+    /** The verified table when status is ready, otherwise null. */
+    contract: PageContract | null;
+  }
+
+  /** Facts read from one member row (kept in memory only). */
+  export interface RowInfo extends GreetingPerson {
+    /** Number as shown, or an empty string when the row has none. */
+    phoneDisplay: string;
+    /** Number placed in the sms: link. */
+    phoneDial: string;
+    /** Digits that identify the number across pages, or an empty string. */
+    phoneKey: string;
+    /** Normalized surname plus first given name. */
+    personKey: string;
+  }
+
+  /** Returns a row's hashed mark keys, or undefined while they are being hashed. */
+  export type RowKeyLookup = (info: RowInfo) => MarkKeys | undefined;
+
+  /** A member row and the facts read from it. */
+  export interface ScannedRow {
+    /** The body row. */
+    row: HTMLTableRowElement;
+    /** Facts read from the row. */
+    info: RowInfo;
+  }
+
+  /** Result of reading every body row of the table. */
+  export interface RowScan {
+    /** Rows shaped like member rows. */
+    candidates: number;
+    /** Member rows that could be read. */
+    rows: ScannedRow[];
+  }
+
+  /** Row counts shown in the panel. */
+  export interface TextedCounts {
+    /** Rows texted for the selected campaign. */
+    texted: number;
+    /** Rows with a phone number. */
+    total: number;
+    /** Rows without a phone number. */
+    missing: number;
+  }
+
+  /** What the panel's status line describes. */
+  export type PanelStatus =
+    'loading' | 'noCampaigns' | 'choose' | 'waiting' | 'missingPhone' | 'ready';
+
+  /** Everything the panel shows. */
+  export interface PanelView {
+    /** Saved campaigns and panel settings, or null while loading. */
+    store: CampaignStore | null;
+    /** What the status line describes. */
+    status: PanelStatus;
+    /** Row counts for the ready status. */
+    counts: TextedCounts;
+  }
+
+  /** Handlers for the panel's controls. */
+  export interface PanelHandlers {
+    /** Selects a campaign by ID (an empty string selects none). */
+    onSelect: (id: string) => void;
+    /** Opens the editor for a new campaign. */
+    onNew: () => void;
+    /** Opens the editor for the selected campaign. */
+    onEdit: () => void;
+    /** Asks to forget who was texted for the selected campaign. */
+    onReset: () => void;
+    /** Hides or shows the panel body. */
+    onToggle: () => void;
+  }
+
+  /** Panel elements updated on each render. */
+  export interface PanelElements {
+    /** Panel container. */
+    root: HTMLElement;
+    /** Body hidden when the panel is collapsed. */
+    body: HTMLElement;
+    /** Button that hides or shows the body. */
+    toggle: HTMLButtonElement;
+    /** Campaign picker. */
+    select: HTMLSelectElement;
+    /** Edit button. */
+    edit: HTMLButtonElement;
+    /** Reset marks button. */
+    reset: HTMLButtonElement;
+    /** Status line. */
+    status: HTMLElement;
+    /** Campaign IDs and names the picker was last built from. */
+    optionsSignature: string;
+  }
+
+  /** Called with the saved campaigns after the editor changes them. */
+  export type StoreSavedHandler = (store: CampaignStore) => void;
+
+  /** Options for opening the campaign editor. */
+  export interface EditorOptions {
+    /** Campaign being edited, or null for a new one. */
+    campaign: Campaign | null;
+    /** Current texting method. */
+    textingMethod: TextingMethod;
+    /** Called with the saved campaigns after a save or delete. */
+    onSaved: StoreSavedHandler;
+  }
+
+  /** Editor form controls. */
+  export interface EditorFields {
+    /** Form element placed in the modal body. */
+    form: HTMLElement;
+    /** Campaign name field. */
+    name: HTMLInputElement;
+    /** Message field. */
+    message: HTMLTextAreaElement;
+    /** Greeting style field. */
+    greeting: HTMLSelectElement;
+    /** Link field. */
+    link: HTMLInputElement;
+    /** Texting method field. */
+    method: HTMLSelectElement;
+    /** Message preview. */
+    preview: HTMLElement;
+    /** Error line. */
+    error: HTMLElement;
+  }
+
+  /** Mutable state for one active run of the action on a page. */
+  export interface SessionState extends UtilTypes.ColumnSessionCore {
+    /** Saved campaigns, or null until loaded. */
+    store: CampaignStore | null;
+    /** True while the campaigns are loading. */
+    storeLoading: boolean;
+    /** Marks of the selected campaign. */
+    marks: PhoneMarks;
+    /** Hashed mark keys by campaign, phone key, and person key (memory only). */
+    keyCache: Map<string, MarkKeys>;
+    /** True while mark keys are being hashed. */
+    hashing: boolean;
+    /** True once the action stopped itself because the page layout changed. */
+    disabled: boolean;
+  }
+}

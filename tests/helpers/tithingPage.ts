@@ -6,9 +6,9 @@ import {
   type FixtureRow,
   makeContact,
   makeRecord,
-  mockExtensionStorage,
   mockPageData,
 } from './tithingFixtures';
+import { type MockStorage, mockExtensionStorage, mockSmsAndClipboard } from './textingFixtures';
 
 /* ==========================================================================
    TESTING FUNCTIONS
@@ -17,7 +17,7 @@ import {
 /** Mocks a page-level test can inspect or drive. */
 export interface TithingPageMocks {
   /** In-memory extension storage and a way to fire storage changes. */
-  storage: ReturnType<typeof mockExtensionStorage>;
+  storage: MockStorage;
   /** Every link the action opened (sms: links). */
   openedLinks: string[];
   /** Clipboard writes. */
@@ -42,14 +42,7 @@ export const SAMPLE_ROWS: FixtureRow[] = [
  */
 export function setupTithingPage(): TithingPageMocks {
   const storage = mockExtensionStorage();
-  const openedLinks: string[] = [];
-  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
-    this: HTMLAnchorElement
-  ) {
-    openedLinks.push(this.href);
-  });
-  const writeText = vi.fn().mockResolvedValue(undefined);
-  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  const { openedLinks, writeText } = mockSmsAndClipboard();
   mockPageData(
     [
       makeRecord(),

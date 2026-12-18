@@ -221,6 +221,13 @@ export namespace Types {
     /** Title of the copy-mode popover. */
     popoverTitle: string;
   }
+  /** One choice in a select control. */
+  export interface SelectOption {
+    /** Value stored when the choice is picked. */
+    value: string;
+    /** Text shown for the choice. */
+    label: string;
+  }
   /** Callback that re-renders an injected Text column. */
   export type RefreshCallback = () => void;
   /** Table that an injected Text column is added to. */

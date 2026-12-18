@@ -3,7 +3,7 @@
  * popup HTML file stays within the line limit.
  */
 
-import { Constants } from '@/actions/tithingDeclarationText/types';
+import { Constants, type Types } from '@/actions/tithingDeclarationText/types';
 import { Dom } from '@/types';
 import { escapeHtml } from '@/utils';
 
@@ -20,6 +20,12 @@ export function buildTithingTextViewHtml(): string {
   const monthOptions = Constants.MONTH_DISPLAY_NAMES.map(
     (name, index) => `<option value="${index + 1}">${escapeHtml(name)}</option>`
   ).join('');
+  const toOptions = (options: readonly Types.SelectOption[]): string =>
+    options
+      .map(
+        ({ value, label }) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`
+      )
+      .join('');
 
   return `
     <div class="popup-header">
@@ -45,19 +51,12 @@ export function buildTithingTextViewHtml(): string {
       </div>
       <div class="tithing-text-field">
         <label class="tithing-text-label" for="${Dom.TITHING_TEXT_GREETING_ID}">Greeting</label>
-        <select id="${Dom.TITHING_TEXT_GREETING_ID}" class="tithing-text-input">
-          <option value="formal">Brother / Sister (last name)</option>
-          <option value="firstName">First name</option>
-        </select>
+        <select id="${Dom.TITHING_TEXT_GREETING_ID}" class="tithing-text-input">${toOptions(Constants.TEXTING_GREETING_OPTIONS)}</select>
       </div>
       <div class="tithing-text-field">
         <label class="tithing-text-label" for="${Dom.TITHING_TEXT_METHOD_ID}">Send texts with</label>
-        <select id="${Dom.TITHING_TEXT_METHOD_ID}" class="tithing-text-input">
-          <option value="auto">Automatic (Messages on Mac, copy elsewhere)</option>
-          <option value="sms">Open my messaging app</option>
-          <option value="copy">Copy number &amp; message</option>
-        </select>
-        <span class="tithing-text-help">On Windows, "Open my messaging app" works once an app (such as Phone Link) is set to open SMS links in Windows Settings → Apps → Default apps.</span>
+        <select id="${Dom.TITHING_TEXT_METHOD_ID}" class="tithing-text-input">${toOptions(Constants.TEXTING_METHOD_OPTIONS)}</select>
+        <span class="tithing-text-help">${escapeHtml(Constants.TEXTING_METHOD_HELP)}</span>
       </div>
       <div class="tithing-text-field">
         <label class="tithing-text-label" for="${Dom.TITHING_TEXT_RESET_MODE_ID}">Remember who was texted</label>

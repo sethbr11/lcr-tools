@@ -14,7 +14,7 @@ import {
   removeTexted,
 } from '@/actions/tithingDeclarationText/textedLogHelper';
 import { Constants } from '@/actions/tithingDeclarationText/types';
-import { mockExtensionStorage } from '../helpers/tithingFixtures';
+import { mockExtensionStorage } from '../helpers/textingFixtures';
 
 const JOHN = { firstName: 'John', lastName: 'Smith', gender: 'MALE' };
 

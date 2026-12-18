@@ -186,39 +186,3 @@ export async function expectLayoutWarningOnly(): Promise<void> {
   expect(document.querySelectorAll(`[${Dom.TEXTING_COLUMN_ATTR}]`)).toHaveLength(0);
   expect(browser.runtime.sendMessage).not.toHaveBeenCalled();
 }
-
-/**
- * Backs browser.storage.local with an in-memory object and adds a controllable onChanged.
- *
- * @returns The store and a function that fires onChanged listeners.
- */
-export function mockExtensionStorage(): {
-  store: Record<string, unknown>;
-  emitChange: (key: string, newValue: unknown) => void;
-} {
-  const store: Record<string, unknown> = {};
-  const listeners = new Set<(changes: Record<string, unknown>, area: string) => void>();
-  vi.spyOn(browser.storage.local, 'get').mockImplementation(async (keys) => {
-    if (typeof keys === 'string') return { [keys]: store[keys] };
-    return { ...store };
-  });
-  vi.spyOn(browser.storage.local, 'set').mockImplementation(async (items) => {
-    Object.assign(store, items);
-  });
-  vi.spyOn(browser.storage.local, 'remove').mockImplementation(async (keys) => {
-    for (const key of Array.isArray(keys) ? keys : [keys]) delete store[key];
-  });
-  Object.assign(browser.storage, {
-    onChanged: {
-      addListener: (fn: (changes: Record<string, unknown>, area: string) => void) =>
-        listeners.add(fn),
-      removeListener: (fn: (changes: Record<string, unknown>, area: string) => void) =>
-        listeners.delete(fn),
-    },
-  });
-  const emitChange = (key: string, newValue: unknown): void => {
-    store[key] = newValue;
-    listeners.forEach((fn) => fn({ [key]: { newValue } }, 'local'));
-  };
-  return { store, emitChange };
-}

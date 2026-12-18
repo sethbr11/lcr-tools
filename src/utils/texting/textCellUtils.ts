@@ -4,6 +4,7 @@
  * cell signatures are kept in a WeakMap.
  */
 
+import { createStyledButton, createStyledElement } from '../ui/htmlUtils';
 import { Constants, Dom, Types } from '../types';
 import { formatTextedDate } from './messageUtils';
 
@@ -40,7 +41,7 @@ export function renderTextCell(
         ? buildTextedGroup(view.textedAt, handlers)
         : buildTextButton(view.title, null, handlers.onText)
     );
-    if (view.note) cell.appendChild(buildNote(view.note));
+    if (view.note) cell.appendChild(createStyledElement('span', Dom.TEXTING_NOTE_STYLE, view.note));
   }
   if (view.kind === 'loading') {
     cell.appendChild(buildMutedLabel(Constants.TEXTING_LOADING_LABEL, ''));
@@ -63,22 +64,17 @@ function buildSignature(view: Types.CellView): string {
 
 /** Builds a texted row's "Texted ✓ date" button with the × that removes the mark. */
 function buildTextedGroup(textedAt: string, handlers: Types.TextCellHandlers): HTMLSpanElement {
-  const group = document.createElement('span');
-  Object.assign(group.style, Dom.TEXTING_TEXTED_GROUP_STYLE);
-
-  const unmark = document.createElement('button');
-  unmark.type = 'button';
-  unmark.textContent = Constants.TEXTING_UNMARK_LABEL;
+  const group = createStyledElement('span', Dom.TEXTING_TEXTED_GROUP_STYLE);
+  const unmark = createStyledButton(
+    Constants.TEXTING_UNMARK_LABEL,
+    Dom.TEXTING_UNMARK_BUTTON_STYLE,
+    (button) => {
+      button.disabled = true;
+      handlers.onUnmark();
+    }
+  );
   unmark.title = Constants.TEXTING_UNMARK_TITLE;
   unmark.setAttribute('aria-label', Constants.TEXTING_UNMARK_TITLE);
-  Object.assign(unmark.style, Dom.TEXTING_UNMARK_BUTTON_STYLE);
-  unmark.addEventListener('click', (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    unmark.disabled = true;
-    handlers.onUnmark();
-  });
-
   group.append(buildTextButton('', textedAt, handlers.onText), unmark);
   return group;
 }
@@ -89,37 +85,23 @@ function buildTextButton(
   textedAt: string | null,
   onClick: Types.TextCellHandlers['onText']
 ): HTMLButtonElement {
-  const button = document.createElement('button');
-  button.type = 'button';
   const date = textedAt ? formatTextedDate(textedAt) : '';
-  button.textContent = date
-    ? `${Constants.TEXTING_TEXTED_LABEL_PREFIX}${date}`
-    : Constants.TEXTING_BUTTON_LABEL;
+  const button = date
+    ? createStyledButton(
+        `${Constants.TEXTING_TEXTED_LABEL_PREFIX}${date}`,
+        Dom.TEXTING_TEXTED_BUTTON_STYLE,
+        onClick
+      )
+    : createStyledButton(Constants.TEXTING_BUTTON_LABEL, Dom.TEXTING_BUTTON_STYLE, onClick);
   button.title = date
     ? `${Constants.TEXTING_TEXTED_TITLE_PREFIX}${date}${Constants.TEXTING_TEXTED_TITLE_SUFFIX}`
     : title;
-  Object.assign(button.style, date ? Dom.TEXTING_TEXTED_BUTTON_STYLE : Dom.TEXTING_BUTTON_STYLE);
-  button.addEventListener('click', (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    onClick(button);
-  });
   return button;
 }
 
 /** Builds a muted label with an optional tooltip. */
 function buildMutedLabel(text: string, tooltip: string): HTMLSpanElement {
-  const label = document.createElement('span');
-  label.textContent = text;
+  const label = createStyledElement('span', Dom.TEXTING_MUTED_STYLE, text);
   if (tooltip) label.title = tooltip;
-  Object.assign(label.style, Dom.TEXTING_MUTED_STYLE);
   return label;
-}
-
-/** Builds the short note shown under a Text button. */
-function buildNote(text: string): HTMLSpanElement {
-  const note = document.createElement('span');
-  note.textContent = text;
-  Object.assign(note.style, Dom.TEXTING_NOTE_STYLE);
-  return note;
 }
