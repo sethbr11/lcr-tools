@@ -10,6 +10,8 @@ export default defineConfig({
   outDir: 'output',
   publicDir: 'src/public',
   vite: () => ({
+    // outDir is not a dot-folder, so keep Vite's dev dependency scan out of built HTML
+    optimizeDeps: { entries: ['src/entrypoints/**/*.html'] },
     resolve: {
       // jsPDF lazy-loads these only for doc.html()/SVG, which we never call
       alias: {
