@@ -9,10 +9,9 @@ import {
   normalizeTithingTextSettings,
   saveTithingTextSettings,
 } from '@/actions/tithingDeclarationText/settingsStorage';
-import { clearTextedLog } from '@/actions/tithingDeclarationText/textedLogHelper';
 import { Constants, Regex, Types } from '@/actions/tithingDeclarationText/types';
 import { Dom, Types as BaseTypes } from '@/types';
-import { setHtml } from '@/utils';
+import { removeLocalValue, setHtml } from '@/utils';
 import { showStatusMessage } from './popupActionHelper';
 import { buildTithingTextViewHtml } from './popupTithingTextTemplates';
 
@@ -43,7 +42,7 @@ export function setupTithingTextManager(switchView: (target: BaseTypes.PopupView
     void saveForm();
   });
   document.getElementById(Dom.TITHING_TEXT_CLEAR_ID)?.addEventListener('click', () => {
-    void clearTextedLog().then((cleared) =>
+    void removeLocalValue(Constants.TITHING_LOG_KEY).then((cleared) =>
       showStatusMessage(
         cleared ? Constants.TITHING_LOG_CLEARED : Constants.TITHING_SETTINGS_SAVE_FAILED,
         !cleared

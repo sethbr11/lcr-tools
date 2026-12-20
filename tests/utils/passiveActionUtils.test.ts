@@ -4,11 +4,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { browser } from 'wxt/browser';
-import {
-  getAllPassiveActionStates,
-  getPassiveActionEnabled,
-  setPassiveActionEnabled,
-} from '@/utils/passiveActionUtils';
+import { getAllPassiveActionStates, getPassiveActionEnabled } from '@/utils/passiveActionUtils';
 
 describe('passiveActionUtils', () => {
   let mockStore: Record<string, unknown> = {};
@@ -50,16 +46,6 @@ describe('passiveActionUtils', () => {
       mockStore['lcr_passive_test_key'] = 'invalid_string';
       const res = await getPassiveActionEnabled('lcr_passive_test_key', false);
       expect(res).toBe(false);
-    });
-  });
-
-  describe('setPassiveActionEnabled', () => {
-    it('persists enabled boolean to local storage', async () => {
-      await setPassiveActionEnabled('lcr_passive_test_key', true);
-      expect(mockStore['lcr_passive_test_key']).toBe(true);
-
-      await setPassiveActionEnabled('lcr_passive_test_key', false);
-      expect(mockStore['lcr_passive_test_key']).toBe(false);
     });
   });
 

@@ -1,7 +1,7 @@
 import * as Utils from '../utils';
 import { Dom, Types } from '../types';
 import { getUnmatchedQueuedStatusHtml } from '../templates';
-import { decrementUnmatchedCount, incrementUnmatchedCount } from './unmatchedSkipHelper';
+import { adjustUnmatchedCount } from './unmatchedSkipHelper';
 
 /* ==========================================================================
    EXPORTED FUNCTIONS
@@ -107,12 +107,12 @@ function applyQueuedStatus(
   onUndo: () => void
 ): void {
   Utils.setHtml(ctx.tr, getUnmatchedQueuedStatusHtml(messageEscaped, cellClass));
-  decrementUnmatchedCount(ctx.overlay);
+  adjustUnmatchedCount(ctx.overlay, -1);
   ctx.tr
     .querySelector<HTMLButtonElement>(`.${Dom.QUEUED_UNDO_BTN}`)
     ?.addEventListener('click', () => {
       onUndo();
-      incrementUnmatchedCount(ctx.overlay);
+      adjustUnmatchedCount(ctx.overlay, 1);
       Utils.pushAttendanceLog(ctx.logs, {
         date: ctx.rec.date,
         action: 'UNDO',

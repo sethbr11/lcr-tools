@@ -291,13 +291,3 @@ export function getActionsForUrl(
     return isUrlMatching(url, action.urlPatterns);
   });
 }
-
-/**
- * Filters the action catalog to retrieve only passive actions compatible with a given tab URL.
- *
- * @param url - Active tab URL string.
- * @returns Array of passive ActionDefinition records applicable to the current page.
- */
-export function getPassiveActionsForUrl(url: string | null | undefined): Types.ActionDefinition[] {
-  return getActionsForUrl(url, 'passive');
-}

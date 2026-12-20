@@ -65,9 +65,7 @@ export function mountFlashcardInterface(
         },
       },
     ],
-    onClose: () => {
-      cleanupListeners();
-    },
+    onClose: cleanupListeners,
   });
 
   const cardInner = document.getElementById(Dom.CARD_INNER_ID);

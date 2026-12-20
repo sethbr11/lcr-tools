@@ -48,9 +48,9 @@ export function hideLoadingIndicator(event?: Event): void {
   if (event) {
     const textEl = loaderElement.querySelector('p');
     if (textEl) textEl.textContent = Constants.LOADER_ABORT_MESSAGE;
-    setTimeout(removeOverlayElement, Constants.LOADER_ABORT_REMOVE_DELAY_MS);
+    setTimeout(() => removeElement(Dom.LOADER_OVERLAY_ID), Constants.LOADER_ABORT_REMOVE_DELAY_MS);
   } else {
-    removeOverlayElement();
+    removeElement(Dom.LOADER_OVERLAY_ID);
   }
 }
 
@@ -204,11 +204,6 @@ function handleEscapeKey(e: KeyboardEvent): void {
     hideLoadingIndicator(e);
     e.stopPropagation();
   }
-}
-
-/** Removes the loading overlay element from the document body. */
-function removeOverlayElement(): void {
-  removeElement(Dom.LOADER_OVERLAY_ID);
 }
 
 /** Builds and mounts the loading overlay DOM structure. */

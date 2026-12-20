@@ -1,8 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import {
-  attachChurchCoordinates,
-  resolveUnitNumberFromHref,
-} from '@/actions/tripPlanning/geocoding/churchCoordsHelper';
+import { attachChurchCoordinates } from '@/actions/tripPlanning/geocoding/churchCoordsHelper';
 import { Types } from '@/actions/tripPlanning/types';
 import { resolveCurrentUnitNumber } from '@/utils/church/lcrApiUtils';
 
@@ -22,14 +19,6 @@ describe('tripChurchCoordsHelper', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     vi.restoreAllMocks();
-  });
-
-  it('resolves a unit number from query parameters', () => {
-    expect(
-      resolveUnitNumberFromHref(
-        'https://lcr.churchofjesuschrist.org/mlt/report/members-moved-in?unitNumber=12345'
-      )
-    ).toBe('12345');
   });
 
   it('resolves a unit number from static LCR header DOM element with complex unit name', () => {

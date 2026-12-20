@@ -5,13 +5,7 @@
  */
 
 import { Constants, Types } from './types';
-import {
-  isPlainRecord,
-  readLocalValue,
-  removeLocalValue,
-  sha256Hex,
-  updateLocalValue,
-} from './utils';
+import { isPlainRecord, readLocalValue, sha256Hex, updateLocalValue } from './utils';
 
 /* ==========================================================================
    EXPORTED FUNCTIONS
@@ -98,15 +92,6 @@ export async function removeTexted(
   return updateTextedLog(log, settings, now, (marks) =>
     Object.fromEntries(Object.entries(marks).filter(([markKey]) => markKey !== key))
   );
-}
-
-/**
- * Deletes every stored texted mark.
- *
- * @returns Promise resolving to true when cleared.
- */
-export async function clearTextedLog(): Promise<boolean> {
-  return removeLocalValue(Constants.TITHING_LOG_KEY);
 }
 
 /**

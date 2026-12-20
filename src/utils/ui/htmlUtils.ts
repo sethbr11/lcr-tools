@@ -21,15 +21,6 @@ export function setHtml(target: Element, html: string): void {
 }
 
 /**
- * Clears all child nodes from the target element safely.
- *
- * @param target - The DOM element whose children will be removed.
- */
-export function clearElement(target: Element): void {
-  target.replaceChildren();
-}
-
-/**
  * Creates a full-screen, centered modal backdrop with the shared backdrop class.
  *
  * @param style - Extra or overriding styles (background color, z-index, alignment, font).

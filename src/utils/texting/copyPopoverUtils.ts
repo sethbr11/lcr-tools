@@ -61,7 +61,13 @@ export function showCopyPopover(
     ...buildCopySection(message, Constants.TEXTING_COPY_MESSAGE_LABEL)
   );
 
-  popover.appendChild(buildPopoverButton(Constants.TEXTING_CLOSE_LABEL, removeCopyPopover));
+  popover.appendChild(
+    createStyledButton(
+      Constants.TEXTING_CLOSE_LABEL,
+      Dom.TEXTING_POPOVER_BUTTON_STYLE,
+      removeCopyPopover
+    )
+  );
   document.body.appendChild(popover);
   positionPopover(popover, anchor);
   popoverAnchor = anchor;
@@ -104,11 +110,6 @@ export function removeCopyPopover(): void {
    HELPER FUNCTIONS
    ========================================================================== */
 
-/** Builds a popover button. */
-function buildPopoverButton(text: string, onClick: () => void): HTMLButtonElement {
-  return createStyledButton(text, Dom.TEXTING_POPOVER_BUTTON_STYLE, onClick);
-}
-
 /** Builds a selectable text block (with any extra styles) followed by its Copy button row. */
 function buildCopySection(
   text: string,
@@ -121,7 +122,7 @@ function buildCopySection(
     text
   );
   const row = createStyledElement('div', Dom.TEXTING_POPOVER_ROW_STYLE);
-  const button = buildPopoverButton(buttonLabel, () => {
+  const button = createStyledButton(buttonLabel, Dom.TEXTING_POPOVER_BUTTON_STYLE, () => {
     void copyToClipboard(text).then((copied) => {
       if (!copied) {
         selectContents(block);

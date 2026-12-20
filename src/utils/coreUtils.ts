@@ -81,16 +81,6 @@ export function parseLCRDate(dateStr: string | null | undefined): Date | null {
 }
 
 /**
- * Parses date strings with fallback handling for standard date formats.
- *
- * @param dateStr - Date string to parse.
- * @returns Parsed Date instance or null.
- */
-export function parseDate(dateStr: string | null | undefined): Date | null {
-  return parseLCRDate(dateStr);
-}
-
-/**
  * Parses calendar month and day from date strings without year context (e.g. '1 Sep' or 'September 6').
  *
  * @param dateStr - Raw date string without year.

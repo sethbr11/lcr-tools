@@ -2,17 +2,13 @@ import { Dom, Regex, Types } from '@/types';
 import { parseMonthDay } from '../coreUtils';
 import { getNeeds } from '../navigationUtils';
 
-export { tableToCSV, processTable } from './tableCsvUtils';
+export { tableToCSV } from './tableCsvUtils';
 export {
   isAttendanceColumn,
   getAttendanceColumnOptions,
   isAttendanceCellAttended,
 } from './tableAttendanceUtils';
-export {
-  requestTables,
-  showTableSelectionModal,
-  showMultiTableSelectionModal,
-} from './tableSelectionUtils';
+export { requestTables } from './tableSelectionUtils';
 import { getTableDisplayName } from './tableTitleUtils';
 export { getTableDisplayName };
 

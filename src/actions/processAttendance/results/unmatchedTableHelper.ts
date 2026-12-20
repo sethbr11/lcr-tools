@@ -1,7 +1,7 @@
 import * as Utils from '../utils';
 import { Dom, Types } from '../types';
 import { getNicknameMatch } from './nicknameHelper';
-import { decrementUnmatchedCount, updateSkippedBar } from './unmatchedSkipHelper';
+import { adjustUnmatchedCount, updateSkippedBar } from './unmatchedSkipHelper';
 import { applyQueuedMatch, queueVisitorAssignment } from './queuedStatusHelper';
 import {
   getMemberDropdownItemHtml,
@@ -314,7 +314,7 @@ function bindUnmatchedRow(
     skippedList.push({ rec, rowEl: tr });
     skippedRecords.push(rec);
     tr.style.display = 'none';
-    decrementUnmatchedCount(overlay);
+    adjustUnmatchedCount(overlay, -1);
     updateSkippedBar(overlay, skippedList, skippedRecords);
     Utils.pushAttendanceLog(logs, {
       date: rec.date,

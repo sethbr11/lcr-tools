@@ -3,7 +3,7 @@ import {
   replaceTemplate,
   sleep,
   formatDate,
-  parseDate,
+  parseLCRDate,
   parseMonthDay,
   parseFullName,
   fuzzyNameMatch,
@@ -58,9 +58,9 @@ describe('coreUtils', () => {
     });
   });
 
-  describe('formatDate and parseDate', () => {
+  describe('formatDate and parseLCRDate', () => {
     it('should parse US standard date strings', () => {
-      const date = parseDate('01/15/2024');
+      const date = parseLCRDate('01/15/2024');
       expect(date).not.toBeNull();
       expect(date?.getFullYear()).toBe(2024);
       expect(date?.getMonth()).toBe(0);
@@ -74,8 +74,8 @@ describe('coreUtils', () => {
     });
 
     it('should return null for invalid date strings', () => {
-      expect(parseDate('invalid-date')).toBeNull();
-      expect(parseDate('')).toBeNull();
+      expect(parseLCRDate('invalid-date')).toBeNull();
+      expect(parseLCRDate('')).toBeNull();
     });
   });
 
@@ -208,7 +208,7 @@ describe('coreUtils', () => {
     });
   });
 
-  describe('parseDate with date-only ISO strings', () => {
+  describe('parseLCRDate with date-only ISO strings', () => {
     it('reads YYYY-MM-DD as a local date, matching LCR dates on the same day', () => {
       // A US timezone shows the bug: UTC midnight is the previous evening locally
       // Restore only after the checks: Node applies TZ changes at once, so reading the date back
@@ -216,8 +216,8 @@ describe('coreUtils', () => {
       const originalTz = process.env.TZ;
       process.env.TZ = 'America/Denver';
       try {
-        const fromInput = parseDate('2026-11-01');
-        const fromLcr = parseDate('1 Nov 2026');
+        const fromInput = parseLCRDate('2026-11-01');
+        const fromLcr = parseLCRDate('1 Nov 2026');
         expect(fromInput?.getFullYear()).toBe(2026);
         expect(fromInput?.getMonth()).toBe(10);
         expect(fromInput?.getDate()).toBe(1);

@@ -1,10 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import {
-  clearElement,
-  createStyledButton,
-  createStyledElement,
-  setHtml,
-} from '@/utils/ui/htmlUtils';
+import { createStyledButton, createStyledElement, setHtml } from '@/utils/ui/htmlUtils';
 
 describe('htmlUtils', () => {
   describe('setHtml', () => {
@@ -39,15 +34,6 @@ describe('htmlUtils', () => {
       const select = document.createElement('select');
       setHtml(select, '<option value="a">A</option><option value="b">B</option>');
       expect(select.options.length).toBe(2);
-    });
-  });
-
-  describe('clearElement', () => {
-    it('empties the target', () => {
-      const div = document.createElement('div');
-      div.append('x', document.createElement('b'));
-      clearElement(div);
-      expect(div.childNodes.length).toBe(0);
     });
   });
 

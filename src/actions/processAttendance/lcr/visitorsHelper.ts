@@ -7,15 +7,6 @@ import { ensureMonthSelected, getMonthNotFoundMessage, switchAttendanceTab } fro
    ========================================================================== */
 
 /**
- * Switches the active tab on the LCR attendance page to "Visitors".
- *
- * @returns True if Visitors tab was activated.
- */
-export async function switchToVisitorsTab(): Promise<boolean> {
-  return switchAttendanceTab(Dom.VISITORS_TAB);
-}
-
-/**
  * Applies tailored visitor counts to LCR input fields and triggers save.
  * Matches exact DOM structure discovered in domAnonymizerOutput.html.
  *
@@ -32,7 +23,7 @@ export async function processClassVisitorCounts(
   logs?: Types.AttendanceLogEntry[]
 ): Promise<Types.ProcessVisitorCountsResult> {
   // Step 1: Switch to Visitors tab
-  await switchToVisitorsTab();
+  await switchAttendanceTab(Dom.VISITORS_TAB);
   if (logs) {
     Utils.pushAttendanceLog(logs, {
       date: targetDate,

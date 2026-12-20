@@ -108,17 +108,3 @@ export function requestTables(
     });
   });
 }
-
-/** Displays modal dialog allowing user to choose a single table from list. */
-export function showTableSelectionModal(
-  tables: Types.TableInfo[]
-): Promise<Types.TableInfo | null> {
-  return requestTables(tables, false);
-}
-
-/** Displays modal dialog allowing user to choose multiple tables from list. */
-export function showMultiTableSelectionModal(
-  tables: Types.TableInfo[]
-): Promise<Types.TableInfo[] | null> {
-  return requestTables(tables, true);
-}

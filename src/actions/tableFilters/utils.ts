@@ -3,7 +3,7 @@
  */
 
 export * from '@/utils';
-import { parseDate, parseMonthDay } from '@/utils/coreUtils';
+import { parseLCRDate, parseMonthDay } from '@/utils/coreUtils';
 // prettier-ignore
 import { getAttendanceColumnOptions, getCellValue, getColumnCells, getRelevantHeaderCells,
   isAttendanceColumn } from '@/utils/table/tableUtils';
@@ -119,7 +119,7 @@ export function inferColumnFilterType(
       const allNumbers = nonEmpties.every((v) => !isNaN(Number(v.replace(Regex.COMMA_GLOBAL, ''))));
       if (allNumbers) return 'number';
 
-      const allDates = nonEmpties.every((v) => parseDate(v) !== null);
+      const allDates = nonEmpties.every((v) => parseLCRDate(v) !== null);
       if (allDates) return 'date';
     }
   }

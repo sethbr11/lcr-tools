@@ -1,4 +1,4 @@
-import { isAttendanceCellAttended, parseDate, parseMonthDay } from './utils';
+import { isAttendanceCellAttended, parseLCRDate, parseMonthDay } from './utils';
 import { Constants, Regex, Types } from './types';
 
 /* ==========================================================================
@@ -80,14 +80,14 @@ export function evaluateRuleMatch(
   }
 
   if (rule.type === 'date') {
-    const cellDate = parseDate(cellValue);
+    const cellDate = parseLCRDate(cellValue);
     if (!cellDate) return false;
     if (rule.fromDate) {
-      const from = parseDate(rule.fromDate);
+      const from = parseLCRDate(rule.fromDate);
       if (from && cellDate < from) return false;
     }
     if (rule.toDate) {
-      const to = parseDate(rule.toDate);
+      const to = parseLCRDate(rule.toDate);
       if (to) {
         to.setHours(23, 59, 59, 999);
         if (cellDate > to) return false;

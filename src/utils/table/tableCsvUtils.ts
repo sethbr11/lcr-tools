@@ -43,9 +43,6 @@ export function tableToCSV(
   return { csvContent, filename };
 }
 
-/** Alias for tableToCSV to support alternate naming. */
-export const processTable = tableToCSV;
-
 /* ==========================================================================
    HELPER FUNCTIONS
    ========================================================================== */

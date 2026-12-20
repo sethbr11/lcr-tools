@@ -5,7 +5,7 @@
 import { browser } from 'wxt/browser';
 import { Constants } from '@/types';
 import { isUrlMatching } from './navigationUtils';
-import { readLocalValue, writeLocalValue } from './security/storageUtils';
+import { readLocalValue } from './security/storageUtils';
 import { Types } from './types';
 
 /* ==========================================================================
@@ -25,17 +25,6 @@ export async function getPassiveActionEnabled(
 ): Promise<boolean> {
   const value = await readLocalValue(storageKey);
   return typeof value === 'boolean' ? value : defaultEnabled;
-}
-
-/**
- * Persists the enabled status of a passive action to extension storage.
- *
- * @param storageKey - The storage key associated with the passive action.
- * @param enabled - The new enabled boolean state to save.
- * @returns Promise resolving once persisted.
- */
-export async function setPassiveActionEnabled(storageKey: string, enabled: boolean): Promise<void> {
-  await writeLocalValue(storageKey, enabled);
 }
 
 /**
