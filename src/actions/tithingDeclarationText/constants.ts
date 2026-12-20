@@ -14,6 +14,8 @@ export const Constants = {
   TITHING_SETTINGS_KEY: 'lcr_tithing_text_settings',
   /** Local storage key holding hashed marks of households already texted. */
   TITHING_LOG_KEY: 'lcr_tithing_text_log',
+  /** Lock name that serializes texted-mark updates across tabs. */
+  TITHING_LOG_LOCK: 'lcr-tools-tithing-texts',
   /** Default message template; a line containing {schedulingLink} is dropped when no link is set. */
   TITHING_DEFAULT_TEMPLATE:
     'Hi {greeting}! Tithing declaration is underway, and the bishop would love to meet with you before the end of the year. Let me know a time that works for you.\nYou can also pick a time here: {schedulingLink}',

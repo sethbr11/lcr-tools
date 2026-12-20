@@ -116,8 +116,8 @@ async function handleSave(
   options: Types.EditorOptions,
   fields: Types.EditorFields
 ): Promise<boolean> {
-  const { draft, error } = validateCampaignDraft(readDraft(fields));
-  if (error) return showError(fields, error, fieldForError(fields, error));
+  const { draft, error, field } = validateCampaignDraft(readDraft(fields));
+  if (error) return showError(fields, error, field ? fields[field] : null);
   const method = normalizeTextingMethod(fields.method.value);
   const store = options.campaign
     ? await updateCampaign(options.campaign.id, draft, method)
@@ -153,17 +153,6 @@ function showError(
   fields.error.textContent = message;
   control?.focus();
   return true;
-}
-
-/** Returns the field a validation error is about. */
-function fieldForError(
-  fields: Types.EditorFields,
-  error: string
-): HTMLInputElement | HTMLTextAreaElement | null {
-  if (error === Constants.CAMPAIGN_NAME_REQUIRED) return fields.name;
-  if (error === Constants.CAMPAIGN_MESSAGE_REQUIRED) return fields.message;
-  if (error === Constants.CAMPAIGN_LINK_INVALID) return fields.link;
-  return null;
 }
 
 /** Returns the texting method help: the Windows setup note is left out on a Mac. */

@@ -39,7 +39,7 @@ export function measureTable(
 /**
  * Tells whether the table looks mid-redraw compared with the last render on this page: no
  * readable rows, a header and rows that gained or lost different numbers of cells, or every
- * phone number gone at once.
+ * phone number gone at once. A last render without phone numbers has nothing worth keeping.
  *
  * @param previous - Shape at the last render, or null.
  * @param current - Shape now.
@@ -49,7 +49,7 @@ export function isTableMidRedraw(
   previous: Types.TableShape | null,
   current: Types.TableShape
 ): boolean {
-  if (!previous || previous.href !== current.href) return false;
+  if (!previous || previous.href !== current.href || previous.phoneRows === 0) return false;
   if (current.bodyCells === 0) return true;
   const headerChange = current.headerCells - previous.headerCells;
   const rowChange = current.bodyCells - previous.bodyCells;
@@ -96,7 +96,7 @@ export function holdTextColumn(
  * Ends any wait and remembers the table's shape for the next refresh.
  *
  * @param state - Session state.
- * @param shape - Shape of the table just rendered, or null when the Text column is not shown.
+ * @param shape - Shape of the table last rendered, or null to forget it.
  */
 export function settleTableShape(state: Types.SessionState, shape: Types.TableShape | null): void {
   if (state.holdTimer !== null) window.clearTimeout(state.holdTimer);

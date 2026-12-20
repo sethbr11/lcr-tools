@@ -187,8 +187,9 @@ export function firstToken(value: string | null | undefined): string {
  */
 export function fuzzyNameMatch(name1: string, name2: string): boolean {
   if (!name1 || !name2) return false;
-  const clean1 = toNameKey(name1);
-  const clean2 = toNameKey(name2);
+  // Decomposing first drops accents, so "José" and "Jose" compare equal
+  const clean1 = toNameKey(name1.normalize(Constants.NAME_COMPARE_UNICODE_FORM));
+  const clean2 = toNameKey(name2.normalize(Constants.NAME_COMPARE_UNICODE_FORM));
 
   if (clean1 === clean2) return true;
   if (clean1.includes(clean2) || clean2.includes(clean1)) return true;

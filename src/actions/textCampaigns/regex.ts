@@ -20,8 +20,8 @@ export const Regex = {
   CAMPAIGN_PHONE_HEADER: /phone/i,
   /** Context: Header label of the gender column. */
   CAMPAIGN_GENDER_HEADER: /^(?:gender|sex)$/i,
-  /** Context: First phone-number-like run of characters in a cell. */
-  CAMPAIGN_PHONE_TEXT: /\+?\d[\d\s().-]{5,}\d/,
+  /** Context: First phone-number-like run of characters in a cell, with any opening parenthesis. */
+  CAMPAIGN_PHONE_TEXT: /\+?\(?\d[\d\s().-]{5,}\d/,
   /** Context: Every character that is not a digit. */
   CAMPAIGN_NON_DIGITS: /\D/g,
   /** Context: US country code at the start of an 11-digit number. */

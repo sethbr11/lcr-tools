@@ -23,6 +23,9 @@ import {
 } from '../helpers/textingFixtures';
 import { settle, waitForAssertion, waitForElement } from '../helpers/waitFor';
 
+/** Long enough for the page observer and debounced refresh to run again. */
+const REFRESH_SETTLE_MS = 500;
+
 /** Second synthetic campaign. */
 const OTHER = makeCampaign({ id: 'cccc3333', salt: 'dddd4444', name: 'Ward social' });
 
@@ -107,6 +110,24 @@ describe('runTextCampaigns', () => {
     expect(saved).not.toMatch(/5555550101|Smith|John/);
   });
 
+  it('does not text a row that LCR reused for someone else before the column caught up', async () => {
+    seedCampaigns(storage, [makeCampaign()], 'aaaa1111');
+    mountMemberTable(DIRECTORY_PATH, SAMPLE_MEMBERS, DIRECTORY_HEADERS);
+    stop = runTextCampaigns();
+    await waitForState(0, 'text');
+    const button = rowButton(0);
+    const cells = document.querySelector<HTMLTableRowElement>('tbody tr')?.cells;
+    if (!cells) throw new Error('No row');
+    cells[0].textContent = 'Example, Pat';
+    cells[3].textContent = '555-555-0109';
+
+    button.click();
+
+    expect(sms.openedLinks).toEqual([]);
+    await waitForAssertion(() => expect(rowButton(0)).not.toBe(button));
+    expect(storage.store[Constants.CAMPAIGN_MARKS_KEY]).toBeUndefined();
+  });
+
   it('shows an error and leaves the row unmarked when the mark cannot be saved', async () => {
     seedCampaigns(storage, [makeCampaign()], 'aaaa1111');
     mountMemberTable(DIRECTORY_PATH, SAMPLE_MEMBERS, DIRECTORY_HEADERS);
@@ -124,6 +145,53 @@ describe('runTextCampaigns', () => {
     );
     expect(textCell(0)?.getAttribute(Dom.TEXTING_STATE_ATTR)).toBe('text');
     expect(storage.store[Constants.CAMPAIGN_MARKS_KEY]).toBeUndefined();
+  });
+
+  it('keeps focus on the row after Text redraws its cell', async () => {
+    seedCampaigns(storage, [makeCampaign()], 'aaaa1111');
+    mountMemberTable(DIRECTORY_PATH, SAMPLE_MEMBERS, DIRECTORY_HEADERS);
+    stop = runTextCampaigns();
+    await waitForState(0, 'text');
+    rowButton(0).focus();
+
+    rowButton(0).click();
+
+    await waitForState(0, Dom.TEXTING_TEXTED_STATE);
+    expect(document.activeElement).toBe(rowButton(0));
+  });
+
+  it('enables × again when removing a mark cannot be saved', async () => {
+    seedCampaigns(storage, [makeCampaign()], 'aaaa1111');
+    mountMemberTable(DIRECTORY_PATH, SAMPLE_MEMBERS, DIRECTORY_HEADERS);
+    stop = runTextCampaigns();
+    await waitForState(2, 'text');
+    rowButton(2).click();
+    await waitForState(2, Dom.TEXTING_TEXTED_STATE);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(browser.storage.local, 'set').mockRejectedValueOnce(new Error('quota'));
+    const unmark = () => textCell(2)?.querySelectorAll('button')[1];
+
+    unmark()?.click();
+
+    await waitForAssertion(() =>
+      expect(document.querySelector(`.${Dom.TOAST_ITEM}-error`)).toBeTruthy()
+    );
+    await waitForAssertion(() => expect(unmark()?.disabled).toBe(false));
+    expect(textCell(2)?.getAttribute(Dom.TEXTING_STATE_ATTR)).toBe(Dom.TEXTING_TEXTED_STATE);
+  });
+
+  it('turns the Text column off instead of retrying when rows cannot be hashed', async () => {
+    seedCampaigns(storage, [makeCampaign()], 'aaaa1111');
+    mountMemberTable(DIRECTORY_PATH, SAMPLE_MEMBERS, DIRECTORY_HEADERS);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const digest = vi.spyOn(crypto.subtle, 'digest').mockRejectedValue(new Error('unsupported'));
+    stop = runTextCampaigns();
+
+    await waitForAssertion(() => expect(panelStatus()).toBe(Constants.CAMPAIGN_STATUS_UNSUPPORTED));
+    const calls = digest.mock.calls.length;
+    await settle(REFRESH_SETTLE_MS);
+    expect(digest.mock.calls.length).toBe(calls);
+    expect(textCell(0)).toBeFalsy();
   });
 
   it('removes a texted mark with ×', async () => {

@@ -1,7 +1,7 @@
 /**
  * The campaign panel: a small dock fixed to the corner of the page, outside LCR's React tree.
- * It holds the campaign picker, New, Edit, Reset marks, and Delete, and a status line with the page's
- * texted count or what the user needs to do next.
+ * It holds the campaign picker, New, Edit, Reset marks, Delete, and a status line with the
+ * page's texted count or what the user needs to do next.
  */
 
 import { Constants, Dom, Types } from './types';
@@ -219,6 +219,8 @@ function describeStatus(view: Types.PanelView): string {
       return Constants.CAMPAIGN_STATUS_MISSING_PHONE;
     case 'phoneHidden':
       return Constants.CAMPAIGN_STATUS_PHONE_HIDDEN;
+    case 'unsupported':
+      return Constants.CAMPAIGN_STATUS_UNSUPPORTED;
     case 'ready': {
       const { texted, total, missing } = view.counts;
       const count = replaceTemplate(Constants.CAMPAIGN_STATUS_COUNT, { texted, total });

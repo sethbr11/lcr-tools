@@ -90,6 +90,32 @@ describe('passive action runners', () => {
     stop = () => {};
   });
 
+  it('stops a tool leaving the page before starting the next one', async () => {
+    vi.useFakeTimers();
+    try {
+      const order: string[] = [];
+      const runCampaigns = vi.fn(() => () => order.push('stop campaigns'));
+      runTithing.mockImplementation(() => {
+        order.push('start tithing');
+        return cleanup;
+      });
+      storage.store[Constants.PASSIVE_TEXT_CAMPAIGNS_KEY] = true;
+      storage.store[Constants.PASSIVE_TITHING_TEXT_KEY] = true;
+      href = 'https://lcr.churchofjesuschrist.org/mlt/records/member-list';
+      stop = startPassiveActionRunners(
+        { tithingDeclarationText: runTithing, textCampaigns: runCampaigns },
+        ACTION_REGISTRY
+      );
+      await vi.advanceTimersByTimeAsync(10);
+
+      href = TITHING_URL;
+      await vi.advanceTimersByTimeAsync(Constants.PASSIVE_URL_POLL_MS + 10);
+      expect(order).toEqual(['stop campaigns', 'start tithing']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('keeps Text Campaigns running while navigating between member lists', async () => {
     vi.useFakeTimers();
     try {

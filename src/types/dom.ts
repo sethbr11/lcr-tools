@@ -298,4 +298,11 @@ export const Dom = {
   TITHING_TEXT_SAVE_ID: 'tithing-text-save',
   /** Clear texted marks button. */
   TITHING_TEXT_CLEAR_ID: 'tithing-text-clear',
+  /** Inline styles that keep the clipboard fallback textarea off screen. */
+  CLIPBOARD_TEXTAREA_STYLE: {
+    position: 'fixed',
+    top: '-1000px',
+    left: '-1000px',
+    opacity: '0',
+  },
 } as const;

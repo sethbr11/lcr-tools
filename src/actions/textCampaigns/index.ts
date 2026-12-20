@@ -10,7 +10,6 @@ import { buildPanelHandlers } from './panelActionsHelper';
 import { refreshSession, scheduleRefresh } from './renderHelper';
 import { createSessionState, teardownSession } from './sessionHelper';
 import { Types } from './types';
-import { observePageMutations } from './utils';
 
 /* ==========================================================================
    EXPORTED FUNCTIONS
@@ -27,21 +26,15 @@ export function runTextCampaigns(): Types.CleanupFn {
   // Step 1: Fresh state for this page
   const state = createSessionState();
 
-  // Step 2: Campaign panel (picker, New, Edit, Reset marks, and the page's texted count)
+  // Step 2: Campaign panel (picker, New, Edit, Reset marks, Delete, and the texted count)
   mountCampaignPanel(buildPanelHandlers(state));
 
   // Step 3: Re-render after React re-renders and campaign or texted-mark changes in any tab
-  const refresh = (): void => scheduleRefresh(state);
-  const stopObserving = observePageMutations(refresh);
-  const unbindListeners = bindSessionListeners(state, refresh);
+  state.stopListening = bindSessionListeners(state, () => scheduleRefresh(state));
 
   // Step 4: Load campaigns, verify the member table, and render
   refreshSession(state);
 
   // Step 5: Teardown when the action is turned off or the page changes
-  return () => {
-    stopObserving();
-    unbindListeners();
-    teardownSession(state);
-  };
+  return () => teardownSession(state);
 }

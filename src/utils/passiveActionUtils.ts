@@ -112,20 +112,24 @@ export function startPassiveActionRunners(
   let queue: Promise<void> = Promise.resolve();
 
   const reconcileOnce = async (): Promise<void> => {
-    for (const action of passive) {
-      const enabled = await getPassiveActionEnabled(
-        action.storageKey,
-        action.defaultEnabled ?? false
-      );
-      const shouldRun =
-        !stopped && enabled && isUrlMatching(window.location.href, action.urlPatterns);
+    const wanted = await Promise.all(
+      passive.map(
+        async (action) =>
+          (await getPassiveActionEnabled(action.storageKey, action.defaultEnabled ?? false)) &&
+          !stopped &&
+          isUrlMatching(window.location.href, action.urlPatterns)
+      )
+    );
+    // Stop first, so an action leaving the page never removes what a starting one just added
+    passive.forEach((action, index) => {
       const cleanup = running.get(action.id);
-      if (shouldRun && !cleanup) running.set(action.id, runners[action.id]());
-      if (!shouldRun && cleanup) {
-        cleanup();
-        running.delete(action.id);
-      }
-    }
+      if (wanted[index] || !cleanup) return;
+      cleanup();
+      running.delete(action.id);
+    });
+    passive.forEach((action, index) => {
+      if (wanted[index] && !running.has(action.id)) running.set(action.id, runners[action.id]());
+    });
   };
   // Serialized so overlapping toggles and URL changes never start an action twice
   const reconcile = (): void => {

@@ -99,7 +99,6 @@ export function makeCampaign(overrides: Partial<Types.Campaign> = {}): Types.Cam
     message: 'Hi {greeting}! Join us Friday.\n{link}',
     greetingStyle: 'formal',
     link: '',
-    createdAt: '2026-01-05T12:00:00.000Z',
     ...overrides,
   };
 }

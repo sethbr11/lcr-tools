@@ -88,6 +88,24 @@ describe('runTithingDeclarationText', () => {
     expect(JSON.stringify(log)).not.toContain('member-uuid');
   });
 
+  it('does not text a household that was declared since its button was drawn', async () => {
+    page.storage.store[Constants.TITHING_SETTINGS_KEY] = { textingMethod: 'sms' };
+    mountDeclarationTable(ROWS);
+    addNextData(99999, 12345);
+    stop = runTithingDeclarationText();
+    const button = await waitForElement<HTMLButtonElement>(`td[${Dom.TEXTING_COLUMN_ATTR}] button`);
+    const radio = document.querySelector<HTMLInputElement>(
+      `tbody tr ${Dom.TITHING_RADIO_SELECTOR}`
+    );
+    if (!radio) throw new Error('No radio');
+    radio.checked = true;
+
+    button.click();
+
+    expect(page.openedLinks).toHaveLength(0);
+    expect(page.storage.store[Constants.TITHING_LOG_KEY]).toBeUndefined();
+  });
+
   it('removes a texted mark with the × button without texting again', async () => {
     page.storage.store[Constants.TITHING_SETTINGS_KEY] = { textingMethod: 'sms' };
     mountDeclarationTable(ROWS);

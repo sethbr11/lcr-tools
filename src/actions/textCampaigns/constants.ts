@@ -25,6 +25,8 @@ export const Constants = {
   CAMPAIGN_SAVE_FAILED_LOG: 'Could not save campaigns to extension storage.',
   /** Diagnostic logged when texted marks could not be read or saved. */
   CAMPAIGN_MARKS_SAVE_FAILED_LOG: 'Texted marks could not be read or saved; nothing was changed.',
+  /** Diagnostic logged when the browser could not hash rows, so the Text column stays off. */
+  CAMPAIGN_HASH_FAILED_LOG: 'Rows could not be hashed; the Text column is off on this page.',
   /** Web Lock name that serializes updates to the campaign and marks storage keys. */
   CAMPAIGN_STORAGE_LOCK: 'lcr-tools-text-campaigns',
   /** Number of random bytes in a campaign ID. */
@@ -35,6 +37,12 @@ export const Constants = {
   CAMPAIGN_KEY_SEPARATOR: '|',
   /** Fewest digits a phone number must have to be texted. */
   CAMPAIGN_MIN_PHONE_DIGITS: 7,
+  /** Counts shown before any rows are read. */
+  CAMPAIGN_EMPTY_COUNTS: { texted: 0, total: 0, missing: 0 },
+  /** Format of the day stored with each texted mark (no time of day is kept). */
+  CAMPAIGN_MARK_DATE_FORMAT: 'YYYY-MM-DD',
+  /** Most digits a phone number can have (E.164); more means two numbers ran together. */
+  CAMPAIGN_MAX_PHONE_DIGITS: 15,
   /** Longest campaign name kept, in characters. */
   CAMPAIGN_NAME_MAX_LENGTH: 60,
   /** Placeholders whose line is left out of the message when their value is empty. */
@@ -82,14 +90,15 @@ export const Constants = {
   CAMPAIGN_STATUS_CHOOSE: 'Choose a campaign to add the Text column.',
   /** Panel status while the page's member list loads. */
   CAMPAIGN_STATUS_WAITING: 'Waiting for the member list to load…',
+  /** Panel status when this browser could not hash rows to check texted marks. */
+  CAMPAIGN_STATUS_UNSUPPORTED:
+    'This browser could not check who was texted, so the Text column is off. Reload to try again.',
   /** Panel status on a custom report without a phone field. */
   CAMPAIGN_STATUS_MISSING_PHONE:
     'This report has no phone field. Edit the report, add Individual Phone (or Household Phone), save it, and open the report again.',
   /** Panel status when the Member Directory's Phone Number column is hidden. */
   CAMPAIGN_STATUS_PHONE_HIDDEN:
     'No Phone Number column. Check Phone Number under Show to add the Text column.',
-  /** Hint added under LCR's Phone Number checkbox while a campaign is selected. */
-  CAMPAIGN_PHONE_HINT: 'Needed for the Text column (Text Campaigns).',
   /** Warning shown when Phone Number is unchecked while a campaign is selected. */
   CAMPAIGN_PHONE_HIDDEN_WARNING:
     'Hiding Phone Number turns off the Text column. Check it again under Show to keep texting.',

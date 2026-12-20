@@ -7,14 +7,13 @@
 import { Constants, Regex, Types } from './types';
 import {
   firstToken,
+  formatDate,
   isPlainRecord,
   logDiagnostic,
   readLocalValue,
-  readLocalValueOrThrow,
   sha256Hex,
   toNameKey,
-  withStorageLock,
-  writeLocalValue,
+  updateLocalValue,
 } from './utils';
 
 /* ==========================================================================
@@ -107,8 +106,8 @@ export async function loadCampaignMarks(campaignId: string): Promise<Types.Phone
 }
 
 /**
- * Records that a person was texted. Runs under the campaign storage lock and re-reads storage
- * first, so marks saved by other clicks or tabs are kept.
+ * Records the day a person was texted (only the local date is kept). Runs under the campaign
+ * storage lock and re-reads storage first, so marks saved by other clicks or tabs are kept.
  *
  * @param campaignId - Campaign ID.
  * @param keys - The person's hashed keys.
@@ -120,7 +119,7 @@ export async function recordCampaignMark(
   keys: Types.MarkKeys,
   now: Date = new Date()
 ): Promise<Types.PhoneMarks | null> {
-  const stamp = now.toISOString();
+  const stamp = formatDate(now, Constants.CAMPAIGN_MARK_DATE_FORMAT) ?? '';
   return updateCampaignMarks(campaignId, (marks) => ({
     ...marks,
     [keys.phoneHash]: { ...marks[keys.phoneHash], [keys.personHash]: stamp },
@@ -192,24 +191,19 @@ async function updateCampaignMarks(
   return saved ? (saved[campaignId] ?? {}) : null;
 }
 
-/**
- * Reads every campaign's marks under the storage lock, applies a change, and saves. A failed
- * read stops before writing, so saved marks are never replaced by an empty set.
- */
+/** Applies a change to every campaign's marks under the lock; a failed read never writes. */
 async function rewriteAllMarks(
-  change: Types.CampaignMarksChange
+  change: Types.StoredValueChange<Types.CampaignMarks>
 ): Promise<Types.CampaignMarks | null> {
-  return withStorageLock(Constants.CAMPAIGN_STORAGE_LOCK, async () => {
-    try {
-      const all = normalizeCampaignMarks(await readLocalValueOrThrow(Constants.CAMPAIGN_MARKS_KEY));
-      const updated = change(all);
-      if (await writeLocalValue(Constants.CAMPAIGN_MARKS_KEY, updated)) return updated;
-    } catch {
-      // Reported below; the stored marks are left as they were.
-    }
+  const marks = await updateLocalValue(
+    Constants.CAMPAIGN_STORAGE_LOCK,
+    Constants.CAMPAIGN_MARKS_KEY,
+    normalizeCampaignMarks,
+    change
+  );
+  if (!marks)
     logDiagnostic(Constants.CAMPAIGN_LOG_PREFIX, Constants.CAMPAIGN_MARKS_SAVE_FAILED_LOG);
-    return null;
-  });
+  return marks;
 }
 
 /** Keeps only well-formed marks: campaign ID to phone hash to person hash to time. */

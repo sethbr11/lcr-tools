@@ -249,6 +249,12 @@ export const Constants = {
   PASSIVE_TEXT_CAMPAIGNS_KEY: 'lcr_passive_text_campaigns',
   /** Error raised when extension local storage is unavailable. */
   STORAGE_UNAVAILABLE_ERROR: 'Extension storage is unavailable.',
+  /** Longest wait in milliseconds for another tab's storage update before giving up a save. */
+  STORAGE_LOCK_TIMEOUT_MS: 5000,
+  /** Unicode form names are decomposed to before fuzzy matching, so accents are ignored. */
+  NAME_COMPARE_UNICODE_FORM: 'NFD',
+  /** Separator between the parts of a Text cell's signature. */
+  TEXTING_SIGNATURE_SEPARATOR: '|',
   /** Interval in milliseconds for detecting client-side URL changes on single-page LCR apps. */
   PASSIVE_URL_POLL_MS: 750,
   /** Runtime message type asking the background script for a unit's Church Directory contacts. */

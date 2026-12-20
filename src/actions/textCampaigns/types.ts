@@ -59,8 +59,6 @@ export namespace Types {
     id: string;
     /** Random hex salt mixed into this campaign's mark hashes. */
     salt: string;
-    /** ISO time the campaign was created. */
-    createdAt: string;
   }
 
   /** Everything saved under the campaigns storage key (user-written settings only). */
@@ -81,7 +79,12 @@ export namespace Types {
     draft: CampaignDraft;
     /** Message for the first problem found, or an empty string when the draft is valid. */
     error: string;
+    /** Editor field the problem is in, or null when the draft is valid. */
+    field: DraftField | null;
   }
+
+  /** Editor fields that validation can flag. */
+  export type DraftField = 'name' | 'message' | 'link';
 
   /** Texted times keyed by hashed person key. */
   export type PersonMarks = Record<string, string>;
@@ -98,8 +101,8 @@ export namespace Types {
     /** The select itself. */
     select: HTMLSelectElement;
   }
-  /** Change applied to every campaign's stored marks before they are saved. */
-  export type CampaignMarksChange = (marks: CampaignMarks) => CampaignMarks;
+  /** Returns an updated copy of a stored value (campaigns or marks). */
+  export type StoredValueChange<T> = UtilTypes.StoredValueChange<T>;
 
   /** Hashed keys a row's texted mark is stored under. */
   export interface MarkKeys {
@@ -191,7 +194,17 @@ export namespace Types {
 
   /** What the panel's status line describes. */
   export type PanelStatus =
-    'loading' | 'noCampaigns' | 'choose' | 'waiting' | 'missingPhone' | 'phoneHidden' | 'ready';
+    | 'loading'
+    | 'noCampaigns'
+    | 'choose'
+    | 'waiting'
+    | 'missingPhone'
+    | 'phoneHidden'
+    | 'unsupported'
+    | 'ready';
+
+  /** Why the Text column is not shown: what the table search found, or that hashing failed. */
+  export type HiddenColumnReason = LookupStatus | 'unsupported';
 
   /** Everything the panel shows. */
   export interface PanelView {
@@ -300,6 +313,12 @@ export namespace Types {
     holdSince: number | null;
     /** Timer that re-checks the table once the redraw wait is over, or null. */
     holdTimer: number | null;
+    /** Campaign whose marks are in marks, or null while they load. */
+    marksCampaignId: string | null;
+    /** True once hashing failed; the Text column then stays off instead of retrying. */
+    hashFailed: boolean;
+    /** Removes the page observer and listeners, or null once they are removed. */
+    stopListening: CleanupFn | null;
   }
 
   /** Outcome of asking to delete a campaign. */

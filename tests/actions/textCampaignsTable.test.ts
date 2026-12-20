@@ -96,7 +96,7 @@ describe('scanMemberRows', () => {
       phoneDial: '5555550101',
       phoneKey: '5555550101',
     });
-    expect(rows[2].info.phoneKey).toBe('5555550102');
+    expect(rows[2].info).toMatchObject({ phoneDisplay: '(555) 555-0102', phoneKey: '5555550102' });
     expect(rows[3].info).toMatchObject({ phoneDisplay: '', phoneKey: '' });
   });
 
@@ -124,6 +124,15 @@ describe('scanMemberRows', () => {
     mountMemberTable(
       DIRECTORY_PATH,
       [{ name: 'Doe, Jane', phone: 'ext 12345' }],
+      DIRECTORY_HEADERS
+    );
+    expect(scanMemberRows(readyContract('directory')).rows[0].info.phoneKey).toBe('');
+  });
+
+  it('does not run two numbers in one cell together into one', () => {
+    mountMemberTable(
+      DIRECTORY_PATH,
+      [{ name: 'Doe, Jane', phone: '555-555-0101 555-555-0102' }],
       DIRECTORY_HEADERS
     );
     expect(scanMemberRows(readyContract('directory')).rows[0].info.phoneKey).toBe('');

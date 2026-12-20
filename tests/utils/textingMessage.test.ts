@@ -5,6 +5,7 @@ import {
   buildSmsUrl,
   copyToClipboard,
   deliverText,
+  formatTextedDate,
   normalizeGreetingStyle,
   normalizeTextingMethod,
   removeCopyPopover,
@@ -58,6 +59,13 @@ describe('sms links', () => {
     expect(resolveTextingMethod('auto', 'Windows')).toBe('copy');
     expect(resolveTextingMethod('sms', 'Windows')).toBe('sms');
     expect(resolveTextingMethod('copy', 'macOS')).toBe('copy');
+  });
+
+  it('formats a stored day as that same local day', () => {
+    expect(formatTextedDate('2026-12-03')).toBe(
+      new Date(2026, 11, 3).toLocaleDateString(undefined, Constants.TEXTING_TEXTED_DATE_OPTIONS)
+    );
+    expect(formatTextedDate('not a date')).toBe('');
   });
 
   it('reduces a displayed number to a dialable one', () => {

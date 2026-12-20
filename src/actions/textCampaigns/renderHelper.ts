@@ -6,15 +6,20 @@
 import { lookupMark, recordCampaignMark, removeCampaignMark } from './campaignMarksHelper';
 import { buildCampaignMessage } from './campaignMessageHelper';
 import { updateCampaignPanel } from './campaignPanelHelper';
-import { findMemberTable, getPageKind, scanMemberRows } from './pageContractHelper';
-import { syncPhoneToggleHint } from './phoneToggleHelper';
+import { findMemberTable, getPageKind, rowStillShows, scanMemberRows } from './pageContractHelper';
 import {
   holdTextColumn,
   isTableMidRedraw,
   measureTable,
   settleTableShape,
 } from './tableSettleHelper';
-import { disableSession, ensureStoreLoaded, getActiveCampaign, getRowKeys } from './sessionHelper';
+import {
+  disableSession,
+  ensureStoreLoaded,
+  getActiveCampaign,
+  getRowKeys,
+  useCampaignMarks,
+} from './sessionHelper';
 import { Constants, Types } from './types';
 import {
   clearLayoutSuspicion,
@@ -22,6 +27,7 @@ import {
   ensureInjectedHeaderCell,
   ensureInjectedRowCell,
   fitTextColumn,
+  forgetTextCell,
   formatTextedDate,
   removeInjectedColumn,
   renderTextCell,
@@ -30,9 +36,6 @@ import {
   showToast,
   suspectLayoutChange,
 } from './utils';
-
-/** Counts shown before any rows are read. */
-const NO_COUNTS: Types.TextedCounts = { texted: 0, total: 0, missing: 0 };
 
 /* ==========================================================================
    EXPORTED FUNCTIONS
@@ -52,13 +55,12 @@ export function refreshSession(state: Types.SessionState): void {
   ensureStoreLoaded(state, () => scheduleRefresh(state));
   const store = state.store;
   if (!store) {
-    updateCampaignPanel({ store, status: 'loading', counts: NO_COUNTS });
+    updateCampaignPanel({ store, status: 'loading', counts: Constants.CAMPAIGN_EMPTY_COUNTS });
     return;
   }
 
   // Step 2: Wait for the member table (re-run by the page observer as LCR renders it)
   const kind = getPageKind(window.location.href);
-  syncPhoneToggleHint(kind === 'directory' && getActiveCampaign(state) !== null);
   const lookup: Types.TableLookup = kind
     ? findMemberTable(kind)
     : { status: 'waiting', contract: null };
@@ -84,9 +86,10 @@ export function refreshSession(state: Types.SessionState): void {
   }
   clearLayoutSuspicion(state);
 
-  // Step 5: The Text column shows only while a campaign is selected
+  // Step 5: The Text column shows only while a campaign is selected and rows can be hashed
   const campaign = getActiveCampaign(state);
   if (!campaign) return showWithoutColumn(state, store, 'ready');
+  if (state.hashFailed) return showWithoutColumn(state, store, 'unsupported');
   const counts = renderColumn(state, campaign, lookup.contract, scan.rows);
   settleTableShape(state, shape);
   updateCampaignPanel({ store, status: 'ready', counts });
@@ -104,23 +107,27 @@ export function scheduleRefresh(state: Types.SessionState): void {
 /**
  * Builds the selected campaign's latest message, hands it to the messaging app or the copy
  * popover, and marks the member as texted. Does nothing if another campaign was selected since
- * the cell was rendered (its keys are salted per campaign).
+ * the cell was rendered (its keys are salted per campaign), or if the row no longer shows the
+ * same member; then the column is redrawn instead.
  *
  * @param state - Session state.
  * @param campaignId - Campaign selected when the cell was rendered.
- * @param info - The clicked row's facts.
+ * @param row - The clicked row.
+ * @param info - The row's facts when its cell was rendered.
  * @param keys - The row's hashed mark keys.
  * @param button - The clicked button.
  */
 export function handleTextClick(
   state: Types.SessionState,
   campaignId: string,
+  row: HTMLTableRowElement,
   info: Types.RowInfo,
   keys: Types.MarkKeys,
   button: HTMLButtonElement
 ): void {
   const campaign = getActiveCampaign(state);
   if (campaign?.id !== campaignId) return;
+  if (!rowStillShows(row, info)) return scheduleRefresh(state);
   deliverText(button, {
     phoneDial: info.phoneDial,
     phoneDisplay: info.phoneDisplay,
@@ -137,36 +144,40 @@ export function handleTextClick(
  * @param state - Session state.
  * @param campaignId - Campaign selected when the cell was rendered.
  * @param keys - The row's hashed mark keys.
+ * @param cell - The row's Text cell, redrawn if the change cannot be saved.
  */
 export function handleUnmarkClick(
   state: Types.SessionState,
   campaignId: string,
-  keys: Types.MarkKeys
+  keys: Types.MarkKeys,
+  cell: HTMLTableCellElement
 ): void {
   if (state.store?.activeId !== campaignId) return;
-  applyMarks(state, campaignId, removeCampaignMark(campaignId, keys));
+  applyMarks(state, campaignId, removeCampaignMark(campaignId, keys), cell);
 }
 
 /**
  * Uses a campaign's updated marks if that campaign is still selected, and re-renders. When the
- * marks could not be saved, shows an error and leaves the row as it was.
+ * marks could not be saved, shows an error and redraws the clicked cell as it was.
  *
  * @param state - Session state.
  * @param campaignId - Campaign the marks belong to.
  * @param update - Pending marks update, resolving to null when it was not saved.
+ * @param cell - The clicked row's Text cell, if a button in it was disabled while saving.
  */
 export function applyMarks(
   state: Types.SessionState,
   campaignId: string,
-  update: Promise<Types.PhoneMarks | null>
+  update: Promise<Types.PhoneMarks | null>,
+  cell: HTMLTableCellElement | null = null
 ): void {
   void update.then((marks) => {
     if (!marks) {
       showToast(Constants.CAMPAIGN_MARK_SAVE_FAILED, { type: 'error' });
-      return;
+      if (cell) forgetTextCell(cell);
+    } else if (state.active && state.store?.activeId === campaignId) {
+      useCampaignMarks(state, campaignId, marks);
     }
-    if (!state.active || state.store?.activeId !== campaignId) return;
-    state.marks = marks;
     scheduleRefresh(state);
   });
 }
@@ -182,21 +193,23 @@ function renderColumn(
   contract: Types.PageContract,
   rows: Types.ScannedRow[]
 ): Types.TextedCounts {
-  const counts: Types.TextedCounts = { texted: 0, total: 0, missing: 0 };
+  const counts: Types.TextedCounts = { ...Constants.CAMPAIGN_EMPTY_COUNTS };
   const keysFor = getRowKeys(state, campaign, rows, () => scheduleRefresh(state));
   ensureInjectedHeaderCell(contract);
   for (const { row, info } of rows) {
     const keys = keysFor(info);
-    const lookup = keys ? lookupMark(state.marks, keys) : null;
+    const marksReady = state.marksCampaignId === campaign.id;
+    const lookup = keys && marksReady ? lookupMark(state.marks, keys) : null;
     if (!info.phoneKey) counts.missing++;
     else counts.total++;
     if (lookup?.textedAt) counts.texted++;
-    renderTextCell(ensureInjectedRowCell(row), toCellView(campaign, info, lookup), {
+    const cell = ensureInjectedRowCell(row);
+    renderTextCell(cell, toCellView(campaign, info, lookup), {
       onText: (button) => {
-        if (keys) handleTextClick(state, campaign.id, info, keys, button);
+        if (keys) handleTextClick(state, campaign.id, row, info, keys, button);
       },
       onUnmark: () => {
-        if (keys) handleUnmarkClick(state, campaign.id, keys);
+        if (keys) handleUnmarkClick(state, campaign.id, keys, cell);
       },
     });
   }
@@ -238,20 +251,26 @@ function toCellView(
 function showWithoutColumn(
   state: Types.SessionState,
   store: Types.CampaignStore,
-  tableStatus: Types.LookupStatus
+  tableStatus: Types.HiddenColumnReason
 ): void {
   removeInjectedColumn();
-  settleTableShape(state, null);
+  // Keep the last shape: when Phone Number comes back header-first, the rows are held as loading
+  settleTableShape(state, state.settledShape);
   if (state.disabled) return;
-  updateCampaignPanel({ store, status: decidePanelStatus(store, tableStatus), counts: NO_COUNTS });
+  updateCampaignPanel({
+    store,
+    status: decidePanelStatus(store, tableStatus),
+    counts: Constants.CAMPAIGN_EMPTY_COUNTS,
+  });
 }
 
 /** Picks the most useful status: a missing or hidden phone column first, then campaign setup. */
 function decidePanelStatus(
   store: Types.CampaignStore,
-  tableStatus: Types.LookupStatus
+  tableStatus: Types.HiddenColumnReason
 ): Types.PanelStatus {
   if (tableStatus === 'missingPhone' || tableStatus === 'phoneHidden') return tableStatus;
+  if (tableStatus === 'unsupported') return tableStatus;
   if (store.campaigns.length === 0) return 'noCampaigns';
   if (!store.activeId) return 'choose';
   return 'waiting';

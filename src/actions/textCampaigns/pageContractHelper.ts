@@ -74,6 +74,22 @@ export function scanMemberRows(contract: Types.PageContract): Types.RowScan {
   return scan;
 }
 
+/**
+ * Re-reads a row just before it is texted, so a row LCR reused for someone else (while the Text
+ * column was held during a redraw) is never texted with the earlier member's details.
+ *
+ * @param row - The clicked row.
+ * @param info - Facts read when the row's Text cell was drawn.
+ * @returns True when the row still shows the same name and number.
+ */
+export function rowStillShows(row: HTMLTableRowElement, info: Types.RowInfo): boolean {
+  const kind = getPageKind(window.location.href);
+  const contract = kind && row.isConnected ? findMemberTable(kind).contract : null;
+  const cells = contract ? readDataRowCells(row, contract.minCells) : null;
+  const current = contract && cells ? readMemberRow(cells, contract) : null;
+  return current?.phoneKey === info.phoneKey && current.personKey === info.personKey;
+}
+
 /* ==========================================================================
    HELPER FUNCTIONS
    ========================================================================== */

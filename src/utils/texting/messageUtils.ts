@@ -3,6 +3,7 @@
  * Shared by Tithing Declaration Texts and Text Campaigns.
  */
 
+import { parseLCRDate } from '../coreUtils';
 import { Constants, Regex, Types } from '../types';
 
 /* ==========================================================================
@@ -59,14 +60,15 @@ export function renderMessage(
 }
 
 /**
- * Formats a texted timestamp as a short date such as "Dec 3".
+ * Formats a texted timestamp or day as a short date such as "Dec 3". A day ("2026-12-03") is read
+ * as a local date, so it never shows as the day before.
  *
- * @param iso - ISO timestamp.
+ * @param iso - ISO timestamp or YYYY-MM-DD day.
  * @returns Short local date, or an empty string for invalid input.
  */
 export function formatTextedDate(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
+  const date = parseLCRDate(iso);
+  if (!date) return '';
   return date.toLocaleDateString(undefined, Constants.TEXTING_TEXTED_DATE_OPTIONS);
 }
 

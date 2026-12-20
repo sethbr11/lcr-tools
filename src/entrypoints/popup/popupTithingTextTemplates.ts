@@ -20,12 +20,6 @@ export function buildTithingTextViewHtml(): string {
   const monthOptions = Constants.MONTH_DISPLAY_NAMES.map(
     (name, index) => `<option value="${index + 1}">${escapeHtml(name)}</option>`
   ).join('');
-  const toOptions = (options: readonly Types.SelectOption[]): string =>
-    options
-      .map(
-        ({ value, label }) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`
-      )
-      .join('');
 
   return `
     <div class="popup-header">
@@ -84,4 +78,15 @@ export function buildTithingTextViewHtml(): string {
       </div>
     </div>
   `;
+}
+
+/* ==========================================================================
+   HELPER FUNCTIONS
+   ========================================================================== */
+
+/** Builds escaped option tags for a select. */
+function toOptions(options: readonly Types.SelectOption[]): string {
+  return options
+    .map(({ value, label }) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`)
+    .join('');
 }

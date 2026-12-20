@@ -14,6 +14,9 @@ let popoverCleanup: Types.CleanupFn | null = null;
 /** Button the open popover belongs to, so focus can return to it on close. */
 let popoverAnchor: HTMLElement | null = null;
 
+/** Text cell holding the anchor, whose new button gets focus if the anchor was redrawn. */
+let popoverCell: Element | null = null;
+
 /* ==========================================================================
    EXPORTED FUNCTIONS
    ========================================================================== */
@@ -62,6 +65,7 @@ export function showCopyPopover(
   document.body.appendChild(popover);
   positionPopover(popover, anchor);
   popoverAnchor = anchor;
+  popoverCell = anchor.closest(`[${Dom.TEXTING_COLUMN_ATTR}]`);
   numberSection[1].querySelector('button')?.focus();
 
   const onKeyDown = (event: KeyboardEvent): void => {
@@ -86,8 +90,14 @@ export function removeCopyPopover(): void {
   const popover = document.getElementById(Dom.TEXTING_POPOVER_ID);
   const returnFocus = popover?.contains(document.activeElement) === true;
   popover?.remove();
-  if (returnFocus && popoverAnchor?.isConnected) popoverAnchor.focus();
+  if (returnFocus) {
+    const target = popoverAnchor?.isConnected
+      ? popoverAnchor
+      : popoverCell?.querySelector('button');
+    target?.focus();
+  }
   popoverAnchor = null;
+  popoverCell = null;
 }
 
 /* ==========================================================================

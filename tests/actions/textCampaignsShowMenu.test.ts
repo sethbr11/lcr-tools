@@ -166,27 +166,46 @@ describe('Text Campaigns with the Member Directory Show menu', () => {
     await waitForAssertion(() => expect(textCell(0)?.querySelector('button')).toBeTruthy());
   });
 
-  it('notes under Phone Number that the Text column needs it, and warns when unchecked', async () => {
+  it('shows loading, not "No number", while Phone Number comes back header first', async () => {
+    const table = mountMemberTable(DIRECTORY_PATH, SAMPLE_MEMBERS, DIRECTORY_HEADERS);
+    stop = runTextCampaigns();
+    await waitForAssertion(() => expect(textCell(0)?.querySelector('button')).toBeTruthy());
+    removeColumn(table, 'Phone Number');
+    await waitForAssertion(() =>
+      expect(panelStatus()).toBe(Constants.CAMPAIGN_STATUS_PHONE_HIDDEN)
+    );
+
+    insertColumn(table, 'Phone Number', 3, 'header');
+    await settle(REFRESH_MS);
+    const states = (): (string | null | undefined)[] =>
+      [0, 1, 2].map((index) => textCell(index)?.getAttribute(Dom.TEXTING_STATE_ATTR));
+    expect(states()).not.toContain('unavailable');
+
+    for (const [index, row] of Array.from(table.tBodies[0].rows).entries()) {
+      const cell = document.createElement('td');
+      cell.textContent = SAMPLE_MEMBERS[index].phone ?? '';
+      row.insertBefore(cell, row.cells[3]);
+    }
+    await settle(REFRESH_MS);
+    expect(states()).toEqual(['text', 'text', 'text']);
+  });
+
+  it('warns when Phone Number is unchecked, without adding anything to the Show menu', async () => {
     mountMemberTable(DIRECTORY_PATH, SAMPLE_MEMBERS, DIRECTORY_HEADERS);
     document.body.insertAdjacentHTML('afterbegin', SHOW_MENU_HTML);
+    const menuBefore = document.querySelector('fieldset')?.innerHTML;
     stop = runTextCampaigns();
     const phone = document.querySelector<HTMLInputElement>('input[value="COLUMN_PHONE"]');
 
-    await waitForAssertion(() =>
-      expect(phone?.closest('fieldset')?.textContent).toContain(Constants.CAMPAIGN_PHONE_HINT)
-    );
-    expect(document.querySelectorAll(`[${Dom.CAMPAIGN_PHONE_HINT_ATTR}]`)).toHaveLength(1);
+    await waitForAssertion(() => expect(textCell(0)?.querySelector('button')).toBeTruthy());
+    expect(document.querySelector('fieldset')?.innerHTML).toBe(menuBefore);
 
     phone?.click();
     expect(phone?.checked).toBe(false);
     expect(warningToast()).toContain(Constants.CAMPAIGN_PHONE_HIDDEN_WARNING);
-
-    stop();
-    stop = () => {};
-    expect(document.querySelectorAll(`[${Dom.CAMPAIGN_PHONE_HINT_ATTR}]`)).toHaveLength(0);
   });
 
-  it('adds no hint or warning while no campaign is selected', async () => {
+  it('shows no warning while no campaign is selected', async () => {
     seedCampaigns(storage, [makeCampaign()], null);
     mountMemberTable(DIRECTORY_PATH, SAMPLE_MEMBERS, DIRECTORY_HEADERS);
     document.body.insertAdjacentHTML('afterbegin', SHOW_MENU_HTML);
@@ -194,7 +213,6 @@ describe('Text Campaigns with the Member Directory Show menu', () => {
     await waitForAssertion(() => expect(panelStatus()).toBe(Constants.CAMPAIGN_STATUS_CHOOSE));
 
     document.querySelector<HTMLInputElement>('input[value="COLUMN_PHONE"]')?.click();
-    expect(document.querySelectorAll(`[${Dom.CAMPAIGN_PHONE_HINT_ATTR}]`)).toHaveLength(0);
     expect(warningToast()).toBe('');
   });
 });

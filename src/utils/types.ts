@@ -291,6 +291,10 @@ export namespace Types {
     /** Warnings already shown on this page. */
     warnings: Set<string>;
   }
+  /** Validates a raw stored value into its expected shape. */
+  export type StoredValueNormalizer<T> = (raw: unknown) => T;
+  /** Returns an updated copy of a stored value. */
+  export type StoredValueChange<T> = (value: T) => T;
 }
 
 export const Constants = {

@@ -7,9 +7,6 @@ import {
   isEncryptedPayload,
 } from './cryptoUtils';
 
-/** Tail of each lock's task queue, used when the Web Locks API is unavailable. */
-const localLockQueues = new Map<string, Promise<void>>();
-
 /* ==========================================================================
    EXPORTED FUNCTIONS
    ========================================================================== */
@@ -277,32 +274,6 @@ export async function readLocalValueOrThrow(key: string): Promise<unknown> {
   if (!browser?.storage?.local) throw new Error(Constants.STORAGE_UNAVAILABLE_ERROR);
   const result = await browser.storage.local.get(key);
   return result[key];
-}
-
-/**
- * Runs a read-modify-write task so no other task with the same lock name runs at the same time.
- * Uses the Web Locks API, which also serializes tabs on the same site, and falls back to a
- * queue within this page when it is unavailable.
- *
- * @param name - Lock name shared by every task that updates the same storage keys.
- * @param task - Task to run while holding the lock.
- * @returns The task's result.
- */
-export async function withStorageLock<T>(name: string, task: () => Promise<T>): Promise<T> {
-  if (typeof navigator !== 'undefined' && navigator.locks?.request) {
-    return navigator.locks.request(name, task);
-  }
-  const previous = localLockQueues.get(name) ?? Promise.resolve();
-  const run = previous.then(task, task);
-  const settled = run.then(
-    () => undefined,
-    () => undefined
-  );
-  localLockQueues.set(name, settled);
-  void settled.then(() => {
-    if (localLockQueues.get(name) === settled) localLockQueues.delete(name);
-  });
-  return run;
 }
 
 /**

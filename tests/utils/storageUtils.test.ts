@@ -13,7 +13,6 @@ import {
   writeLocalValue,
   removeLocalValue,
   readLocalValueOrThrow,
-  withStorageLock,
 } from '@/utils/security/storageUtils';
 
 describe('storageUtils', () => {
@@ -218,34 +217,6 @@ describe('storageUtils', () => {
     it('throws on a failed strict read so callers do not save over data', async () => {
       vi.spyOn(chrome.storage.local, 'get').mockRejectedValue(new Error('boom'));
       await expect(readLocalValueOrThrow('lcr_test_key')).rejects.toThrow('boom');
-    });
-
-    it('runs tasks with the same lock name one at a time, even after one fails', async () => {
-      const order: string[] = [];
-      const slow = withStorageLock('lock-a', async () => {
-        order.push('slow start');
-        await new Promise((resolve) => setTimeout(resolve, 10));
-        order.push('slow end');
-        throw new Error('task failed');
-      });
-      const next = withStorageLock('lock-a', async () => {
-        order.push('next');
-        return 2;
-      });
-      await expect(slow).rejects.toThrow('task failed');
-      expect(await next).toBe(2);
-      expect(order).toEqual(['slow start', 'slow end', 'next']);
-    });
-
-    it('uses the Web Locks API when the browser has it', async () => {
-      const request = vi.fn((_name: string, task: () => Promise<number>) => task());
-      Object.defineProperty(navigator, 'locks', { value: { request }, configurable: true });
-      try {
-        expect(await withStorageLock('lock-b', async () => 3)).toBe(3);
-        expect(request).toHaveBeenCalledWith('lock-b', expect.any(Function));
-      } finally {
-        Reflect.deleteProperty(navigator, 'locks');
-      }
     });
   });
 });

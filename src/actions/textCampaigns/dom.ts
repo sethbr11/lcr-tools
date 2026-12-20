@@ -50,18 +50,6 @@ export const Dom = {
   CAMPAIGN_MESSAGE_ROWS: 5,
   /** LCR's Show-menu checkbox that hides or shows the Phone Number column. */
   CAMPAIGN_PHONE_TOGGLE_SELECTOR: 'input[type="checkbox"][value="COLUMN_PHONE"]',
-  /** Wrapper of a Show-menu checkbox that the phone hint is added to. */
-  CAMPAIGN_TOGGLE_FIELD_SELECTOR: 'fieldset',
-  /** Attribute marking the hint added under the Phone Number checkbox. */
-  CAMPAIGN_PHONE_HINT_ATTR: 'data-lcr-tools-phone-hint',
-  /** Inline styles for the hint under the Phone Number checkbox. */
-  CAMPAIGN_PHONE_HINT_STYLE: {
-    display: 'block',
-    margin: '2px 0 0 28px',
-    color: '#6b7280',
-    fontSize: '12px',
-    fontWeight: 'normal',
-  },
   /** Inline styles for the campaign panel, kept below modal dialogs. */
   CAMPAIGN_PANEL_STYLE: {
     position: 'fixed',
@@ -145,14 +133,22 @@ export const Dom = {
   },
   /** SVG namespace used to draw the select chevron. */
   CAMPAIGN_SVG_NAMESPACE: 'http://www.w3.org/2000/svg',
-  /** View box of the select chevron icon. */
-  CAMPAIGN_CHEVRON_VIEWBOX: '0 0 12 12',
-  /** Rendered width and height of the select chevron icon, in pixels. */
-  CAMPAIGN_CHEVRON_SIZE: '12',
-  /** Path of the select chevron, drawn around the middle of its view box. */
-  CAMPAIGN_CHEVRON_PATH: 'M2.5 4.25 6 7.75l3.5-3.5',
-  /** Stroke width of the select chevron. */
-  CAMPAIGN_CHEVRON_STROKE_WIDTH: '1.5',
+  /** Attributes of the select chevron icon: 12px view box, hidden from screen readers. */
+  CAMPAIGN_CHEVRON_SVG_ATTRS: {
+    viewBox: '0 0 12 12',
+    width: '12',
+    height: '12',
+    'aria-hidden': 'true',
+  },
+  /** Attributes of the chevron's path: a rounded stroke drawn around the middle of the box. */
+  CAMPAIGN_CHEVRON_PATH_ATTRS: {
+    d: 'M2.5 4.25 6 7.75l3.5-3.5',
+    fill: 'none',
+    stroke: 'currentColor',
+    'stroke-width': '1.5',
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+  },
   /** Element ID of the panel body, controlled by the collapse button. */
   CAMPAIGN_PANEL_BODY_ID: 'lcr-tools-campaign-panel-body',
   /** Suffix added to a field's ID to name its help text. */

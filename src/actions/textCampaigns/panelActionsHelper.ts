@@ -1,6 +1,6 @@
 /**
- * What the campaign panel's controls do: select, create, edit, and reset campaigns, and collapse
- * the panel. Saved changes are applied right away (other tabs get them from storage.onChanged).
+ * What the campaign panel's controls do: select, create, edit, reset, and delete campaigns, and
+ * collapse the panel. Saved changes are applied right away (other tabs get them from storage.onChanged).
  */
 
 import { clearCampaignMarks } from './campaignMarksHelper';

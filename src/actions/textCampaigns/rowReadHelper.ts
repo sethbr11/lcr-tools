@@ -50,7 +50,13 @@ function readPhone(cells: HTMLTableCellElement[], indexes: number[]): string {
   for (const index of indexes) {
     const match = cleanCellContent(cells[index]).match(Regex.CAMPAIGN_PHONE_TEXT);
     const phone = match?.[0].trim() ?? '';
-    if (toPhoneKey(phone).length >= Constants.CAMPAIGN_MIN_PHONE_DIGITS) return phone;
+    const digits = toPhoneKey(phone).length;
+    if (
+      digits >= Constants.CAMPAIGN_MIN_PHONE_DIGITS &&
+      digits <= Constants.CAMPAIGN_MAX_PHONE_DIGITS
+    ) {
+      return phone;
+    }
   }
   return '';
 }

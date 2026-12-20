@@ -17,7 +17,7 @@ const cellSignatures = new WeakMap<HTMLTableCellElement, string>();
 
 /**
  * Renders a row's Text cell. Unchanged cells are left alone so focus and hover state survive
- * re-renders.
+ * re-renders; a rebuilt cell that had focus gives it to its new first button.
  *
  * @param cell - The row's Text cell.
  * @param view - What the cell should show.
@@ -31,6 +31,7 @@ export function renderTextCell(
   const signature = buildSignature(view);
   if (cellSignatures.get(cell) === signature) return;
   cellSignatures.set(cell, signature);
+  const hadFocus = cell.contains(document.activeElement);
   cell.replaceChildren();
   const texted = view.kind === 'text' && view.textedAt;
   cell.setAttribute(Dom.TEXTING_STATE_ATTR, texted ? Dom.TEXTING_TEXTED_STATE : view.kind);
@@ -49,6 +50,17 @@ export function renderTextCell(
   if (view.kind === 'unavailable') {
     cell.appendChild(buildMutedLabel(Constants.TEXTING_NO_NUMBER_LABEL, view.reason));
   }
+  if (hadFocus) cell.querySelector('button')?.focus();
+}
+
+/**
+ * Makes the next render rebuild a cell even if it shows the same thing, for example to re-enable
+ * a × whose save failed.
+ *
+ * @param cell - The row's Text cell.
+ */
+export function forgetTextCell(cell: HTMLTableCellElement): void {
+  cellSignatures.delete(cell);
 }
 
 /* ==========================================================================
@@ -57,9 +69,13 @@ export function renderTextCell(
 
 /** Builds the signature that decides whether a cell must be rebuilt. */
 function buildSignature(view: Types.CellView): string {
-  if (view.kind === 'unavailable') return `${view.kind}|${view.reason}`;
+  if (view.kind === 'unavailable') {
+    return [view.kind, view.reason].join(Constants.TEXTING_SIGNATURE_SEPARATOR);
+  }
   if (view.kind !== 'text') return view.kind;
-  return [view.kind, view.signature, view.title, view.textedAt, view.note].join('|');
+  return [view.kind, view.signature, view.title, view.textedAt, view.note].join(
+    Constants.TEXTING_SIGNATURE_SEPARATOR
+  );
 }
 
 /** Builds a texted row's "Texted ✓ date" button with the × that removes the mark. */

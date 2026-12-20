@@ -109,7 +109,7 @@ export function createActionLogger(
 /**
  * Writes a one-line diagnostic to the console. Callers must never pass member data.
  *
- * @param prefix - Feature prefix, such as "[LCR Tools - Text Campaigns]".
+ * @param prefix - Feature prefix, such as "LCR Tools Text Campaigns:".
  * @param message - Diagnostic text without names, numbers, or IDs.
  */
 export function logDiagnostic(prefix: string, message: string): void {

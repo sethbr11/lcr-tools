@@ -58,18 +58,15 @@ export function buildChevronSelect(
 /** Draws the chevron as a small SVG centered on the select's right side. */
 function buildChevronIcon(): SVGSVGElement {
   const svg = document.createElementNS(Dom.CAMPAIGN_SVG_NAMESPACE, 'svg');
-  svg.setAttribute('viewBox', Dom.CAMPAIGN_CHEVRON_VIEWBOX);
-  svg.setAttribute('width', Dom.CAMPAIGN_CHEVRON_SIZE);
-  svg.setAttribute('height', Dom.CAMPAIGN_CHEVRON_SIZE);
-  svg.setAttribute('aria-hidden', 'true');
+  setAttributes(svg, Dom.CAMPAIGN_CHEVRON_SVG_ATTRS);
   Object.assign(svg.style, Dom.CAMPAIGN_SELECT_CHEVRON_STYLE);
   const path = document.createElementNS(Dom.CAMPAIGN_SVG_NAMESPACE, 'path');
-  path.setAttribute('d', Dom.CAMPAIGN_CHEVRON_PATH);
-  path.setAttribute('fill', 'none');
-  path.setAttribute('stroke', 'currentColor');
-  path.setAttribute('stroke-width', Dom.CAMPAIGN_CHEVRON_STROKE_WIDTH);
-  path.setAttribute('stroke-linecap', 'round');
-  path.setAttribute('stroke-linejoin', 'round');
+  setAttributes(path, Dom.CAMPAIGN_CHEVRON_PATH_ATTRS);
   svg.appendChild(path);
   return svg;
+}
+
+/** Sets several attributes on an element. */
+function setAttributes(element: Element, attributes: Readonly<Record<string, string>>): void {
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
 }

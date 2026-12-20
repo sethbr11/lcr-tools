@@ -12,10 +12,8 @@ import {
   normalizeTextingMethod,
   randomHex,
   readLocalValue,
-  readLocalValueOrThrow,
   readText,
-  withStorageLock,
-  writeLocalValue,
+  updateLocalValue,
 } from './utils';
 
 /* ==========================================================================
@@ -75,12 +73,16 @@ export function validateCampaignDraft(draft: Types.CampaignDraft): Types.DraftVa
     greetingStyle: normalizeGreetingStyle(draft.greetingStyle),
     link: draft.link.trim(),
   };
-  if (!cleaned.name) return { draft: cleaned, error: Constants.CAMPAIGN_NAME_REQUIRED };
-  if (!cleaned.message) return { draft: cleaned, error: Constants.CAMPAIGN_MESSAGE_REQUIRED };
-  if (cleaned.link && !Regex.HTTP_URL.test(cleaned.link)) {
-    return { draft: cleaned, error: Constants.CAMPAIGN_LINK_INVALID };
+  if (!cleaned.name) {
+    return { draft: cleaned, error: Constants.CAMPAIGN_NAME_REQUIRED, field: 'name' };
   }
-  return { draft: cleaned, error: '' };
+  if (!cleaned.message) {
+    return { draft: cleaned, error: Constants.CAMPAIGN_MESSAGE_REQUIRED, field: 'message' };
+  }
+  if (cleaned.link && !Regex.HTTP_URL.test(cleaned.link)) {
+    return { draft: cleaned, error: Constants.CAMPAIGN_LINK_INVALID, field: 'link' };
+  }
+  return { draft: cleaned, error: '', field: null };
 }
 
 /**
@@ -97,19 +99,16 @@ export async function loadCampaignStore(): Promise<Types.CampaignStore> {
  *
  * @param draft - Validated editor values.
  * @param textingMethod - Texting method for every campaign.
- * @param now - Creation time.
  * @returns The saved store, or null when saving failed.
  */
 export async function createCampaign(
   draft: Types.CampaignDraft,
-  textingMethod: Types.TextingMethod,
-  now: Date = new Date()
+  textingMethod: Types.TextingMethod
 ): Promise<Types.CampaignStore | null> {
   const campaign: Types.Campaign = {
     ...draft,
     id: randomHex(Constants.CAMPAIGN_ID_BYTES),
     salt: randomHex(Constants.CAMPAIGN_SALT_BYTES),
-    createdAt: now.toISOString(),
   };
   return updateStore((store) => ({
     ...store,
@@ -182,23 +181,18 @@ export async function setPanelCollapsed(collapsed: boolean): Promise<Types.Campa
    HELPER FUNCTIONS
    ========================================================================== */
 
-/** Applies a change to the stored campaigns, validates the result, and saves it. */
+/** Applies a change to the stored campaigns under the lock, validates the result, and saves it. */
 async function updateStore(
-  change: (store: Types.CampaignStore) => Types.CampaignStore
+  change: Types.StoredValueChange<Types.CampaignStore>
 ): Promise<Types.CampaignStore | null> {
-  return withStorageLock(Constants.CAMPAIGN_STORAGE_LOCK, async () => {
-    try {
-      const current = normalizeCampaignStore(
-        await readLocalValueOrThrow(Constants.CAMPAIGN_STORE_KEY)
-      );
-      const store = normalizeCampaignStore(change(current));
-      if (await writeLocalValue(Constants.CAMPAIGN_STORE_KEY, store)) return store;
-    } catch {
-      // A failed read must not save over the stored campaigns and their salts.
-    }
-    logDiagnostic(Constants.CAMPAIGN_LOG_PREFIX, Constants.CAMPAIGN_SAVE_FAILED_LOG);
-    return null;
-  });
+  const store = await updateLocalValue(
+    Constants.CAMPAIGN_STORAGE_LOCK,
+    Constants.CAMPAIGN_STORE_KEY,
+    normalizeCampaignStore,
+    change
+  );
+  if (!store) logDiagnostic(Constants.CAMPAIGN_LOG_PREFIX, Constants.CAMPAIGN_SAVE_FAILED_LOG);
+  return store;
 }
 
 /** Validates one stored campaign, or returns null when it is malformed. */
@@ -208,15 +202,12 @@ function normalizeCampaign(value: unknown): Types.Campaign | null {
   const salt = readText(value.salt);
   if (!Regex.CAMPAIGN_HEX_VALUE.test(id) || !Regex.CAMPAIGN_HEX_VALUE.test(salt)) return null;
 
-  const { draft, error } = validateCampaignDraft({
+  const { draft, field } = validateCampaignDraft({
     name: readText(value.name),
     message: typeof value.message === 'string' ? value.message : '',
     greetingStyle: normalizeGreetingStyle(value.greetingStyle),
     link: readText(value.link),
   });
-  if (error === Constants.CAMPAIGN_NAME_REQUIRED || error === Constants.CAMPAIGN_MESSAGE_REQUIRED) {
-    return null;
-  }
-  const link = error ? '' : draft.link;
-  return { ...draft, link, id, salt, createdAt: readText(value.createdAt) };
+  if (field === 'name' || field === 'message') return null;
+  return { ...draft, link: field === 'link' ? '' : draft.link, id, salt };
 }

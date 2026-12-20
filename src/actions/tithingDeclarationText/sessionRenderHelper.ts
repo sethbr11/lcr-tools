@@ -6,7 +6,12 @@ import { buildTithingMessage } from './messageHelper';
 import { decideRow } from './rowMatchHelper';
 import { disableSession, ensureDataLoaded } from './sessionDataHelper';
 import { getDefaultTithingTextSettings } from './settingsStorage';
-import { findDeclarationTable, readRadioSignature, scanTableRows } from './tableContractHelper';
+import {
+  findDeclarationTable,
+  readRadioSignature,
+  readRow,
+  scanTableRows,
+} from './tableContractHelper';
 import { recordTexted, removeTexted } from './textedLogHelper';
 import { Constants, Types } from './types';
 import {
@@ -94,7 +99,9 @@ export function renderTable(
     const decision = decideRow(info, matchData);
     renderTextCell(ensureInjectedRowCell(row), toCellView(decision, getTextedAt(state, decision)), {
       onText: (button) => {
-        if (decision.kind === 'text') handleTextClick(state, decision, button);
+        if (decision.kind !== 'text') return;
+        if (!rowStillShows(row, contract, info)) return scheduleRefresh(state);
+        handleTextClick(state, decision, button);
       },
       onUnmark: () => {
         if (decision.kind === 'text') handleUnmarkClick(state, decision);
@@ -151,6 +158,20 @@ export function handleUnmarkClick(state: Types.SessionState, decision: Types.Tex
    HELPER FUNCTIONS
    ========================================================================== */
 
+/** Re-reads a row before texting: same member, still undeclared (LCR may reuse rows). */
+function rowStillShows(
+  row: HTMLTableRowElement,
+  contract: Types.TableContract,
+  info: Types.RowInfo
+): boolean {
+  const current = readRow(row, contract);
+  return (
+    current?.nameText === info.nameText &&
+    current.participantId === info.participantId &&
+    !current.declared
+  );
+}
+
 /** Starts the grace period for a changed-looking table; stops the action if it lasts. */
 function suspectTableChange(state: Types.SessionState): void {
   suspectLayoutChange(
@@ -190,6 +211,6 @@ function toCellView(decision: Types.RowDecision, textedAt: string | null): Types
     recipient.firstName,
     recipient.lastName,
     recipient.gender,
-  ].join('|');
+  ].join(Constants.TEXTING_SIGNATURE_SEPARATOR);
   return { kind: 'text', signature, title: Constants.TITHING_BUTTON_TITLE, textedAt, note: '' };
 }

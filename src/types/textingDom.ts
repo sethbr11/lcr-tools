@@ -143,11 +143,4 @@ export const TextingDom = {
     fontSize: '12px',
     cursor: 'pointer',
   },
-  /** Inline styles that keep the clipboard fallback textarea off screen. */
-  CLIPBOARD_TEXTAREA_STYLE: {
-    position: 'fixed',
-    top: '-1000px',
-    left: '-1000px',
-    opacity: '0',
-  },
 } as const;

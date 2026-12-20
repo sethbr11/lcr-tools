@@ -10,7 +10,7 @@ import {
   readLocalValue,
   removeLocalValue,
   sha256Hex,
-  writeLocalValue,
+  updateLocalValue,
 } from './utils';
 
 /* ==========================================================================
@@ -137,7 +137,10 @@ export function pruneLog(
    HELPER FUNCTIONS
    ========================================================================== */
 
-/** Applies a change to the marks; yearly mode merges with storage first and saves the result. */
+/**
+ * Applies a change to the marks. Yearly mode merges with storage under a lock and saves; if that
+ * fails, the change applies to this page only and nothing stored is overwritten.
+ */
 async function updateTextedLog(
   log: Types.TextedLog,
   settings: Types.TithingTextSettings,
@@ -146,10 +149,13 @@ async function updateTextedLog(
 ): Promise<Types.TextedLog> {
   if (settings.resetMode !== 'annual') return change({ ...log });
 
-  const stored = pruneLog(await readLocalValue(Constants.TITHING_LOG_KEY), settings, now);
-  const updated = pruneLog(change({ ...stored, ...log }), settings, now);
-  await writeLocalValue(Constants.TITHING_LOG_KEY, updated);
-  return updated;
+  const saved = await updateLocalValue(
+    Constants.TITHING_LOG_LOCK,
+    Constants.TITHING_LOG_KEY,
+    (raw) => pruneLog(raw, settings, now),
+    (stored) => change({ ...stored, ...log })
+  );
+  return saved ?? change({ ...log });
 }
 
 /** Builds a local-midnight reset date, clamping the day to the month's length. */

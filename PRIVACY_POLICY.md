@@ -63,7 +63,7 @@ The extension utilizes your browser's isolated local storage (`browser.storage.l
 
 9. **Text Campaigns:**
    - **Campaigns (`lcr_text_campaigns`):** Each campaign's name, message, greeting style, and optional link as the user wrote them, plus a random ID and hashing salt, the selected campaign, the texting method, and whether the on-page panel is collapsed. No member data.
-   - **Texted Marks (`lcr_text_campaign_marks`):** For each campaign, one-way SHA-256 hashes of the campaign's salt with the phone number (and with the phone number and name), each with the time of the text, so every page shows who was already texted for that campaign. No names or phone numbers. Kept until the user removes a mark with the × beside it, uses **Reset marks**, or deletes the campaign.
+   - **Texted Marks (`lcr_text_campaign_marks`):** For each campaign, salted SHA-256 hashes of the phone number (and of the phone number with the person's name), each with the day **Text** was clicked, so every page shows who was already texted for that campaign. Names and phone numbers are never stored in plain text. The hashes are not encryption: because phone numbers have few possible values and the salt is stored with the campaigns, someone with access to this browser profile could recover a number by trying every candidate. Kept until the user removes a mark with the × beside it, uses **Reset marks**, or deletes the campaign. Turning Text Campaigns off keeps campaigns and marks; turn it back on and delete the campaigns, or remove the extension, to erase them.
 
 ### C. File Downloads & CSV Export
 

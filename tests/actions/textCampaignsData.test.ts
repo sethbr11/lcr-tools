@@ -76,9 +76,9 @@ describe('campaign marks storage', () => {
 
   it('records and removes marks, keeping other campaigns and dropping empty numbers', async () => {
     storage.store[Constants.CAMPAIGN_MARKS_KEY] = { other: { h: { p: '2026-01-01T00:00:00Z' } } };
-    const now = new Date('2026-02-01T09:00:00.000Z');
+    const now = new Date(2026, 1, 1, 21, 45);
     const marks = await recordCampaignMark('aaaa1111', KEYS, now);
-    expect(marks).toEqual({ [KEYS.phoneHash]: { [KEYS.personHash]: now.toISOString() } });
+    expect(marks).toEqual({ [KEYS.phoneHash]: { [KEYS.personHash]: '2026-02-01' } });
     expect(await loadCampaignMarks('aaaa1111')).toEqual(marks);
 
     expect(await removeCampaignMark('aaaa1111', KEYS)).toEqual({});
@@ -189,16 +189,20 @@ describe('campaign storage', () => {
     expect(validateCampaignDraft(draft)).toEqual({
       draft: { ...draft, name: 'Ward social' },
       error: '',
+      field: null,
     });
-    expect(validateCampaignDraft({ ...draft, name: ' ' }).error).toBe(
-      Constants.CAMPAIGN_NAME_REQUIRED
-    );
-    expect(validateCampaignDraft({ ...draft, message: '' }).error).toBe(
-      Constants.CAMPAIGN_MESSAGE_REQUIRED
-    );
-    expect(validateCampaignDraft({ ...draft, link: 'example.com' }).error).toBe(
-      Constants.CAMPAIGN_LINK_INVALID
-    );
+    expect(validateCampaignDraft({ ...draft, name: ' ' })).toMatchObject({
+      error: Constants.CAMPAIGN_NAME_REQUIRED,
+      field: 'name',
+    });
+    expect(validateCampaignDraft({ ...draft, message: '' })).toMatchObject({
+      error: Constants.CAMPAIGN_MESSAGE_REQUIRED,
+      field: 'message',
+    });
+    expect(validateCampaignDraft({ ...draft, link: 'example.com' })).toMatchObject({
+      error: Constants.CAMPAIGN_LINK_INVALID,
+      field: 'link',
+    });
   });
 
   it('creates, selects, updates, and deletes campaigns', async () => {

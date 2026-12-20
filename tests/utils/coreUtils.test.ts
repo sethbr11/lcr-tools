@@ -130,6 +130,12 @@ describe('coreUtils', () => {
       expect(fuzzyNameMatch('John Smith', 'Mary Jones')).toBe(false);
     });
 
+    it('ignores accents but keeps non-Latin names apart', () => {
+      expect(fuzzyNameMatch('José', 'Jose')).toBe(true);
+      expect(fuzzyNameMatch('Peña, Ana', 'Pena, Ana')).toBe(true);
+      expect(fuzzyNameMatch('테스트', '예시')).toBe(false);
+    });
+
     it('should compute exact Levenshtein distance', () => {
       expect(levenshteinDistance('kitten', 'sitting')).toBe(3);
       expect(levenshteinDistance('', 'test')).toBe(4);

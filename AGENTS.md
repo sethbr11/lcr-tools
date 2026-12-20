@@ -40,6 +40,7 @@ extension/
 │   │   ├── church/           # Church MLTP API, directory pages, and photo scan helpers
 │   │   ├── ui/               # Loading indicators, modals, templates, and maintenance dialogs
 │   │   ├── table/            # Table discovery, selection, CSV export, and attendance detection
+│   │   ├── texting/          # Shared Text column, message, sms:, and copy popover helpers
 │   │   └── index.ts          # Barrel re-export of all shared utilities
 │   ├── actions/              # Self-contained feature modules
 │   │   ├── <actionName>/
@@ -119,6 +120,7 @@ Every action directory **must** adhere to this pattern:
   - `src/types/constants.ts`: Pure system data and configuration (`export const Constants = { ... } as const;`).
   - `src/types/regex.ts`: Centralized regular expressions (`export const Regex = { ... } as const;`).
   - `src/types/dom.ts`: Shared DOM element IDs, CSS classes, query selectors, and style properties (`export const Dom = { ... } as const;`).
+  - `src/types/textingDom.ts`: The texting entries of `Dom`, split out of `dom.ts` to stay under the line limit and spread into `Dom`.
   - `src/types/index.ts`: Clean barrel re-exporting `Types`, `Constants`, `Regex`, and `Dom`.
 - Subsystem utilities (like `tableUtils.ts`) must extract specialized functionality into separate helper modules (e.g., `tableCsvUtils.ts`, `tableAttendanceUtils.ts`) and re-export them cleanly.
 
