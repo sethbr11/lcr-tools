@@ -5,6 +5,7 @@
 import { browser } from 'wxt/browser';
 import { Constants } from '@/types';
 import { isUrlMatching } from './navigationUtils';
+import { readLocalValue } from './security/storageUtils';
 import { Types } from './types';
 
 /* ==========================================================================
@@ -22,32 +23,8 @@ export async function getPassiveActionEnabled(
   storageKey: string,
   defaultEnabled = false
 ): Promise<boolean> {
-  if (!browser?.storage?.local) return defaultEnabled;
-  try {
-    const result = await browser.storage.local.get(storageKey);
-    const value = result[storageKey];
-    if (typeof value === 'boolean') return value;
-    return defaultEnabled;
-  } catch (err) {
-    console.error(`LCR Tools: Failed to read passive state for ${storageKey}:`, err);
-    return defaultEnabled;
-  }
-}
-
-/**
- * Persists the enabled status of a passive action to extension storage.
- *
- * @param storageKey - The storage key associated with the passive action.
- * @param enabled - The new enabled boolean state to save.
- * @returns Promise resolving once persisted.
- */
-export async function setPassiveActionEnabled(storageKey: string, enabled: boolean): Promise<void> {
-  if (!browser?.storage?.local) return;
-  try {
-    await browser.storage.local.set({ [storageKey]: enabled });
-  } catch (err) {
-    console.error(`LCR Tools: Failed to save passive state for ${storageKey}:`, err);
-  }
+  const value = await readLocalValue(storageKey);
+  return typeof value === 'boolean' ? value : defaultEnabled;
 }
 
 /**
@@ -124,20 +101,24 @@ export function startPassiveActionRunners(
   let queue: Promise<void> = Promise.resolve();
 
   const reconcileOnce = async (): Promise<void> => {
-    for (const action of passive) {
-      const enabled = await getPassiveActionEnabled(
-        action.storageKey,
-        action.defaultEnabled ?? false
-      );
-      const shouldRun =
-        !stopped && enabled && isUrlMatching(window.location.href, action.urlPatterns);
+    const wanted = await Promise.all(
+      passive.map(
+        async (action) =>
+          (await getPassiveActionEnabled(action.storageKey, action.defaultEnabled ?? false)) &&
+          !stopped &&
+          isUrlMatching(window.location.href, action.urlPatterns)
+      )
+    );
+    // Stop first, so an action leaving the page never removes what a starting one just added
+    passive.forEach((action, index) => {
       const cleanup = running.get(action.id);
-      if (shouldRun && !cleanup) running.set(action.id, runners[action.id]());
-      if (!shouldRun && cleanup) {
-        cleanup();
-        running.delete(action.id);
-      }
-    }
+      if (wanted[index] || !cleanup) return;
+      cleanup();
+      running.delete(action.id);
+    });
+    passive.forEach((action, index) => {
+      if (wanted[index] && !running.has(action.id)) running.set(action.id, runners[action.id]());
+    });
   };
   // Serialized so overlapping toggles and URL changes never start an action twice
   const reconcile = (): void => {

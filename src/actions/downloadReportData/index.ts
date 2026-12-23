@@ -1,6 +1,6 @@
 // prettier-ignore
 import { generateFilename, getPageTables, hideLoadingIndicator, isAborted, normalizeFilenamePart,
-  promptTableSelection, resetAborted, showToast } from './utils';
+  requestTables, resetAborted, showToast } from './utils';
 import { exportCsvPayloads, extractPaginatedTableData } from './downloadDataHelper';
 import { Regex, Types } from './types';
 
@@ -31,7 +31,7 @@ export async function runDownloadReportData(): Promise<
   }
 
   // Step 2: Select tables to export
-  const selectedTables = await promptTableSelection(tables);
+  const selectedTables = await requestTables(tables, true);
   if (!selectedTables || selectedTables.length === 0) {
     return { success: false, error: 'Cancelled by user' };
   }

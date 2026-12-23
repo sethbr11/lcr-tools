@@ -39,15 +39,6 @@ export async function switchAttendanceTab(selector: string): Promise<boolean> {
 }
 
 /**
- * Switches the active tab on the LCR attendance page to "Members".
- *
- * @returns True if Members tab was successfully activated.
- */
-export async function switchToMembersTab(): Promise<boolean> {
-  return switchAttendanceTab(Dom.MEMBERS_TAB);
-}
-
-/**
  * Synchronizes the LCR month dropdown with the target Sunday date.
  *
  * @param targetDate - ISO date string (YYYY-MM-DD).
@@ -74,7 +65,7 @@ export async function synchronizeAttendancePage(
   const targetMonth = targetDate.slice(0, 7);
 
   // Step 1: Members tab
-  const onMembersTab = await switchToMembersTab();
+  const onMembersTab = await switchAttendanceTab(Dom.MEMBERS_TAB);
   if (Utils.isAborted()) return { status: 'aborted' };
   if (!onMembersTab) {
     return failSyncStep(
@@ -114,7 +105,7 @@ export async function synchronizeAttendancePage(
   // Step 3: Class dropdown
   if (targetClassValue) {
     const classLabel = targetClassText || targetClassValue;
-    const classSelected = await ensureClassSelected(targetClassValue);
+    const classSelected = await selectDropdownOptionByValue(targetClassValue);
     if (Utils.isAborted()) return { status: 'aborted' };
     if (!classSelected) {
       return failSyncStep(
@@ -200,11 +191,6 @@ async function selectDropdownOptionByValue(targetValue: string): Promise<boolean
     Constants.DROPDOWN_SETTLE_TIMEOUT_MS,
     Constants.DROPDOWN_SETTLE_POLL_MS
   );
-}
-
-/** Synchronizes the LCR class/quorum dropdown with the selected class value. */
-async function ensureClassSelected(targetClassValue: string): Promise<boolean> {
-  return selectDropdownOptionByValue(targetClassValue);
 }
 
 /**

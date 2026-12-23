@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { ACTION_REGISTRY, getActionsForUrl, getPassiveActionsForUrl } from '@/actions/registry';
+import { ACTION_REGISTRY, getActionsForUrl } from '@/actions/registry';
 
 describe('ACTION_REGISTRY & getActionsForUrl', () => {
-  it('should define all 10 core actions with required metadata', () => {
-    expect(ACTION_REGISTRY.length).toBe(10);
+  it('should define all 11 core actions with required metadata', () => {
+    expect(ACTION_REGISTRY.length).toBe(11);
     const ids = ACTION_REGISTRY.map((a) => a.id);
     expect(ids).toContain('downloadReportData');
     expect(ids).toContain('tableFilters');
@@ -15,6 +15,7 @@ describe('ACTION_REGISTRY & getActionsForUrl', () => {
     expect(ids).toContain('tripPlanning');
     expect(ids).toContain('autoSyncStateDropdown');
     expect(ids).toContain('tithingDeclarationText');
+    expect(ids).toContain('textCampaigns');
 
     const passive = ACTION_REGISTRY.find((a) => a.id === 'autoSyncStateDropdown');
     expect(passive?.executionMode).toBe('passive');
@@ -141,29 +142,51 @@ describe('ACTION_REGISTRY & getActionsForUrl', () => {
   });
 
   it('should retrieve passive actions for matching LCR URLs', () => {
-    const passiveActions = getPassiveActionsForUrl(
-      'https://lcr.churchofjesuschrist.org/records/move-in'
+    const passiveActions = getActionsForUrl(
+      'https://lcr.churchofjesuschrist.org/records/move-in',
+      'passive'
     );
     expect(passiveActions.map((a) => a.id)).toContain('autoSyncStateDropdown');
 
-    const nonLcrPassive = getPassiveActionsForUrl('https://directory.churchofjesuschrist.org');
+    const nonLcrPassive = getActionsForUrl('https://directory.churchofjesuschrist.org', 'passive');
     expect(nonLcrPassive).toEqual([]);
   });
 
   it('should offer Tithing Declaration Texts only on the LCR Finance declaration page', () => {
-    const tithing = getPassiveActionsForUrl(
-      'https://lcrffe.churchofjesuschrist.org/tithing-declaration?tab=tithing-declaration&declarationYear=2026'
+    const tithing = getActionsForUrl(
+      'https://lcrffe.churchofjesuschrist.org/tithing-declaration?tab=tithing-declaration&declarationYear=2026',
+      'passive'
     );
     expect(tithing.map((a) => a.id)).toEqual(['tithingDeclarationText']);
     expect(tithing[0].category).toBe('Finance');
     expect(tithing[0].defaultEnabled).toBe(false);
 
-    const otherFinance = getPassiveActionsForUrl(
-      'https://lcrffe.churchofjesuschrist.org/participants/participant-info?id=1000001'
+    const otherFinance = getActionsForUrl(
+      'https://lcrffe.churchofjesuschrist.org/participants/participant-info?id=1000001',
+      'passive'
     );
     expect(otherFinance).toEqual([]);
 
-    const lcrPage = getPassiveActionsForUrl('https://lcr.churchofjesuschrist.org/records/move-in');
+    const lcrPage = getActionsForUrl(
+      'https://lcr.churchofjesuschrist.org/records/move-in',
+      'passive'
+    );
     expect(lcrPage.map((a) => a.id)).not.toContain('tithingDeclarationText');
+  });
+
+  it('should offer Text Campaigns on the Member Directory and custom reports only', () => {
+    const base = 'https://lcr.churchofjesuschrist.org';
+    const directory = getActionsForUrl(`${base}/mlt/records/member-list`, 'passive');
+    const report = getActionsForUrl(
+      `${base}/mlt/report/custom-reports-details/report-1`,
+      'passive'
+    );
+    const campaigns = directory.find((a) => a.id === 'textCampaigns');
+    expect(campaigns?.category).toBe('Tools');
+    expect(campaigns?.defaultEnabled).toBe(false);
+    expect(report.map((a) => a.id)).toContain('textCampaigns');
+
+    const otherReport = getActionsForUrl(`${base}/mlt/report/members-moved-in`, 'passive');
+    expect(otherReport.map((a) => a.id)).not.toContain('textCampaigns');
   });
 });

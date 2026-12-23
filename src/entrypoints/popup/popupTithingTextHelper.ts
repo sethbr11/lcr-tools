@@ -3,16 +3,15 @@
  * texting method, texted-mark reset, optional unit number, and a live preview.
  */
 
-import { buildMessageContext, renderMessage } from '@/actions/tithingDeclarationText/messageHelper';
+import { buildTithingMessage } from '@/actions/tithingDeclarationText/messageHelper';
 import {
   getTithingTextSettings,
   normalizeTithingTextSettings,
   saveTithingTextSettings,
 } from '@/actions/tithingDeclarationText/settingsStorage';
-import { clearTextedLog } from '@/actions/tithingDeclarationText/textedLogHelper';
 import { Constants, Regex, Types } from '@/actions/tithingDeclarationText/types';
 import { Dom, Types as BaseTypes } from '@/types';
-import { setHtml } from '@/utils';
+import { removeLocalValue, setHtml } from '@/utils';
 import { showStatusMessage } from './popupActionHelper';
 import { buildTithingTextViewHtml } from './popupTithingTextTemplates';
 
@@ -43,7 +42,7 @@ export function setupTithingTextManager(switchView: (target: BaseTypes.PopupView
     void saveForm();
   });
   document.getElementById(Dom.TITHING_TEXT_CLEAR_ID)?.addEventListener('click', () => {
-    void clearTextedLog().then((cleared) =>
+    void removeLocalValue(Constants.TITHING_LOG_KEY).then((cleared) =>
       showStatusMessage(
         cleared ? Constants.TITHING_LOG_CLEARED : Constants.TITHING_SETTINGS_SAVE_FAILED,
         !cleared
@@ -119,13 +118,12 @@ function updateFormState(): void {
 
   const preview = document.getElementById(Dom.TITHING_TEXT_PREVIEW_ID);
   if (!preview) return;
-  const recipient = {
-    firstName: Constants.TITHING_PREVIEW_FIRST_NAME,
-    lastName: Constants.TITHING_PREVIEW_LAST_NAME,
-    gender: Constants.TITHING_PREVIEW_GENDER,
+  const person = {
+    firstName: Constants.TEXTING_PREVIEW_FIRST_NAME,
+    lastName: Constants.TEXTING_PREVIEW_LAST_NAME,
+    gender: Constants.TEXTING_PREVIEW_GENDER,
   };
-  const context = buildMessageContext(recipient, settings, new Date().getFullYear());
-  preview.textContent = renderMessage(settings.template, context);
+  preview.textContent = buildTithingMessage(person, settings, new Date().getFullYear());
 }
 
 /** Reads a form control's value, or an empty string. */

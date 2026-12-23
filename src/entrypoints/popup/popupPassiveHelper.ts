@@ -2,9 +2,9 @@
  * Helper routines for rendering and managing passive action toggle controls in the extension popup.
  */
 
-import { getPassiveActionsForUrl } from '@/actions/registry';
+import { getActionsForUrl } from '@/actions/registry';
 import { Constants, Dom, Types } from '@/types';
-import { getPassiveActionEnabled, setPassiveActionEnabled } from '@/utils';
+import { getPassiveActionEnabled, writeLocalValue } from '@/utils';
 
 /* ==========================================================================
    EXPORTED FUNCTIONS
@@ -23,7 +23,7 @@ export async function renderPassiveActions(
   currentTabUrl: string,
   onStatus: Types.StatusCallback
 ): Promise<number> {
-  const passiveActions = getPassiveActionsForUrl(currentTabUrl);
+  const passiveActions = getActionsForUrl(currentTabUrl, 'passive');
   const itemsContainer = document.getElementById(Dom.PASSIVE_ITEMS_ID);
 
   if (passiveActions.length === 0 || !itemsContainer) {
@@ -72,7 +72,7 @@ export async function renderPassiveActions(
 
     checkbox.addEventListener('change', async () => {
       const checked = checkbox.checked;
-      await setPassiveActionEnabled(action.storageKey!, checked);
+      await writeLocalValue(action.storageKey!, checked);
       onStatus(
         checked ? Constants.PASSIVE_TOOL_ENABLED_TOAST : Constants.PASSIVE_TOOL_DISABLED_TOAST
       );

@@ -2,11 +2,14 @@
  * Global shared DOM identifiers, CSS class names, selectors, and styling constants for LCR Tools.
  */
 
+import { TextingDom } from './textingDom';
+
 /* ==========================================================================
    DOM
    ========================================================================== */
 
 export const Dom = {
+  ...TextingDom,
   /** CSS class for global loading spinner overlay container. */
   LOADING_OVERLAY: 'lcr-tools-loading-overlay',
   /** CSS class for loading spinner indicator wheel. */
@@ -295,4 +298,11 @@ export const Dom = {
   TITHING_TEXT_SAVE_ID: 'tithing-text-save',
   /** Clear texted marks button. */
   TITHING_TEXT_CLEAR_ID: 'tithing-text-clear',
+  /** Inline styles that keep the clipboard fallback textarea off screen. */
+  CLIPBOARD_TEXTAREA_STYLE: {
+    position: 'fixed',
+    top: '-1000px',
+    left: '-1000px',
+    opacity: '0',
+  },
 } as const;

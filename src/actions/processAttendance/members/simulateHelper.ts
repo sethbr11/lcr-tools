@@ -1,8 +1,8 @@
 import * as Utils from '../utils';
 import { Constants, Dom, Types } from '../types';
-import { switchToMembersTab } from '../lcr/syncHelper';
+import { switchAttendanceTab } from '../lcr/syncHelper';
 import { findAttendanceButton, isButtonBusy, isButtonPresent } from '../lcr/markHelper';
-import { clickSaveButton, setNativeInputValue, switchToVisitorsTab } from '../lcr/visitorsHelper';
+import { clickSaveButton, setNativeInputValue } from '../lcr/visitorsHelper';
 
 /* ==========================================================================
    EXPORTED FUNCTIONS
@@ -95,11 +95,11 @@ export async function simulateVisitorEntryAndRestore(
     return { success: false, logMessage: 'Visitor simulation cancelled by user' };
   }
 
-  await switchToVisitorsTab();
+  await switchAttendanceTab(Dom.VISITORS_TAB);
 
   const targetInput = findVisitorInputForDate(targetDate);
   if (!targetInput) {
-    await switchToMembersTab();
+    await switchAttendanceTab(Dom.MEMBERS_TAB);
     return {
       success: false,
       logMessage: `Simulated Visitor Test: No visitor input found for ${targetDate}.`,
@@ -114,7 +114,7 @@ export async function simulateVisitorEntryAndRestore(
 
   const probed = await writeVisitorValueByName(inputName, probeValue);
   if (!probed) {
-    await switchToMembersTab();
+    await switchAttendanceTab(Dom.MEMBERS_TAB);
     return {
       success: false,
       logMessage: 'Simulated Visitor Test: Could not write probe value to visitor input.',
@@ -123,7 +123,7 @@ export async function simulateVisitorEntryAndRestore(
 
   const savedProbe = await clickSaveButton(Constants.SAVE_COMPLETE_TIMEOUT_MS);
   if (!savedProbe) {
-    await switchToMembersTab();
+    await switchAttendanceTab(Dom.MEMBERS_TAB);
     return {
       success: false,
       logMessage: `Simulated Visitor Test: Failed to save visitor probe value ${probeValue}.`,
@@ -132,7 +132,7 @@ export async function simulateVisitorEntryAndRestore(
 
   const probeConfirmed = await waitForVisitorInputValue(inputName, probeValue);
   if (!probeConfirmed) {
-    await switchToMembersTab();
+    await switchAttendanceTab(Dom.MEMBERS_TAB);
     return {
       success: false,
       logMessage: 'Simulated Visitor Test: Probe value did not persist on the live visitor input.',
@@ -143,7 +143,7 @@ export async function simulateVisitorEntryAndRestore(
 
   const restoredField = await writeVisitorValueByName(inputName, originalValue);
   if (!restoredField) {
-    await switchToMembersTab();
+    await switchAttendanceTab(Dom.MEMBERS_TAB);
     return {
       success: false,
       logMessage: 'Simulated Visitor Test: Could not write original visitor value after probe.',
@@ -152,7 +152,7 @@ export async function simulateVisitorEntryAndRestore(
 
   const savedRestore = await clickSaveButton(Constants.SAVE_COMPLETE_TIMEOUT_MS);
   if (!savedRestore) {
-    await switchToMembersTab();
+    await switchAttendanceTab(Dom.MEMBERS_TAB);
     return {
       success: false,
       logMessage: 'Simulated Visitor Test: Failed to save after restoring original visitor value.',
@@ -160,7 +160,7 @@ export async function simulateVisitorEntryAndRestore(
   }
 
   const restored = await waitForVisitorInputValue(inputName, originalValue);
-  await switchToMembersTab();
+  await switchAttendanceTab(Dom.MEMBERS_TAB);
 
   if (!restored) {
     return {
@@ -224,15 +224,10 @@ async function writeVisitorValueByName(
   nameAttr: string,
   value: string
 ): Promise<HTMLInputElement | null> {
-  const input = await waitForEnabledVisitorInput(nameAttr);
+  const input = await waitForVisitorInput(nameAttr, () => true);
   if (!input) return null;
   setNativeInputValue(input, value);
   return input;
-}
-
-/** Waits until the named visitor input exists in the live DOM and is not disabled or read-only. */
-async function waitForEnabledVisitorInput(nameAttr: string): Promise<HTMLInputElement | null> {
-  return waitForVisitorInput(nameAttr, () => true);
 }
 
 /** Waits until the live named visitor input is enabled and its value matches expected. */
@@ -243,7 +238,7 @@ async function waitForVisitorInputValue(
   return waitForVisitorInput(nameAttr, (input) => input.value.trim() === expected.trim());
 }
 
-/** Re-queries a visitor input by name after LCR may have remounted the field. */
+/** Waits for the live, enabled, editable visitor input by name that passes the predicate. */
 async function waitForVisitorInput(
   nameAttr: string,
   predicate: (input: HTMLInputElement) => boolean

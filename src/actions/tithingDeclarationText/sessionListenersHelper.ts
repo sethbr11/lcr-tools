@@ -4,13 +4,12 @@
  */
 
 import { browser } from 'wxt/browser';
-import { removeCopyPopover } from './buttonHelper';
-import { removeInjectedColumn } from './columnInjectionHelper';
 import { resetSessionData } from './sessionDataHelper';
 import { normalizeTithingTextSettings } from './settingsStorage';
 import { readRadioSignature } from './tableContractHelper';
 import { loadTextedLog, pruneLog } from './textedLogHelper';
 import { Constants, Dom, Types } from './types';
+import { removeCopyPopover, removeInjectedColumn, stopColumnSession } from './utils';
 
 /* ==========================================================================
    EXPORTED FUNCTIONS
@@ -84,11 +83,7 @@ export function bindSessionListeners(
  * @param state - Session state.
  */
 export function teardownSession(state: Types.SessionState): void {
-  state.active = false;
-  if (state.refreshTimer !== null) window.clearTimeout(state.refreshTimer);
-  if (state.layoutTimer !== null) window.clearTimeout(state.layoutTimer);
-  state.refreshTimer = null;
-  state.layoutTimer = null;
+  stopColumnSession(state);
   state.table = null;
   removeCopyPopover();
   removeInjectedColumn();

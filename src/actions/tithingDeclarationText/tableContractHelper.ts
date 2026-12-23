@@ -5,6 +5,7 @@
  */
 
 import { Constants, Dom, Regex, Types } from './types';
+import { getBodyRows, getPageOwnedCells, readDataRowCells } from './utils';
 
 /* ==========================================================================
    EXPORTED FUNCTIONS
@@ -23,7 +24,7 @@ export function findDeclarationTable(root: ParentNode = document): Types.TableLo
   )) {
     const headerRow = table.tHead?.rows[0];
     if (!headerRow) continue;
-    const labels = getPageCells(headerRow).map(readHeaderLabel);
+    const labels = getPageOwnedCells(headerRow).map(readHeaderLabel);
     const contract = buildContract(table, headerRow, labels);
     if (contract) return { contract, layoutChanged: false };
     if (Constants.TITHING_LAYOUT_SIGNAL_HEADERS.some((label) => labels.includes(label))) {
@@ -31,16 +32,6 @@ export function findDeclarationTable(root: ParentNode = document): Types.TableLo
     }
   }
   return { contract: null, layoutChanged };
-}
-
-/**
- * Returns every body row of the declaration table.
- *
- * @param contract - Verified table.
- * @returns Body rows in page order.
- */
-export function getBodyRows(contract: Types.TableContract): HTMLTableRowElement[] {
-  return Array.from(contract.table.tBodies).flatMap((body) => Array.from(body.rows));
 }
 
 /**
@@ -53,9 +44,8 @@ export function getBodyRows(contract: Types.TableContract): HTMLTableRowElement[
  */
 export function scanTableRows(contract: Types.TableContract): Types.RowScan {
   const scan: Types.RowScan = { candidates: 0, rows: [] };
-  for (const row of getBodyRows(contract)) {
-    const cells = getPageCells(row);
-    if (cells.length < contract.minCells || cells.some((cell) => cell.colSpan > 1)) continue;
+  for (const row of getBodyRows(contract.table)) {
+    if (!readDataRowCells(row, contract.minCells)) continue;
     scan.candidates++;
     const info = readRow(row, contract);
     if (info) scan.rows.push({ row, info });
@@ -87,8 +77,8 @@ export function readRow(
   row: HTMLTableRowElement,
   contract: Types.TableContract
 ): Types.RowInfo | null {
-  const cells = getPageCells(row);
-  if (cells.length < contract.minCells || cells.some((cell) => cell.colSpan > 1)) return null;
+  const cells = readDataRowCells(row, contract.minCells);
+  if (!cells) return null;
 
   const nameText = readVisibleText(cells[contract.nameIndex]);
   if (!nameText) return null;
@@ -103,16 +93,6 @@ export function readRow(
     participantId: readParticipantId(row),
     declared: radios.some((radio) => radio?.checked === true),
   };
-}
-
-/**
- * Returns a row's cells, leaving out the cell this action adds.
- *
- * @param row - Header or body row.
- * @returns Page-owned cells.
- */
-export function getPageCells(row: HTMLTableRowElement): HTMLTableCellElement[] {
-  return Array.from(row.cells).filter((cell) => !cell.hasAttribute(Dom.TITHING_CELL_ATTR));
 }
 
 /* ==========================================================================

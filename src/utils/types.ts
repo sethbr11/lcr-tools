@@ -173,6 +173,128 @@ export namespace Types {
   export type PassiveRunner = () => CleanupFn;
   /** Passive action runners keyed by action ID. */
   export type PassiveRunnerMap = Record<string, PassiveRunner>;
+  /** One storage key's change, as passed to storage.onChanged listeners. */
+  export interface StorageChange {
+    /** Value after the change; missing when the key was removed. */
+    newValue?: unknown;
+    /** Value before the change. */
+    oldValue?: unknown;
+  }
+  /** Storage changes keyed by storage key. */
+  export type StorageChanges = Record<string, StorageChange>;
+
+  /** How a text message greets the person being texted. */
+  export type GreetingStyle = 'formal' | 'firstName';
+  /** User-selected way to send a text. */
+  export type TextingMethod = 'auto' | 'sms' | 'copy';
+  /** Concrete texting method after resolving 'auto' for this platform. */
+  export type ResolvedTextingMethod = 'sms' | 'copy';
+  /** Names and gender used to build a greeting. */
+  export interface GreetingPerson {
+    /** First name used in the greeting. */
+    firstName: string;
+    /** Last name used in the greeting. */
+    lastName: string;
+    /** Gender code used for Brother/Sister, or null when unknown. */
+    gender: string | null;
+  }
+  /** Values substituted into a message template, keyed by placeholder name. */
+  export type MessageValues = Record<string, string>;
+  /** Navigator with the optional User-Agent Client Hints platform field. */
+  export type NavigatorWithUserAgentData = Navigator & {
+    /** User-Agent Client Hints data, when the browser supports it. */
+    userAgentData?: {
+      /** Operating system platform name. */
+      platform?: string;
+    };
+  };
+  /** A finished message and where to send it. */
+  export interface TextDelivery {
+    /** Number placed in the sms: link. */
+    phoneDial: string;
+    /** Number shown in copy mode. */
+    phoneDisplay: string;
+    /** Message text. */
+    message: string;
+    /** Texting method setting. */
+    method: TextingMethod;
+    /** Title of the copy-mode popover. */
+    popoverTitle: string;
+  }
+  /** One choice in a select control. */
+  export interface SelectOption {
+    /** Value stored when the choice is picked. */
+    value: string;
+    /** Text shown for the choice. */
+    label: string;
+  }
+  /** Callback that re-renders an injected Text column. */
+  export type RefreshCallback = () => void;
+  /** Table that an injected Text column is added to. */
+  export interface TextColumnTable {
+    /** The table element. */
+    table: HTMLTableElement;
+    /** Header row the Text header cell is appended to. */
+    headerRow: HTMLTableRowElement;
+    /** Index of the name column among the page's own cells; it gives up width when needed. */
+    nameIndex: number;
+  }
+  /** Text cell of a row that needs no text. */
+  export interface DoneCellView {
+    /** View discriminator. */
+    kind: 'done';
+  }
+  /** Text cell of a row waiting on data. */
+  export interface LoadingCellView {
+    /** View discriminator. */
+    kind: 'loading';
+  }
+  /** Text cell of a row that cannot be texted. */
+  export interface UnavailableCellView {
+    /** View discriminator. */
+    kind: 'unavailable';
+    /** Tooltip text explaining why. */
+    reason: string;
+  }
+  /** Text cell of a row that can be texted. */
+  export interface TextCellView {
+    /** View discriminator. */
+    kind: 'text';
+    /** Values that decide whether the cell must be rebuilt (never written to the DOM). */
+    signature: string;
+    /** Tooltip of the Text button before the row is texted. */
+    title: string;
+    /** ISO time the row was texted, or null. */
+    textedAt: string | null;
+    /** Short note shown under the button, or an empty string. */
+    note: string;
+  }
+  /** What a row's Text cell shows. */
+  export type CellView = DoneCellView | LoadingCellView | UnavailableCellView | TextCellView;
+  /** Click handlers for the buttons in a Text cell. */
+  export interface TextCellHandlers {
+    /** Texts the row (Text or "Texted ✓" button). */
+    onText: (button: HTMLButtonElement) => void;
+    /** Removes the row's texted mark (× button). */
+    onUnmark: () => void;
+  }
+  /** Timers and flags shared by every Text column session on a page. */
+  export interface ColumnSessionCore {
+    /** False once the session is stopped. */
+    active: boolean;
+    /** Pending debounced refresh timer, or null. */
+    refreshTimer: number | null;
+    /** When the table first looked changed (ms since epoch), or null when it looks normal. */
+    layoutSuspectSince: number | null;
+    /** Timer that re-checks a suspected layout change after the grace period, or null. */
+    layoutTimer: number | null;
+    /** Warnings already shown on this page. */
+    warnings: Set<string>;
+  }
+  /** Validates a raw stored value into its expected shape. */
+  export type StoredValueNormalizer<T> = (raw: unknown) => T;
+  /** Returns an updated copy of a stored value. */
+  export type StoredValueChange<T> = (value: T) => T;
 }
 
 export const Constants = {

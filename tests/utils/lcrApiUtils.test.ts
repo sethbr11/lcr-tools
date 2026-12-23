@@ -121,6 +121,17 @@ describe('lcrApiUtils', () => {
       expect(info?.fullName).toBe('Mary Jane');
     });
 
+    it('should parse a single-word name without a trailing space', () => {
+      const row = document.createElement('tr');
+      row.id = 'uuid-member-2';
+      row.innerHTML = `<td><button class="member-card__styled-ghost">Member</button></td>`;
+
+      const info = getMemberInfoFromRow(row);
+      expect(info?.firstName).toBe('Member');
+      expect(info?.lastName).toBe('');
+      expect(info?.fullName).toBe('Member');
+    });
+
     it('should return null if row has no styled-ghost button or valid ID', () => {
       const row = document.createElement('tr');
       row.innerHTML = `<td><span>Static Header</span></td>`;

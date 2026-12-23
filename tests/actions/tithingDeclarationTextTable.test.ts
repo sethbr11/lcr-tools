@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  ensureHeaderCell,
-  ensureRowCell,
+  ensureInjectedHeaderCell,
+  ensureInjectedRowCell,
+  getBodyRows,
   observePageMutations,
   removeInjectedColumn,
-} from '@/actions/tithingDeclarationText/columnInjectionHelper';
+} from '@/utils';
 import {
   findDeclarationTable,
-  getBodyRows,
   readRow,
 } from '@/actions/tithingDeclarationText/tableContractHelper';
 import { Dom } from '@/actions/tithingDeclarationText/types';
@@ -48,7 +48,7 @@ describe('tithing declaration table contract', () => {
   it('reads visible name, participant ID, and declared state from each row', () => {
     mountDeclarationTable(ROWS);
     const contract = findDeclarationTable().contract!;
-    const rows = getBodyRows(contract).map((row) => readRow(row, contract));
+    const rows = getBodyRows(contract.table).map((row) => readRow(row, contract));
     expect(rows).toEqual([
       { nameText: 'Smith, John Michael', participantId: '1000001', declared: false },
       { nameText: 'Doe, Jane', participantId: '1000002', declared: true },
@@ -59,7 +59,7 @@ describe('tithing declaration table contract', () => {
   it('skips rows that span columns or lost their status radios', () => {
     const table = mountDeclarationTable(ROWS);
     const contract = findDeclarationTable().contract!;
-    const [first, second] = getBodyRows(contract);
+    const [first, second] = getBodyRows(contract.table);
     first.cells[4].querySelector('input')?.remove();
     expect(readRow(first, contract)).toBeNull();
 
@@ -74,12 +74,12 @@ describe('Text column injection', () => {
     const table = mountDeclarationTable(ROWS);
     const contract = findDeclarationTable().contract!;
     for (let pass = 0; pass < 2; pass++) {
-      ensureHeaderCell(contract);
-      getBodyRows(contract).forEach((row) => ensureRowCell(row));
+      ensureInjectedHeaderCell(contract);
+      getBodyRows(contract.table).forEach((row) => ensureInjectedRowCell(row));
     }
-    expect(table.querySelectorAll(`th[${Dom.TITHING_CELL_ATTR}]`)).toHaveLength(1);
-    expect(table.querySelectorAll(`col[${Dom.TITHING_CELL_ATTR}]`)).toHaveLength(1);
-    expect(table.querySelectorAll(`td[${Dom.TITHING_CELL_ATTR}]`)).toHaveLength(3);
+    expect(table.querySelectorAll(`th[${Dom.TEXTING_COLUMN_ATTR}]`)).toHaveLength(1);
+    expect(table.querySelectorAll(`col[${Dom.TEXTING_COLUMN_ATTR}]`)).toHaveLength(1);
+    expect(table.querySelectorAll(`td[${Dom.TEXTING_COLUMN_ATTR}]`)).toHaveLength(3);
     expect(contract.headerRow.lastElementChild?.textContent).toBe('Text');
 
     // A re-verified contract ignores the injected column
@@ -89,20 +89,20 @@ describe('Text column injection', () => {
   it('moves its cell back to the end when the page appends cells after it', () => {
     mountDeclarationTable(ROWS);
     const contract = findDeclarationTable().contract!;
-    const row = getBodyRows(contract)[0];
-    const cell = ensureRowCell(row);
+    const row = getBodyRows(contract.table)[0];
+    const cell = ensureInjectedRowCell(row);
     row.appendChild(document.createElement('td'));
-    expect(ensureRowCell(row)).toBe(cell);
+    expect(ensureInjectedRowCell(row)).toBe(cell);
     expect(row.lastElementChild).toBe(cell);
   });
 
   it('removes everything it added', () => {
     const table = mountDeclarationTable(ROWS);
     const contract = findDeclarationTable().contract!;
-    ensureHeaderCell(contract);
-    getBodyRows(contract).forEach((row) => ensureRowCell(row));
+    ensureInjectedHeaderCell(contract);
+    getBodyRows(contract.table).forEach((row) => ensureInjectedRowCell(row));
     removeInjectedColumn();
-    expect(table.querySelectorAll(`[${Dom.TITHING_CELL_ATTR}]`)).toHaveLength(0);
+    expect(table.querySelectorAll(`[${Dom.TEXTING_COLUMN_ATTR}]`)).toHaveLength(0);
     expect(contract.headerRow.cells).toHaveLength(10);
   });
 
@@ -112,7 +112,7 @@ describe('Text column injection', () => {
     let calls = 0;
     const stop = observePageMutations(() => calls++);
 
-    ensureRowCell(getBodyRows(contract)[0]).textContent = 'own change';
+    ensureInjectedRowCell(getBodyRows(contract.table)[0]).textContent = 'own change';
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(calls).toBe(0);
 

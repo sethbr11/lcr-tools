@@ -245,6 +245,16 @@ export const Constants = {
   PASSIVE_ACTIONS_PREFIX: 'lcr_passive_',
   /** Local storage key used to persist the tithing declaration texting passive preference. */
   PASSIVE_TITHING_TEXT_KEY: 'lcr_passive_tithing_text',
+  /** Local storage key used to persist the Text Campaigns passive preference. */
+  PASSIVE_TEXT_CAMPAIGNS_KEY: 'lcr_passive_text_campaigns',
+  /** Error raised when extension local storage is unavailable. */
+  STORAGE_UNAVAILABLE_ERROR: 'Extension storage is unavailable.',
+  /** Longest wait in milliseconds for another tab's storage update before giving up a save. */
+  STORAGE_LOCK_TIMEOUT_MS: 5000,
+  /** Unicode form names are decomposed to before fuzzy matching, so accents are ignored. */
+  NAME_COMPARE_UNICODE_FORM: 'NFD',
+  /** Separator between the parts of a Text cell's signature. */
+  TEXTING_SIGNATURE_SEPARATOR: '|',
   /** Interval in milliseconds for detecting client-side URL changes on single-page LCR apps. */
   PASSIVE_URL_POLL_MS: 750,
   /** Runtime message type asking the background script for a unit's Church Directory contacts. */
@@ -267,4 +277,90 @@ export const Constants = {
   MONTHS_TO_SHOW_TIMEOUT_MS: 2000,
   /** Polling interval in milliseconds while waiting for the table to grow after expanding months. */
   MONTHS_TO_SHOW_POLL_MS: 100,
+  /** Hash algorithm used for one-way storage keys. */
+  SHA256_ALGORITHM: 'SHA-256',
+  /** Radix used to write hash bytes as hexadecimal. */
+  HEX_RADIX: 16,
+  /** Number of hexadecimal characters per hash byte. */
+  HEX_BYTE_WIDTH: 2,
+  /** Character that opens a text message template placeholder. */
+  TEXTING_PLACEHOLDER_OPEN: '{',
+  /** Character that closes a text message template placeholder. */
+  TEXTING_PLACEHOLDER_CLOSE: '}',
+  /** Default greeting style (Brother/Sister). */
+  TEXTING_DEFAULT_GREETING_STYLE: 'formal',
+  /** Default texting method (sms on macOS, copy elsewhere). */
+  TEXTING_DEFAULT_TEXTING_METHOD: 'auto',
+  /** Title used for men in the formal greeting. */
+  TEXTING_BROTHER_TITLE: 'Brother',
+  /** Title used for women in the formal greeting. */
+  TEXTING_SISTER_TITLE: 'Sister',
+  /** URL scheme that opens the system messaging app. */
+  TEXTING_SMS_SCHEME: 'sms:',
+  /** Separator and parameter that pre-fill the message body (RFC 5724). */
+  TEXTING_SMS_BODY_PARAM: '?body=',
+  /** Header text of an injected Text column. */
+  TEXTING_COLUMN_HEADER: 'Text',
+  /** Label of the Text button for people not texted yet. */
+  TEXTING_BUTTON_LABEL: 'Text',
+  /** Label prefix of the button for people already texted. */
+  TEXTING_TEXTED_LABEL_PREFIX: 'Texted ✓ ',
+  /** Tooltip prefix on the button for people already texted. */
+  TEXTING_TEXTED_TITLE_PREFIX: 'Texted on ',
+  /** Tooltip suffix explaining that someone already texted can be texted again. */
+  TEXTING_TEXTED_TITLE_SUFFIX: '. Click to text again.',
+  /** Label of the button that removes a texted mark. */
+  TEXTING_UNMARK_LABEL: '×',
+  /** Tooltip and accessible name of the button that removes a texted mark. */
+  TEXTING_UNMARK_TITLE: 'Remove the texted mark',
+  /** Label shown when a row cannot be texted. */
+  TEXTING_NO_NUMBER_LABEL: 'No number',
+  /** Placeholder shown while data is loading. */
+  TEXTING_LOADING_LABEL: '…',
+  /** Success toast after the message is copied and the messaging app is opening. */
+  TEXTING_SENT_TOAST: 'Message copied. Opening your messaging app…',
+  /** Toast when the messaging app opens but the clipboard copy failed. */
+  TEXTING_SENT_NO_COPY_TOAST: 'Opening your messaging app… (the message could not be copied).',
+  /** Toast when copying from the copy-mode popover fails. */
+  TEXTING_COPY_FAILED_TOAST: 'Could not copy. Select the text and copy it manually.',
+  /** Duration in milliseconds for texting toasts. */
+  TEXTING_TOAST_DURATION_MS: 6000,
+  /** Debounce in milliseconds before re-rendering a Text column after page changes. */
+  TEXTING_RENDER_DEBOUNCE_MS: 150,
+  /** How long a table may look changed (while LCR is still loading it) before giving up, in ms. */
+  TEXTING_LAYOUT_GRACE_MS: 15000,
+  /** Date format options for the texted-on label. */
+  TEXTING_TEXTED_DATE_OPTIONS: { month: 'short', day: 'numeric' } as Intl.DateTimeFormatOptions,
+  /** Label of the popover button that copies the phone number. */
+  TEXTING_COPY_NUMBER_LABEL: 'Copy number',
+  /** Label of the popover button that copies the message. */
+  TEXTING_COPY_MESSAGE_LABEL: 'Copy message',
+  /** Label shown briefly on a popover button after a successful copy. */
+  TEXTING_COPIED_LABEL: 'Copied!',
+  /** Label of the popover close button. */
+  TEXTING_CLOSE_LABEL: 'Close',
+  /** Note in the copy popover that the row is already marked as texted. */
+  TEXTING_POPOVER_MARKED_NOTE: 'Marked as texted. If you do not send it, use × on the row to undo.',
+  /** Milliseconds a popover button shows its copied label. */
+  TEXTING_COPIED_RESET_MS: 1500,
+  /** Sample first name used in message previews. */
+  TEXTING_PREVIEW_FIRST_NAME: 'John',
+  /** Sample last name used in message previews. */
+  TEXTING_PREVIEW_LAST_NAME: 'Smith',
+  /** Sample gender used in message previews. */
+  TEXTING_PREVIEW_GENDER: 'MALE',
+  /** Greeting style choices shown in texting settings. */
+  TEXTING_GREETING_OPTIONS: [
+    { value: 'formal', label: 'Brother / Sister (last name)' },
+    { value: 'firstName', label: 'First name' },
+  ],
+  /** Texting method choices shown in texting settings. */
+  TEXTING_METHOD_OPTIONS: [
+    { value: 'auto', label: 'Automatic (Messages on Mac, copy elsewhere)' },
+    { value: 'sms', label: 'Open my messaging app' },
+    { value: 'copy', label: 'Copy number & message' },
+  ],
+  /** Help text under the texting method choice. */
+  TEXTING_METHOD_HELP:
+    'On Windows, "Open my messaging app" works once an app (such as Phone Link) is set to open SMS links in Windows Settings → Apps → Default apps.',
 } as const;

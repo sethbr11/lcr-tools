@@ -5,21 +5,18 @@ import { Dom, Types } from '../types';
    ========================================================================== */
 
 /**
- * Decrements unmatched counter badges in the review modal.
+ * Adjusts the unmatched counter badges in the review modal, never going below zero.
  *
  * @param overlay - Review modal overlay containing unmatched count badges.
+ * @param delta - Amount to add (negative to subtract).
  */
-export function decrementUnmatchedCount(overlay: HTMLElement): void {
-  adjustUnmatchedCount(overlay, -1);
-}
-
-/**
- * Increments unmatched counter badges in the review modal.
- *
- * @param overlay - Review modal overlay containing unmatched count badges.
- */
-export function incrementUnmatchedCount(overlay: HTMLElement): void {
-  adjustUnmatchedCount(overlay, 1);
+export function adjustUnmatchedCount(overlay: HTMLElement, delta: number): void {
+  const badge = overlay.querySelector<HTMLElement>(`#${Dom.UNMATCHED_STAT_ID}`);
+  const countSpan = overlay.querySelector<HTMLElement>(`#${Dom.UNMATCHED_COUNT_ID}`);
+  const cur = parseInt(badge?.textContent || '0', 10);
+  const next = Math.max(0, cur + delta);
+  if (badge) badge.textContent = String(next);
+  if (countSpan) countSpan.textContent = String(next);
 }
 
 /**
@@ -58,23 +55,9 @@ export function updateSkippedBar(
         (r) => r.fullName === item.rec.fullName && r.date === item.rec.date
       );
       if (recIdx >= 0) skippedRecords.splice(recIdx, 1);
-      incrementUnmatchedCount(overlay);
+      adjustUnmatchedCount(overlay, 1);
       updateSkippedBar(overlay, skippedList, skippedRecords);
     });
     chipsContainer.appendChild(chip);
   });
-}
-
-/* ==========================================================================
-   HELPER FUNCTIONS
-   ========================================================================== */
-
-/** Adjusts unmatched counter badges in the review modal by a relative delta. */
-function adjustUnmatchedCount(overlay: HTMLElement, delta: number): void {
-  const badge = overlay.querySelector<HTMLElement>(`#${Dom.UNMATCHED_STAT_ID}`);
-  const countSpan = overlay.querySelector<HTMLElement>(`#${Dom.UNMATCHED_COUNT_ID}`);
-  const cur = parseInt(badge?.textContent || '0', 10);
-  const next = Math.max(0, cur + delta);
-  if (badge) badge.textContent = String(next);
-  if (countSpan) countSpan.textContent = String(next);
 }

@@ -11,6 +11,7 @@ export * from './navigationUtils';
 export * from './security/cryptoUtils';
 export * from './security/apiKeyStorageUtils';
 export * from './security/storageUtils';
+export * from './security/storageLockUtils';
 export * from './security/pinSetupUtils';
 export * from './passiveActionUtils';
 
@@ -25,5 +26,13 @@ export * from './ui/modalUtils';
 export * from './ui/templates';
 export * from './ui/uiUtils';
 export * from './ui/htmlUtils';
+export * from './ui/clipboardUtils';
 
 export * from './table/tableUtils';
+
+export * from './texting/messageUtils';
+export * from './texting/smsUtils';
+export * from './texting/copyPopoverUtils';
+export * from './texting/textCellUtils';
+export * from './texting/injectedColumnUtils';
+export * from './texting/pageSessionUtils';

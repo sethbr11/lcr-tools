@@ -107,6 +107,16 @@ export function createActionLogger(
 }
 
 /**
+ * Writes a one-line diagnostic to the console. Callers must never pass member data.
+ *
+ * @param prefix - Feature prefix, such as "LCR Tools Text Campaigns:".
+ * @param message - Diagnostic text without names, numbers, or IDs.
+ */
+export function logDiagnostic(prefix: string, message: string): void {
+  console.info(`${prefix} ${message}`);
+}
+
+/**
  * Retrieves the currently registered global ActionLogger instance.
  *
  * @returns Active ActionLogger or null if none is initialized.

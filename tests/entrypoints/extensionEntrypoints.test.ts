@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { browser } from 'wxt/browser';
 import { ACTION_REGISTRY } from '@/actions/registry';
+import { runTextCampaigns } from '@/actions/textCampaigns';
 import { runTithingDeclarationText } from '@/actions/tithingDeclarationText';
 import background from '@/entrypoints/background';
 import passiveActions from '@/entrypoints/passive-actions.content';
@@ -30,6 +31,7 @@ describe('extension entrypoints', () => {
     const [runners, definitions] = vi.mocked(startPassiveActionRunners).mock.calls[0];
     expect(definitions).toBe(ACTION_REGISTRY);
     expect(runners.tithingDeclarationText).toBe(runTithingDeclarationText);
+    expect(runners.textCampaigns).toBe(runTextCampaigns);
     const passiveIds = ACTION_REGISTRY.filter((action) => action.executionMode === 'passive').map(
       (action) => action.id
     );

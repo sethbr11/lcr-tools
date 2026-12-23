@@ -9,9 +9,9 @@ import {
   expectLayoutWarningOnly,
   makeContact,
   makeRecord,
-  mockExtensionStorage,
   mockPageData,
 } from '../helpers/tithingFixtures';
+import { mockExtensionStorage } from '../helpers/textingFixtures';
 import { settle, waitForAssertion } from '../helpers/waitFor';
 
 const ROWS = [
@@ -34,7 +34,7 @@ function mountShell(): HTMLElement {
 
 /** Returns the number of Text buttons on the page. */
 function buttonCount(): number {
-  return document.querySelectorAll(`td[${Dom.TITHING_CELL_ATTR}] button`).length;
+  return document.querySelectorAll(`td[${Dom.TEXTING_COLUMN_ATTR}] button`).length;
 }
 
 describe('runTithingDeclarationText while LCR loads the table', () => {
@@ -63,7 +63,7 @@ describe('runTithingDeclarationText while LCR loads the table', () => {
     const slot = mountShell();
     stop = runTithingDeclarationText();
     await settle();
-    expect(document.querySelectorAll(`[${Dom.TITHING_CELL_ATTR}]`)).toHaveLength(0);
+    expect(document.querySelectorAll(`[${Dom.TEXTING_COLUMN_ATTR}]`)).toHaveLength(0);
     expect(browser.runtime.sendMessage).not.toHaveBeenCalled();
 
     slot.innerHTML = buildDeclarationTableHtml(ROWS);
@@ -75,7 +75,7 @@ describe('runTithingDeclarationText while LCR loads the table', () => {
     slot.innerHTML = buildDeclarationTableHtml([]);
     stop = runTithingDeclarationText();
     await settle();
-    expect(document.querySelectorAll(`[${Dom.TITHING_CELL_ATTR}]`)).toHaveLength(0);
+    expect(document.querySelectorAll(`[${Dom.TEXTING_COLUMN_ATTR}]`)).toHaveLength(0);
     expect(browser.runtime.sendMessage).not.toHaveBeenCalled();
 
     const fresh = document.createElement('tbody');
@@ -91,12 +91,12 @@ describe('runTithingDeclarationText while LCR loads the table', () => {
     document.querySelector('tbody')!.innerHTML = PLACEHOLDER_ROW.repeat(3);
     stop = runTithingDeclarationText();
     await settle();
-    expect(document.body.textContent).not.toContain(Constants.TITHING_LAYOUT_TOAST);
+    expect(document.getElementById(Dom.MAINTENANCE_MODAL_ID)).toBeNull();
 
     slot.innerHTML = buildDeclarationTableHtml(ROWS);
     await waitForAssertion(() => expect(buttonCount()).toBe(2));
-    await settle(Constants.TITHING_LAYOUT_GRACE_MS + 200);
-    expect(document.body.textContent).not.toContain(Constants.TITHING_LAYOUT_TOAST);
+    await settle(Constants.TEXTING_LAYOUT_GRACE_MS + 200);
+    expect(document.getElementById(Dom.MAINTENANCE_MODAL_ID)).toBeNull();
     expect(buttonCount()).toBe(2);
   });
 
@@ -114,10 +114,10 @@ describe('runTithingDeclarationText while LCR loads the table', () => {
     stop = runTithingDeclarationText();
     await waitForAssertion(() =>
       expect(
-        Array.from(document.querySelectorAll(`td[${Dom.TITHING_CELL_ATTR}]`), (cell) =>
+        Array.from(document.querySelectorAll(`td[${Dom.TEXTING_COLUMN_ATTR}]`), (cell) =>
           cell.textContent?.trim()
         )
-      ).toEqual([Constants.TITHING_NO_NUMBER_LABEL, Constants.TITHING_NO_NUMBER_LABEL])
+      ).toEqual([Constants.TEXTING_NO_NUMBER_LABEL, Constants.TEXTING_NO_NUMBER_LABEL])
     );
   });
 

@@ -1,17 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
-  ensureHeaderCell,
-  ensureRowCell,
-  removeInjectedColumn,
-} from '@/actions/tithingDeclarationText/columnInjectionHelper';
-import {
+  ensureInjectedHeaderCell,
+  ensureInjectedRowCell,
   fitTextColumn,
-  restoreColumnWidths,
-} from '@/actions/tithingDeclarationText/columnWidthHelper';
-import {
-  findDeclarationTable,
   getBodyRows,
-} from '@/actions/tithingDeclarationText/tableContractHelper';
+  removeInjectedColumn,
+  restoreColumnWidths,
+} from '@/utils';
+import { findDeclarationTable } from '@/actions/tithingDeclarationText/tableContractHelper';
 import { Dom, Types } from '@/actions/tithingDeclarationText/types';
 import { mountDeclarationTable } from '../helpers/tithingFixtures';
 
@@ -40,15 +36,15 @@ function setup(layout: FakeLayout): Types.TableContract {
   wrapper.appendChild(table);
 
   const contract = findDeclarationTable().contract!;
-  ensureHeaderCell(contract);
-  const cell = ensureRowCell(getBodyRows(contract)[0]);
+  ensureInjectedHeaderCell(contract);
+  const cell = ensureInjectedRowCell(getBodyRows(contract.table)[0]);
   const button = document.createElement('button');
   cell.appendChild(button);
 
   Object.defineProperty(wrapper, 'clientWidth', { configurable: true, value: layout.container });
   stubWidth(table, layout.table);
   stubWidth(contract.headerRow.cells[0], layout.nameHeader);
-  stubWidth(contract.headerRow.querySelector(`th[${Dom.TITHING_CELL_ATTR}]`)!, layout.textHeader);
+  stubWidth(contract.headerRow.querySelector(`th[${Dom.TEXTING_COLUMN_ATTR}]`)!, layout.textHeader);
   stubWidth(button, layout.button);
   return contract;
 }
@@ -76,10 +72,10 @@ describe('Text column width', () => {
       button: 120,
     });
     fitTextColumn(contract);
-    const header = contract.headerRow.querySelector<HTMLElement>(`th[${Dom.TITHING_CELL_ATTR}]`)!;
+    const header = contract.headerRow.querySelector<HTMLElement>(`th[${Dom.TEXTING_COLUMN_ATTR}]`)!;
     expect(header.style.width).toBe('120px');
     expect(
-      contract.table.querySelector<HTMLElement>(`col[${Dom.TITHING_CELL_ATTR}]`)!.style.width
+      contract.table.querySelector<HTMLElement>(`col[${Dom.TEXTING_COLUMN_ATTR}]`)!.style.width
     ).toBe('120px');
     expect(nameCol(contract).style.width).toBe('');
   });
@@ -93,8 +89,8 @@ describe('Text column width', () => {
       button: 40,
     });
     fitTextColumn(contract);
-    const header = contract.headerRow.querySelector<HTMLElement>(`th[${Dom.TITHING_CELL_ATTR}]`)!;
-    expect(header.style.width).toBe(`${Dom.TITHING_COLUMN_MIN_WIDTH_PX}px`);
+    const header = contract.headerRow.querySelector<HTMLElement>(`th[${Dom.TEXTING_COLUMN_ATTR}]`)!;
+    expect(header.style.width).toBe(`${Dom.TEXTING_COLUMN_MIN_WIDTH_PX}px`);
   });
 
   it('narrows the name column when the table would overflow its container', () => {
@@ -119,7 +115,7 @@ describe('Text column width', () => {
       button: 80,
     });
     fitTextColumn(contract);
-    expect(nameCol(contract).style.width).toBe(`${400 - (Dom.TITHING_COLUMN_MIN_WIDTH_PX - 40)}px`);
+    expect(nameCol(contract).style.width).toBe(`${400 - (Dom.TEXTING_COLUMN_MIN_WIDTH_PX - 40)}px`);
   });
 
   it('keeps the name column readable', () => {
@@ -131,7 +127,7 @@ describe('Text column width', () => {
       button: 80,
     });
     fitTextColumn(contract);
-    expect(nameCol(contract).style.width).toBe(`${Dom.TITHING_NAME_MIN_WIDTH_PX}px`);
+    expect(nameCol(contract).style.width).toBe(`${Dom.TEXTING_NAME_MIN_WIDTH_PX}px`);
   });
 
   it('restores original widths on each pass and on removal', () => {
@@ -146,16 +142,16 @@ describe('Text column width', () => {
     fitTextColumn(contract);
     fitTextColumn(contract);
     expect(nameCol(contract).style.width).toBe('300px');
-    expect(nameCol(contract).getAttribute(Dom.TITHING_WIDTH_ATTR)).toBe('35%');
+    expect(nameCol(contract).getAttribute(Dom.TEXTING_WIDTH_ATTR)).toBe('35%');
 
     restoreColumnWidths();
     expect(nameCol(contract).style.width).toBe('35%');
-    expect(nameCol(contract).hasAttribute(Dom.TITHING_WIDTH_ATTR)).toBe(false);
+    expect(nameCol(contract).hasAttribute(Dom.TEXTING_WIDTH_ATTR)).toBe(false);
 
     fitTextColumn(contract);
     removeInjectedColumn();
     expect(nameCol(contract).style.width).toBe('35%');
     expect(contract.headerRow.cells[0].style.width).toBe('');
-    expect(document.querySelectorAll(`[${Dom.TITHING_WIDTH_ATTR}]`)).toHaveLength(0);
+    expect(document.querySelectorAll(`[${Dom.TEXTING_WIDTH_ATTR}]`)).toHaveLength(0);
   });
 });

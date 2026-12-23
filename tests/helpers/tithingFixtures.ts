@@ -176,47 +176,13 @@ export function mockPageData(
   vi.spyOn(browser.runtime, 'sendMessage').mockResolvedValue({ ok: true, contacts } as never);
 }
 
-/** Waits for the layout warning, then checks nothing was added to the page or loaded. */
+/** Waits for the maintenance modal, then checks nothing was added to the page or loaded. */
 export async function expectLayoutWarningOnly(): Promise<void> {
   await waitForAssertion(() =>
-    expect(document.body.textContent).toContain(Constants.TITHING_LAYOUT_TOAST)
+    expect(document.getElementById(Dom.MAINTENANCE_MODAL_ID)?.textContent).toContain(
+      Constants.TITHING_LAYOUT_REASON
+    )
   );
-  expect(document.querySelectorAll(`[${Dom.TITHING_CELL_ATTR}]`)).toHaveLength(0);
+  expect(document.querySelectorAll(`[${Dom.TEXTING_COLUMN_ATTR}]`)).toHaveLength(0);
   expect(browser.runtime.sendMessage).not.toHaveBeenCalled();
-}
-
-/**
- * Backs browser.storage.local with an in-memory object and adds a controllable onChanged.
- *
- * @returns The store and a function that fires onChanged listeners.
- */
-export function mockExtensionStorage(): {
-  store: Record<string, unknown>;
-  emitChange: (key: string, newValue: unknown) => void;
-} {
-  const store: Record<string, unknown> = {};
-  const listeners = new Set<(changes: Record<string, unknown>, area: string) => void>();
-  vi.spyOn(browser.storage.local, 'get').mockImplementation(async (keys) => {
-    if (typeof keys === 'string') return { [keys]: store[keys] };
-    return { ...store };
-  });
-  vi.spyOn(browser.storage.local, 'set').mockImplementation(async (items) => {
-    Object.assign(store, items);
-  });
-  vi.spyOn(browser.storage.local, 'remove').mockImplementation(async (keys) => {
-    for (const key of Array.isArray(keys) ? keys : [keys]) delete store[key];
-  });
-  Object.assign(browser.storage, {
-    onChanged: {
-      addListener: (fn: (changes: Record<string, unknown>, area: string) => void) =>
-        listeners.add(fn),
-      removeListener: (fn: (changes: Record<string, unknown>, area: string) => void) =>
-        listeners.delete(fn),
-    },
-  });
-  const emitChange = (key: string, newValue: unknown): void => {
-    store[key] = newValue;
-    listeners.forEach((fn) => fn({ [key]: { newValue } }, 'local'));
-  };
-  return { store, emitChange };
 }

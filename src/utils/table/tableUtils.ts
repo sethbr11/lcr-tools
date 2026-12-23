@@ -2,17 +2,13 @@ import { Dom, Regex, Types } from '@/types';
 import { parseMonthDay } from '../coreUtils';
 import { getNeeds } from '../navigationUtils';
 
-export { tableToCSV, processTable } from './tableCsvUtils';
+export { tableToCSV } from './tableCsvUtils';
 export {
   isAttendanceColumn,
   getAttendanceColumnOptions,
   isAttendanceCellAttended,
 } from './tableAttendanceUtils';
-export {
-  requestTables,
-  showTableSelectionModal,
-  showMultiTableSelectionModal,
-} from './tableSelectionUtils';
+export { requestTables } from './tableSelectionUtils';
 import { getTableDisplayName } from './tableTitleUtils';
 export { getTableDisplayName };
 
@@ -98,7 +94,7 @@ export function getRelevantHeaderCells(table: HTMLTableElement): Types.RelevantH
   const indices: number[] = [];
 
   ths.forEach((th, index) => {
-    if (!isVisible(th)) return;
+    if (!isVisible(th) || th.hasAttribute(Dom.TEXTING_COLUMN_ATTR)) return;
     if (
       th.classList.contains('checkbox-col') ||
       th.classList.contains('actions-cell') ||

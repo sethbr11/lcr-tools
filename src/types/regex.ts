@@ -55,8 +55,6 @@ export const Regex = {
   TRAILING_COUNT_PARENS: /\s*\(\d+\)$/,
   /** Context: Parsing 'X of Y' page status text in LCR paginated table footers. */
   PAGE_STATUS_COUNT: /(\d+)\s+of\s+(\d+)/i,
-  /** Context: Non-alphanumeric character cleaner for string normalization. */
-  NON_ALPHANUMERIC: /[^a-z0-9]/g,
   /** Context: Parsing month, day, and year parts from slash-separated date string. */
   SLASH_DATE_PARTS: /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/,
   /** Context: Parsing month, day, and year parts from dash-separated date string. */
@@ -98,6 +96,8 @@ export const Regex = {
     /nophoto|no-photo|placeholder|default[-_]?avatar|silhouette|person\.svg|blank|no-image|data:image\/svg/i,
   /** Context: Matching LCR Member Directory path segment. */
   LCR_MEMBER_LIST_PATH: /\/mlt\/records\/member-list/i,
+  /** Context: LCR custom report pages, which show the fields the user picked for the report. */
+  LCR_CUSTOM_REPORT_PATH: /\/custom-reports-details/i,
   /** Context: Detects internal browser URL schemes. */
   INTERNAL_BROWSER_URL: /^(?:chrome|chrome-extension|edge|about|view-source):/i,
   /** Context: Matching email addresses for anonymization. */
@@ -122,4 +122,16 @@ export const Regex = {
   PIN_FORMAT: /^\d{4,8}$/,
   /** Context: Temporary placeholder token during UUID sanitization. */
   MOCK_UUID_PLACEHOLDER: /___MOCK_UUID___/g,
+  /** Context: Characters removed when building a comparable name key. */
+  NAME_KEY_STRIP: /[^\p{L}\p{N}]/gu,
+  /** Context: Text message template placeholders such as {firstName}. */
+  TEXTING_PLACEHOLDER_TOKEN: /\{([A-Za-z]+)\}/g,
+  /** Context: LCR gender values meaning male. */
+  MALE_GENDER: /^(?:m|male)$/i,
+  /** Context: LCR gender values meaning female. */
+  FEMALE_GENDER: /^(?:f|female)$/i,
+  /** Context: Platform strings for macOS, where sms: links open Messages. */
+  MAC_PLATFORM: /mac/i,
+  /** Context: Web address allowed as a link in a text message. */
+  HTTP_URL: /^https?:\/\/\S+$/i,
 } as const;

@@ -42,16 +42,6 @@ export async function attachChurchCoordinates(
   });
 }
 
-/**
- * Resolves a Church unit number from the current page URL when present.
- *
- * @param href - URL string to inspect for query parameter or numeric unit segment.
- * @returns Parsed unit number string, or null if no unit number found.
- */
-export function resolveUnitNumberFromHref(href: string): string | null {
-  return resolveCurrentUnitNumber(undefined, href);
-}
-
 /* ==========================================================================
    HELPER FUNCTIONS
    ========================================================================== */

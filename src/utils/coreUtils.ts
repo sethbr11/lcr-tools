@@ -81,16 +81,6 @@ export function parseLCRDate(dateStr: string | null | undefined): Date | null {
 }
 
 /**
- * Parses date strings with fallback handling for standard date formats.
- *
- * @param dateStr - Date string to parse.
- * @returns Parsed Date instance or null.
- */
-export function parseDate(dateStr: string | null | undefined): Date | null {
-  return parseLCRDate(dateStr);
-}
-
-/**
  * Parses calendar month and day from date strings without year context (e.g. '1 Sep' or 'September 6').
  *
  * @param dateStr - Raw date string without year.
@@ -159,6 +149,26 @@ export function parseFullName(name: string): Types.MemberNameParts {
 }
 
 /**
+ * Builds a comparable key from a name by lowercasing and removing spaces and punctuation.
+ *
+ * @param name - Name in any format.
+ * @returns Normalized key, or an empty string.
+ */
+export function toNameKey(name: string | null | undefined): string {
+  return (name || '').toLowerCase().replace(Regex.NAME_KEY_STRIP, '');
+}
+
+/**
+ * Returns the first whitespace-separated token of a string.
+ *
+ * @param value - Text such as "John Michael".
+ * @returns First token ("John"), or an empty string.
+ */
+export function firstToken(value: string | null | undefined): string {
+  return (value || '').trim().split(Regex.WHITESPACE)[0] || '';
+}
+
+/**
  * Compares two names using normalized substring and edit distance matching.
  *
  * @param name1 - First name to evaluate.
@@ -167,8 +177,9 @@ export function parseFullName(name: string): Types.MemberNameParts {
  */
 export function fuzzyNameMatch(name1: string, name2: string): boolean {
   if (!name1 || !name2) return false;
-  const clean1 = normalizeName(name1);
-  const clean2 = normalizeName(name2);
+  // Decomposing first drops accents, so "José" and "Jose" compare equal
+  const clean1 = toNameKey(name1.normalize(Constants.NAME_COMPARE_UNICODE_FORM));
+  const clean2 = toNameKey(name2.normalize(Constants.NAME_COMPARE_UNICODE_FORM));
 
   if (clean1 === clean2) return true;
   if (clean1.includes(clean2) || clean2.includes(clean1)) return true;
@@ -341,11 +352,6 @@ export function resetAborted(): void {
 /* ==========================================================================
    HELPER FUNCTIONS
    ========================================================================== */
-
-/** Lowercases and strips punctuation from name string for comparison. */
-function normalizeName(name: string): string {
-  return name.toLowerCase().replace(Regex.NON_ALPHANUMERIC, '');
-}
 
 /** Parses date strings using common Church report regular expression patterns. */
 function parseDateRegexPatterns(trimmed: string): Date | null {

@@ -26,7 +26,7 @@ function requestedYears(): number[] {
 
 /** Returns the first row's Text button once it renders. */
 function firstButton(): Promise<HTMLButtonElement> {
-  return waitForElement<HTMLButtonElement>(`td[${Dom.TITHING_CELL_ATTR}] button`);
+  return waitForElement<HTMLButtonElement>(`td[${Dom.TEXTING_COLUMN_ATTR}] button`);
 }
 
 describe('runTithingDeclarationText', () => {
@@ -51,13 +51,13 @@ describe('runTithingDeclarationText', () => {
     addNextData(99999, 12345);
     stop = runTithingDeclarationText();
 
-    const button = await waitForElement<HTMLButtonElement>(`td[${Dom.TITHING_CELL_ATTR}] button`);
-    expect(button.textContent).toBe(Constants.TITHING_BUTTON_LABEL);
+    const button = await waitForElement<HTMLButtonElement>(`td[${Dom.TEXTING_COLUMN_ATTR}] button`);
+    expect(button.textContent).toBe(Constants.TEXTING_BUTTON_LABEL);
     expect(textCell(1)?.textContent).toBe('');
     await waitForAssertion(() =>
-      expect(textCell(2)?.textContent).toBe(Constants.TITHING_NO_NUMBER_LABEL)
+      expect(textCell(2)?.textContent).toBe(Constants.TEXTING_NO_NUMBER_LABEL)
     );
-    expect(document.querySelector(`th[${Dom.TITHING_CELL_ATTR}]`)?.textContent).toBe('Text');
+    expect(document.querySelector(`th[${Dom.TEXTING_COLUMN_ATTR}]`)?.textContent).toBe('Text');
     expect(browser.runtime.sendMessage).toHaveBeenCalledWith({
       type: Constants.DIRECTORY_CONTACTS_MESSAGE_TYPE,
       unitNumber: '12345',
@@ -70,14 +70,14 @@ describe('runTithingDeclarationText', () => {
     addNextData(99999, 12345);
     stop = runTithingDeclarationText();
 
-    const button = await waitForElement<HTMLButtonElement>(`td[${Dom.TITHING_CELL_ATTR}] button`);
+    const button = await waitForElement<HTMLButtonElement>(`td[${Dom.TEXTING_COLUMN_ATTR}] button`);
     button.click();
 
     expect(page.openedLinks).toHaveLength(1);
     expect(page.openedLinks[0]).toMatch(/^sms:\+15555550101\?body=Hi%20Brother%20Smith!/);
     expect(page.writeText).toHaveBeenCalledWith(expect.stringMatching(/^Hi Brother Smith! /));
     await waitForAssertion(() =>
-      expect(textCell(0)?.getAttribute(Dom.TITHING_STATE_ATTR)).toBe(Dom.TITHING_TEXTED_STATE)
+      expect(textCell(0)?.getAttribute(Dom.TEXTING_STATE_ATTR)).toBe(Dom.TEXTING_TEXTED_STATE)
     );
     expect(textCell(0)?.textContent).toMatch(/^Texted ✓ /);
 
@@ -88,23 +88,41 @@ describe('runTithingDeclarationText', () => {
     expect(JSON.stringify(log)).not.toContain('member-uuid');
   });
 
+  it('does not text a household that was declared since its button was drawn', async () => {
+    page.storage.store[Constants.TITHING_SETTINGS_KEY] = { textingMethod: 'sms' };
+    mountDeclarationTable(ROWS);
+    addNextData(99999, 12345);
+    stop = runTithingDeclarationText();
+    const button = await waitForElement<HTMLButtonElement>(`td[${Dom.TEXTING_COLUMN_ATTR}] button`);
+    const radio = document.querySelector<HTMLInputElement>(
+      `tbody tr ${Dom.TITHING_RADIO_SELECTOR}`
+    );
+    if (!radio) throw new Error('No radio');
+    radio.checked = true;
+
+    button.click();
+
+    expect(page.openedLinks).toHaveLength(0);
+    expect(page.storage.store[Constants.TITHING_LOG_KEY]).toBeUndefined();
+  });
+
   it('removes a texted mark with the × button without texting again', async () => {
     page.storage.store[Constants.TITHING_SETTINGS_KEY] = { textingMethod: 'sms' };
     mountDeclarationTable(ROWS);
     addNextData(99999, 12345);
     stop = runTithingDeclarationText();
 
-    (await waitForElement<HTMLButtonElement>(`td[${Dom.TITHING_CELL_ATTR}] button`)).click();
+    (await waitForElement<HTMLButtonElement>(`td[${Dom.TEXTING_COLUMN_ATTR}] button`)).click();
     const unmark = await waitForElement<HTMLButtonElement>(
-      `td[${Dom.TITHING_CELL_ATTR}] button[aria-label="${Constants.TITHING_UNMARK_TITLE}"]`
+      `td[${Dom.TEXTING_COLUMN_ATTR}] button[aria-label="${Constants.TEXTING_UNMARK_TITLE}"]`
     );
-    expect(unmark.textContent).toBe(Constants.TITHING_UNMARK_LABEL);
+    expect(unmark.textContent).toBe(Constants.TEXTING_UNMARK_LABEL);
     unmark.click();
 
     await waitForAssertion(() =>
-      expect(textCell(0)?.textContent).toBe(Constants.TITHING_BUTTON_LABEL)
+      expect(textCell(0)?.textContent).toBe(Constants.TEXTING_BUTTON_LABEL)
     );
-    expect(textCell(0)?.getAttribute(Dom.TITHING_STATE_ATTR)).toBe('text');
+    expect(textCell(0)?.getAttribute(Dom.TEXTING_STATE_ATTR)).toBe('text');
     expect(page.storage.store[Constants.TITHING_LOG_KEY]).toEqual({});
     expect(page.openedLinks).toHaveLength(1);
   });
@@ -115,29 +133,29 @@ describe('runTithingDeclarationText', () => {
     addNextData(99999, 12345);
     stop = runTithingDeclarationText();
 
-    const button = await waitForElement<HTMLButtonElement>(`td[${Dom.TITHING_CELL_ATTR}] button`);
+    const button = await waitForElement<HTMLButtonElement>(`td[${Dom.TEXTING_COLUMN_ATTR}] button`);
     button.click();
-    const popover = await waitForElement(`#${Dom.TITHING_POPOVER_ID}`);
+    const popover = await waitForElement(`#${Dom.TEXTING_POPOVER_ID}`);
     expect(popover.textContent).toContain('555-0101');
     expect(popover.textContent).toContain('Hi Brother Smith!');
     expect(page.openedLinks).toHaveLength(0);
 
     const popoverButton = (label: string): HTMLButtonElement =>
       Array.from(popover.querySelectorAll('button')).find((b) => b.textContent === label)!;
-    popoverButton(Constants.TITHING_COPY_NUMBER_LABEL).click();
+    popoverButton(Constants.TEXTING_COPY_NUMBER_LABEL).click();
     await waitForAssertion(() => expect(page.writeText).toHaveBeenLastCalledWith('555-0101'));
-    expect(popover.textContent).toContain(Constants.TITHING_COPIED_LABEL);
-    popoverButton(Constants.TITHING_COPY_MESSAGE_LABEL).click();
+    expect(popover.textContent).toContain(Constants.TEXTING_COPIED_LABEL);
+    popoverButton(Constants.TEXTING_COPY_MESSAGE_LABEL).click();
     await waitForAssertion(() =>
       expect(page.writeText).toHaveBeenLastCalledWith(expect.stringMatching(/^Hi Brother Smith! /))
     );
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    expect(document.getElementById(Dom.TITHING_POPOVER_ID)).toBeNull();
+    expect(document.getElementById(Dom.TEXTING_POPOVER_ID)).toBeNull();
     button.click();
-    await waitForElement(`#${Dom.TITHING_POPOVER_ID}`);
+    await waitForElement(`#${Dom.TEXTING_POPOVER_ID}`);
     document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-    expect(document.getElementById(Dom.TITHING_POPOVER_ID)).toBeNull();
+    expect(document.getElementById(Dom.TEXTING_POPOVER_ID)).toBeNull();
   });
 
   it('removes everything on teardown and stops reacting to the page', async () => {
@@ -145,19 +163,19 @@ describe('runTithingDeclarationText', () => {
     mountDeclarationTable(ROWS);
     addNextData(99999, 12345);
     stop = runTithingDeclarationText();
-    (await waitForElement<HTMLButtonElement>(`td[${Dom.TITHING_CELL_ATTR}] button`)).click();
-    await waitForElement(`#${Dom.TITHING_POPOVER_ID}`);
+    (await waitForElement<HTMLButtonElement>(`td[${Dom.TEXTING_COLUMN_ATTR}] button`)).click();
+    await waitForElement(`#${Dom.TEXTING_POPOVER_ID}`);
 
     stop();
     stop = () => {};
-    expect(document.getElementById(Dom.TITHING_POPOVER_ID)).toBeNull();
-    expect(document.querySelectorAll(`[${Dom.TITHING_CELL_ATTR}]`)).toHaveLength(0);
+    expect(document.getElementById(Dom.TEXTING_POPOVER_ID)).toBeNull();
+    expect(document.querySelectorAll(`[${Dom.TEXTING_COLUMN_ATTR}]`)).toHaveLength(0);
 
     mountDeclarationTable(ROWS);
     addNextData(99999, 12345);
     page.storage.emitChange(Constants.TITHING_SETTINGS_KEY, { unitNumber: '12345' });
-    await settle(Constants.TITHING_STATE_POLL_MS + Constants.TITHING_RENDER_DEBOUNCE_MS * 2);
-    expect(document.querySelectorAll(`[${Dom.TITHING_CELL_ATTR}]`)).toHaveLength(0);
+    await settle(Constants.TITHING_STATE_POLL_MS + Constants.TEXTING_RENDER_DEBOUNCE_MS * 2);
+    expect(document.querySelectorAll(`[${Dom.TEXTING_COLUMN_ATTR}]`)).toHaveLength(0);
     expect(browser.runtime.sendMessage).toHaveBeenCalledTimes(1);
   });
 
@@ -165,13 +183,13 @@ describe('runTithingDeclarationText', () => {
     const table = mountDeclarationTable(ROWS);
     addNextData(99999, 12345);
     stop = runTithingDeclarationText();
-    await waitForElement(`td[${Dom.TITHING_CELL_ATTR}] button`);
+    await waitForElement(`td[${Dom.TEXTING_COLUMN_ATTR}] button`);
 
     const fresh = mountDeclarationTable(ROWS).tBodies[0];
     addNextData(99999, 12345);
     expect(table.isConnected).toBe(false);
     await waitForAssertion(() =>
-      expect(fresh.querySelectorAll(`td[${Dom.TITHING_CELL_ATTR}]`)).toHaveLength(3)
+      expect(fresh.querySelectorAll(`td[${Dom.TEXTING_COLUMN_ATTR}]`)).toHaveLength(3)
     );
   });
 
@@ -191,7 +209,7 @@ describe('runTithingDeclarationText', () => {
     await waitForAssertion(() =>
       expect(document.body.textContent).toContain(Constants.TITHING_UNIT_TOAST)
     );
-    expect(document.querySelectorAll(`[${Dom.TITHING_CELL_ATTR}]`)).toHaveLength(0);
+    expect(document.querySelectorAll(`[${Dom.TEXTING_COLUMN_ATTR}]`)).toHaveLength(0);
   });
 
   it('warns when the Church Directory is signed out', async () => {
@@ -206,7 +224,7 @@ describe('runTithingDeclarationText', () => {
       expect(document.body.textContent).toContain(Constants.TITHING_DIRECTORY_SIGNED_OUT_TOAST)
     );
     await waitForAssertion(() =>
-      expect(textCell(0)?.textContent).toBe(Constants.TITHING_NO_NUMBER_LABEL)
+      expect(textCell(0)?.textContent).toBe(Constants.TEXTING_NO_NUMBER_LABEL)
     );
   });
 
@@ -264,12 +282,12 @@ describe('runTithingDeclarationText', () => {
       const key = await hashLogKey('12345', 'member-uuid-1');
       page.storage.emitChange(Constants.TITHING_LOG_KEY, { [key]: new Date().toISOString() });
       await waitForAssertion(() =>
-        expect(textCell(0)?.getAttribute(Dom.TITHING_STATE_ATTR)).toBe(Dom.TITHING_TEXTED_STATE)
+        expect(textCell(0)?.getAttribute(Dom.TEXTING_STATE_ATTR)).toBe(Dom.TEXTING_TEXTED_STATE)
       );
 
       page.storage.emitChange(Constants.TITHING_LOG_KEY, {});
       await waitForAssertion(() =>
-        expect(textCell(0)?.textContent).toBe(Constants.TITHING_BUTTON_LABEL)
+        expect(textCell(0)?.textContent).toBe(Constants.TEXTING_BUTTON_LABEL)
       );
     });
 
@@ -282,12 +300,12 @@ describe('runTithingDeclarationText', () => {
       addNextData(99999, 12345);
       stop = runTithingDeclarationText();
       await waitForAssertion(() =>
-        expect(textCell(0)?.textContent).toBe(Constants.TITHING_NO_NUMBER_LABEL)
+        expect(textCell(0)?.textContent).toBe(Constants.TEXTING_NO_NUMBER_LABEL)
       );
 
       Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
       document.dispatchEvent(new Event('visibilitychange'));
-      expect((await firstButton()).textContent).toBe(Constants.TITHING_BUTTON_LABEL);
+      expect((await firstButton()).textContent).toBe(Constants.TEXTING_BUTTON_LABEL);
       expect(browser.runtime.sendMessage).toHaveBeenCalledTimes(2);
     });
 

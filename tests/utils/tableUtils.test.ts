@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { Dom } from '@/types';
 import {
   getPageTables,
   getTableDisplayName,
@@ -159,6 +160,17 @@ describe('tableUtils', () => {
       expect(headers).not.toContain('Actions');
       expect(indices).toContain(1);
       expect(indices).toContain(2);
+    });
+
+    it('should skip an injected Text column so exports and filters ignore it', () => {
+      const table = document.createElement('table');
+      table.innerHTML = `<thead><tr><th>Name</th><th ${Dom.TEXTING_COLUMN_ATTR}>Text</th></tr></thead>`;
+      document.body.appendChild(table);
+      table.querySelectorAll('th').forEach((th) => {
+        Object.defineProperty(th, 'offsetWidth', { value: 50 });
+      });
+
+      expect(getRelevantHeaderCells(table)).toEqual({ headers: ['Name'], indices: [0] });
     });
   });
 

@@ -6,6 +6,7 @@
 
 import { browser } from 'wxt/browser';
 import { isPlainRecord, readText } from '../coreUtils';
+import { toDialNumber } from '../texting/smsUtils';
 import { Constants, Regex, Types } from '../types';
 
 /* ==========================================================================
@@ -164,7 +165,7 @@ function toDirectoryContact(member: unknown, householdUuid: string): Types.Direc
 
   const phone = isPlainRecord(member.phone) ? member.phone : {};
   const display = readText(phone.number);
-  const dial = readText(phone.e164) || display.replace(Regex.PHONE_DIAL_STRIP, '');
+  const dial = readText(phone.e164) || toDialNumber(display);
 
   return {
     uuid,

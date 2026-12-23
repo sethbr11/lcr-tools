@@ -4,11 +4,11 @@
  * template and opens a text to the phone number shared in the Church Directory.
  */
 
-import { observePageMutations } from './columnInjectionHelper';
 import { createSessionState } from './sessionDataHelper';
 import { bindSessionListeners, teardownSession } from './sessionListenersHelper';
 import { refreshSession, scheduleRefresh } from './sessionRenderHelper';
 import { Types } from './types';
+import { observePageMutations } from './utils';
 
 /* ==========================================================================
    EXPORTED FUNCTIONS

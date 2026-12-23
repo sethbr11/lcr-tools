@@ -3,8 +3,8 @@ import {
   clickSaveButton,
   processClassVisitorCounts,
   setNativeInputValue,
-  switchToVisitorsTab,
 } from '@/actions/processAttendance/lcr/visitorsHelper';
+import { switchAttendanceTab } from '@/actions/processAttendance/lcr/syncHelper';
 import { Dom } from '@/actions/processAttendance/types';
 
 describe('attendanceVisitorHelper - Visitors tab automation', () => {
@@ -55,7 +55,7 @@ describe('attendanceVisitorHelper - Visitors tab automation', () => {
     const visTab = document.getElementById('tab-VISITORS');
     expect(visTab?.getAttribute('aria-selected')).toBe('false');
 
-    await switchToVisitorsTab();
+    await switchAttendanceTab(Dom.VISITORS_TAB);
 
     expect(visTab?.getAttribute('aria-selected')).toBe('true');
   });
